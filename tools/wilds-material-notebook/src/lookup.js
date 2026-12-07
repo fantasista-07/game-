@@ -203,14 +203,48 @@ function selectPhoto(file) {
 }
 
 $('photo').onchange = event => selectPhoto(event.target.files[0]);
+function useClipboardImage(image) {
+    $('photo').value = '';
+    $('paste-help').hidden = true;
+    selectPhoto(image);
+}
+
 document.addEventListener('paste', event => {
-    const file = Array.from(event.clipboardData?.files ?? []).find(entry => entry.type.startsWith('image/'));
-    if (file && !busy) {
+    const files = Array.from(event.clipboardData?.files ?? []);
+    const image = files.find(file => file.type.startsWith('image/')) ??
+        Array.from(event.clipboardData?.items ?? [])
+            .find(item => item.kind === 'file' && item.type.startsWith('image/'))?.getAsFile();
+    if (image && !busy) {
         event.preventDefault();
-        $('photo').value = '';
-        selectPhoto(file);
+        useClipboardImage(image);
+    } else if (event.target === $('paste-field')) {
+        event.preventDefault();
+        if (!busy) $('progress').textContent = 'スクリーンショットをコピーしてから貼り付けてください。';
     }
 });
+
+$('paste-image').onclick = async () => {
+    if (busy) return;
+    $('paste-image').disabled = true;
+    try {
+        const entries = await navigator.clipboard.read();
+        for (const entry of entries) {
+            const type = entry.types.find(value => value.startsWith('image/'));
+            if (!type) continue;
+            const image = await entry.getType(type);
+            if (!busy) useClipboardImage(image);
+            return;
+        }
+        if (!busy) $('progress').textContent = 'スクリーンショットをコピーしてから貼り付けてください。';
+    } catch {
+        if (!busy) {
+            $('paste-help').hidden = false;
+            $('progress').textContent = '貼り付け欄を長押しして「ペースト」を選んでください。';
+        }
+    } finally {
+        $('paste-image').disabled = false;
+    }
+};
 
 function loadOcr() {
     if (window.Tesseract) return Promise.resolve();
