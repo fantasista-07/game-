@@ -5,7 +5,80 @@ const $ = (id) => document.getElementById(id);
 const itemById = new Map(items.map(item => [item[0], item]));
 const sources = new Map();
 const usedIn = new Map();
-const recipes = items.flatMap(item => item[4].map(([amount, inputs]) => ({item, amount, inputs})));
+// In-game crafting numbers, matched by output and ingredients.
+// https://monsterhunterwilds.wiki.fextralife.com/Crafting
+const recipeNumbers = new Map([
+    ['1,24', '001'],
+    ['2,1,26', '002'],
+    ['170,26,105', '003'],
+    ['3,25', '004'],
+    ['150,3,62', '005'],
+    ['184,27,69', '006'],
+    ['155,29,101', '007'],
+    ['4,61,581', '008'],
+    ['581,26,27', '009'],
+    ['141,27,61', '010'],
+    ['5,141,403', '011'],
+    ['11,29,62', '012'],
+    ['154,29,110', '013'],
+    ['151,29,150', '014'],
+    ['139,26,113', '015'],
+    ['142,438', '016'],
+    ['143,439', '017'],
+    ['140,493,581', '018'],
+    ['144,111,581', '019'],
+    ['146,144,403', '020'],
+    ['152,29,111', '021'],
+    ['145,111,141', '022'],
+    ['147,112,581', '023'],
+    ['149,147,403', '024'],
+    ['153,29,112', '025'],
+    ['148,112,141', '026'],
+    ['71,68,69', '027'],
+    ['582,101,113', '028'],
+    ['13,101,583', '029'],
+    ['14,582,584', '030'],
+    ['169,14,114', '031'],
+    ['169,14,587', '032'],
+    ['127,69,70', '033'],
+    ['156,69,98', '034'],
+    ['15,28', '035'],
+    ['66,91', '036'],
+    ['66,92', '037'],
+    ['420,66,113', '038'],
+    ['168,27,68', '039'],
+    ['183,12,98', '040'],
+    ['180,12,99', '041'],
+    ['161,12,100', '042'],
+    ['586,70,585', '043'],
+    ['18,67,586', '044'],
+    ['19,30,67', '045'],
+    ['157,99,100', '046'],
+    ['380,36,157', '047'],
+    ['123,157,158', '048'],
+    ['39,115', '049'],
+    ['39,36,589', '050'],
+    ['40,258', '051'],
+    ['49,116', '052'],
+    ['49,36,588', '053'],
+    ['41,36,101', '054'],
+    ['42,36,102', '055'],
+    ['43,30,36', '056'],
+    ['44,36,103', '057'],
+    ['45,36,104', '058'],
+    ['46,36,98', '059'],
+    ['47,36,99', '060'],
+    ['48,36,100', '061'],
+    ['381,36,68', '062'],
+    ['379,36,62', '063'],
+    ['377,36,111', '064'],
+    ['378,36,112', '065'],
+    ['130,257', '066'],
+]);
+const recipes = items.flatMap(item => item[4].map(([amount, inputs]) => {
+    const number = recipeNumbers.get([item[0], ...[...inputs].sort((a, b) => a - b)].join(","));
+    return {item, amount, inputs, number};
+})).sort((a, b) => (Number(a.number) || Infinity) - (Number(b.number) || Infinity));
 
 function append(map, id, value) {
     if (!map.has(id)) map.set(id, []);
@@ -151,7 +224,11 @@ function render() {
     const matches = name => normalize(name).includes(query);
     const category = $('category').value;
     const rows = view === 'recipes' ?
-        recipes.filter(({item, inputs}) => matches(item[1]) || inputs.some(id => matches(itemById.get(id)[1]))) :
+        recipes.filter(({item, inputs, number}) => {
+            const numberQuery = query.replace(/^no\.?\s*/, '');
+            const numberMatches = /^\d{1,3}$/.test(numberQuery) && number === numberQuery.padStart(3, '0');
+            return numberMatches || matches(item[1]) || inputs.some(id => matches(itemById.get(id)[1]));
+        }) :
         (view === 'items' ? items : monsters).filter(entry =>
             (selected === null ? matches(entry[1]) : entry[0] === selected) &&
             (view !== 'items' || !category || labelsById.get(entry[0]).includes(category)));
@@ -162,7 +239,7 @@ function render() {
         if (view === 'items') renderItem(entry, card);
         if (view === 'monsters') renderMonster(entry, card);
         if (view === 'recipes') {
-            node('h3', entry.item[1], card);
+            node('h3', entry.number ? `No.${entry.number} ${entry.item[1]}` : entry.item[1], card);
             recipeLine(node('ul', '', card), entry, true);
         }
     }
@@ -172,7 +249,7 @@ function render() {
 function refresh() {
     limit = 30;
     $('category').hidden = view !== 'items';
-    $('query').placeholder = view === 'recipes' ? '完成品名・材料名で検索' :
+    $('query').placeholder = view === 'recipes' ? '番号・完成品名・材料名で検索' :
         view === 'monsters' ? 'モンスター名で検索' : '素材・アイテム名で検索';
     for (const button of document.querySelectorAll('[data-view]')) {
         button.setAttribute('aria-pressed', button.dataset.view === view);
