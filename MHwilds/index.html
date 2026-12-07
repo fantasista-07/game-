@@ -10,146 +10,27 @@ body { margin: 0; background: #f4f5f6; color: #20262a; font: 1rem/1.65 system-ui
 header { background: #132e35; color: #fff; padding: 2rem 0; }
 .wrap { width: min(62rem, calc(100% - 2rem)); margin-inline: auto; }
 h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2.5rem); }
-header p { margin-bottom: 0; }
-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0; }
 a { color: #12576a; text-underline-offset: .18em; }
-nav a { padding: .35rem .65rem; border: 1px solid #b2c3c8; border-radius: .4rem; background: #fff; }
-section { margin-block: 1rem; padding: 1rem; background: #fff; border: 1px solid #d8dfe1; border-radius: .6rem; }
-section:target { outline: 2px solid #12576a; }
-h2 { margin: 0 0 .65rem; font-size: 1.25rem; }
-table { width: 100%; border-collapse: collapse; text-align: left; }
-th, td { padding: .5rem; border-bottom: 1px solid #d8dfe1; }
-thead { background: #e7eff1; }
-tbody th { font-weight: 500; }
-section p { margin-bottom: 0; }
-footer { padding-block: 1rem 2rem; }
+
+ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); list-style: none; padding: 0; gap: .65rem; }
+li a { display: block; padding: .75rem 1rem; background: white; border: 1px solid #d8dfe1; border-radius: .45rem; }
 </style>
 </head>
 <body id="top">
-<header><div class="wrap">
-<h1>モンスターハンターワイルズ<br>全14武器 操作ガイド</h1>
-<p>PS5の操作をSwitch 2のボタン配置に換算した非公式ガイドです。Switch 2実機での動作は未確認です。</p>
-</div></header>
-<main class="wrap">
-<nav aria-label="武器一覧"><a href="#weapon-3">大剣</a><a href="#weapon-4">太刀</a><a href="#weapon-5">片手剣</a><a href="#weapon-6">双剣</a><a href="#weapon-7">ハンマー</a><a href="#weapon-8">狩猟笛</a><a href="#weapon-9">ランス</a><a href="#weapon-10">ガンランス</a><a href="#weapon-11">スラッシュアックス</a><a href="#weapon-12">チャージアックス</a><a href="#weapon-13">操虫棍</a><a href="#weapon-14">ライトボウガン</a><a href="#weapon-15">ヘビィボウガン</a><a href="#weapon-16">弓</a></nav>
-<section>
-<h2>入力表記</h2>
-<p>PS5 → Switch 2換算　△ → X、○ → A、× → B、□ → Y、L2 → ZL、R2 → ZR、L1 → L、R1 → R。</p>
-<p>＋は同時押し、→は入力順です。操作表は抜刀中の主要技を掲載しています。集中モードはZL、回避またはステップはBです。</p>
-</section>
-<section id="weapon-3">
-<h2>大剣</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">溜め斬り</th><td>X長押し → 離す</td></tr><tr><th scope="row">なぎ払い</th><td>A</td></tr><tr><th scope="row">相殺斬り上げ</th><td>X＋Aを長押し → 離す</td></tr><tr><th scope="row">集中貫通斬り</th><td>ZL＋R</td></tr><tr><th scope="row">ガード</th><td>ZR</td></tr><tr><th scope="row">強溜め斬り</th><td>溜め斬り後にX長押し → 離す</td></tr></tbody></table>
-<h3>溜め斬りから追撃</h3>
-<p>X長押しを離して溜め斬り → X長押しを離して強溜め斬り</p>
-<p>大きな隙に。次の溜めに入る前に相手の動きを確認。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/3.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-4">
-<h2>太刀</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">縦斬り</th><td>X</td></tr><tr><th scope="row">突き</th><td>A</td></tr><tr><th scope="row">斬り下がり</th><td>X＋A</td></tr><tr><th scope="row">気刃斬りⅠ</th><td>ZR</td></tr><tr><th scope="row">集中突き【無尽】</th><td>ZL＋R</td></tr><tr><th scope="row">見切り斬り</th><td>攻撃後にZR＋A（練気ゲージを使用）</td></tr><tr><th scope="row">気刃突き</th><td>集中モード中にZR＋X</td></tr></tbody></table>
-<h3>練気を使う連撃</h3>
-<p>ZRで気刃斬りⅠ → ZRで気刃斬りⅡ</p>
-<p>2段目へ進むには練気ゲージが必要。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/4.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-5">
-<h2>片手剣</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">斬り下ろし</th><td>X</td></tr><tr><th scope="row">水平斬り</th><td>A</td></tr><tr><th scope="row">突進斬り</th><td>X＋A</td></tr><tr><th scope="row">ガード</th><td>ZR</td></tr><tr><th scope="row">滑り込み斬り</th><td>ZR＋X</td></tr><tr><th scope="row">集中急所突き</th><td>ZL＋R</td></tr><tr><th scope="row">盾攻撃</th><td>左スティック前＋A</td></tr><tr><th scope="row">ガード斬り</th><td>ZR＋A</td></tr></tbody></table>
-<h3>ガードから反撃</h3>
-<p>ZRでガード → ZR＋Aでガード斬り → Xで斬り上げ</p>
-<p>ガード斬りから素早く攻撃へ戻る。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/5.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-6">
-<h2>双剣</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">二段斬り</th><td>X（通常時）</td></tr><tr><th scope="row">鬼人化</th><td>ZR（通常時）</td></tr><tr><th scope="row">鬼人突進連斬</th><td>A（鬼人化中）</td></tr><tr><th scope="row">乱舞Ⅰ</th><td>X＋A（鬼人化中）</td></tr><tr><th scope="row">集中乱舞【廻天】</th><td>ZL＋R</td></tr><tr><th scope="row">鬼人逆手斬り</th><td>X（鬼人化中）</td></tr><tr><th scope="row">鬼人回避</th><td>B（鬼人化中）</td></tr><tr><th scope="row">鬼人連斬Ⅰ</th><td>X＋A（鬼人強化中）</td></tr></tbody></table>
-<h3>鬼人化して接近</h3>
-<p>ZRで鬼人化 → Aで鬼人突進連斬</p>
-<p>通常状態から開始。鬼人化中はスタミナを消費する。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/6.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-7">
-<h2>ハンマー</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">縦振りⅠ</th><td>X</td></tr><tr><th scope="row">叩きつけ１発目</th><td>A</td></tr><tr><th scope="row">溜め</th><td>ZR長押し</td></tr><tr><th scope="row">溜め攻撃</th><td>溜め中にZRを離す</td></tr><tr><th scope="row">横振り</th><td>左スティック＋X</td></tr><tr><th scope="row">集中殴打【震天】</th><td>ZL＋R</td></tr></tbody></table>
-<h3>定点で縦振り</h3>
-<p>Xで縦振りⅠ → Xで縦振りⅡ</p>
-<p>相手が止まっているときに頭を狙う。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/7.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-8">
-<h2>狩猟笛</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">左ぶん回し</th><td>X</td></tr><tr><th scope="row">右ぶん回し</th><td>A</td></tr><tr><th scope="row">後方攻撃</th><td>X＋A</td></tr><tr><th scope="row">演奏</th><td>ZR（旋律をストックしてから）</td></tr><tr><th scope="row">響玉</th><td>ZR＋B</td></tr><tr><th scope="row">集中音撃【残響】</th><td>ZL＋R</td></tr><tr><th scope="row">連音攻撃</th><td>左スティック＋A</td></tr><tr><th scope="row">叩きつけ</th><td>左スティック＋X＋A</td></tr><tr><th scope="row">特殊演奏</th><td>ZR＋X＋A</td></tr></tbody></table>
-<h3>旋律を演奏して重ね掛け</h3>
-<p>笛に表示された音符をそろえる → ZRで演奏 → X＋Aで重ね掛け</p>
-<p>音符の組み合わせは装備中の笛の旋律表を確認。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/8.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-9">
-<h2>ランス</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">中段突きⅠ</th><td>X</td></tr><tr><th scope="row">上段突きⅠ</th><td>A</td></tr><tr><th scope="row">飛び込み突き</th><td>X＋A</td></tr><tr><th scope="row">ガード</th><td>ZR</td></tr><tr><th scope="row">ガードダッシュ</th><td>ZR＋左スティック＋X</td></tr><tr><th scope="row">集中かち上げ突き</th><td>ZL＋R</td></tr><tr><th scope="row">溜めカウンター</th><td>ZR＋A</td></tr><tr><th scope="row">ガード突き</th><td>ZR＋X</td></tr><tr><th scope="row">突進</th><td>ZR＋X＋A</td></tr></tbody></table>
-<h3>中段突きを重ねる</h3>
-<p>Xで中段突きⅠ → Xで中段突きⅡ</p>
-<p>近距離で狙った部位を突く。後続を出す前に相手の動きを確認。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/9.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-10">
-<h2>ガンランス</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">水平突きⅠ</th><td>X</td></tr><tr><th scope="row">砲撃</th><td>A</td></tr><tr><th scope="row">溜め砲撃</th><td>A長押し → 離す</td></tr><tr><th scope="row">斬り上げ</th><td>X＋A</td></tr><tr><th scope="row">竜撃砲</th><td>ZR＋X＋A（竜撃砲ゲージが必要）</td></tr><tr><th scope="row">集中竜杭穿ち</th><td>ZL＋R</td></tr><tr><th scope="row">踏み込み突き上げ</th><td>左スティック＋X</td></tr><tr><th scope="row">ガード突きⅠ</th><td>ZR＋X</td></tr><tr><th scope="row">ガード</th><td>ZR</td></tr><tr><th scope="row">クイックリロード</th><td>集中モード中にZR＋A</td></tr></tbody></table>
-<h3>斬り上げからフルバースト</h3>
-<p>X＋Aで斬り上げ → Xで叩きつけ → Aでフルバースト</p>
-<p>装填した弾を使う。ダウンなどの大きな隙に。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/10.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-11">
-<h2>スラッシュアックス</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">斧：振り回し</th><td>A（斧モード）</td></tr><tr><th scope="row">剣モードへ変形</th><td>ZR（斧モード。ゲージ不足時はリロード）</td></tr><tr><th scope="row">剣：縦斬り</th><td>X（剣モード）</td></tr><tr><th scope="row">剣：二連斬り</th><td>A（剣モード）</td></tr><tr><th scope="row">属性解放突き</th><td>X＋A（剣モード）</td></tr><tr><th scope="row">集中変形連斬</th><td>ZL＋R</td></tr><tr><th scope="row">斧：突進縦斬り</th><td>左スティック＋A（斧モード）</td></tr><tr><th scope="row">剣：カウンター斬り上げ</th><td>ZR＋X（剣モード）</td></tr><tr><th scope="row">圧縮解放斬り</th><td>ZR＋X＋A（剣モード）</td></tr></tbody></table>
-<h3>剣モードで攻撃</h3>
-<p>斧モードからZRで剣へ変形 → Aで二連斬り</p>
-<p>変形にはスラッシュゲージが必要。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/11.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-12">
-<h2>チャージアックス</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">剣：牽制斬り</th><td>X（剣モード）</td></tr><tr><th scope="row">チャージ</th><td>ZR＋A（剣モードで溜めたエネルギーをビンに充填）</td></tr><tr><th scope="row">斧モードへ変形</th><td>ZR＋X（剣モード）</td></tr><tr><th scope="row">斧：属性解放斬りⅠ</th><td>A（斧モード）</td></tr><tr><th scope="row">斧：高出力属性解放斬り</th><td>X＋A（斧モード）</td></tr><tr><th scope="row">集中二連斬り</th><td>ZL＋R</td></tr><tr><th scope="row">剣：突進斬り</th><td>X＋A（剣モード）</td></tr><tr><th scope="row">斧：斬り上げ</th><td>X（斧モード）</td></tr><tr><th scope="row">剣モードへ変形</th><td>ZR（斧モード）</td></tr></tbody></table>
-<h3>充填して斧攻撃</h3>
-<p>剣モードでエネルギーを溜める → ZR＋Aでチャージ → ZR＋Xで斧へ変形 → Aで属性解放斬りⅠ → Aで属性解放斬りⅡ</p>
-<p>ビンを充填してから斧モードへ。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/12.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-13">
-<h2>操虫棍</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">連続斬り上げ</th><td>X</td></tr><tr><th scope="row">跳躍</th><td>ZR＋B</td></tr><tr><th scope="row">エキス採取</th><td>ZR＋X</td></tr><tr><th scope="row">虫寄せ</th><td>ZR＋A</td></tr><tr><th scope="row">集中転翔突き</th><td>ZL＋R（空中でも可）</td></tr><tr><th scope="row">なぎ払い</th><td>A（地上）</td></tr><tr><th scope="row">ジャンプ突進斬り</th><td>X（空中）</td></tr><tr><th scope="row">ジャンプ斬り</th><td>A（空中）</td></tr><tr><th scope="row">急襲斬り／急襲突き</th><td>赤エキス時にX＋A（地上／空中）</td></tr><tr><th scope="row">飛天螺旋斬</th><td>3色時に急襲斬り・急襲突きからZL＋A</td></tr></tbody></table>
-<h3>地上の基本連撃</h3>
-<p>Xで連続斬り上げ → Xでけさ斬り → Xで二段斬り → Aで叩きつけ／飛円斬り</p>
-<p>3色エキス取得中は最後が飛円斬り。</p>
-<p><a href="insect-glaive.html">操虫棍の派生・コンボ詳細</a> · <a href="https://kuroyonhon.com/mhwilds/memo/13.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-14">
-<h2>ライトボウガン</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">照準</th><td>ZL長押し</td></tr><tr><th scope="row">発射</th><td>ZR</td></tr><tr><th scope="row">リロード</th><td>X</td></tr><tr><th scope="row">速射モード切り替え</th><td>A</td></tr><tr><th scope="row">特殊弾</th><td>X＋A</td></tr><tr><th scope="row">速射チェイスショット</th><td>速射モードでZLを保持し、発射後にA</td></tr></tbody></table>
-<h3>速射後に追撃</h3>
-<p>Aで速射モード → ZLで照準したままZRで発射 → 発射後にAで速射チェイスショット</p>
-<p>速射に対応した弾を選ぶ。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/14.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-15">
-<h2>ヘビィボウガン</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">照準</th><td>ZL長押し</td></tr><tr><th scope="row">発射</th><td>ZR</td></tr><tr><th scope="row">リロード</th><td>X</td></tr><tr><th scope="row">竜熱モード切り替え</th><td>A</td></tr><tr><th scope="row">ジャストガード</th><td>X＋A</td></tr><tr><th scope="row">竜熱機関竜弾／竜熱穿甲弾</th><td>ZR長押し（竜熱モード）</td></tr><tr><th scope="row">竜熱相殺弾／竜熱擲弾</th><td>X長押し（竜熱モード）</td></tr><tr><th scope="row">自動ガード</th><td>抜刀して行動していないときに攻撃を受ける</td></tr></tbody></table>
-<h3>竜熱モードで特殊射撃</h3>
-<p>Aで竜熱モード → ZLで照準 → ZR長押しで竜熱機関竜弾／竜熱穿甲弾</p>
-<p>発射する竜熱弾は銃の種類による。ゲージ残量を確認。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/15.php">参照した操作・派生資料</a></p>
-</section>
-<section id="weapon-16">
-<h2>弓</h2>
-<table><thead><tr><th scope="col">技・用途</th><th scope="col">入力</th></tr></thead><tbody><tr><th scope="row">照準</th><td>ZL長押し</td></tr><tr><th scope="row">溜め射ち</th><td>ZR長押し → 離す</td></tr><tr><th scope="row">クイックショット</th><td>A</td></tr><tr><th scope="row">ビン装填／解除</th><td>X</td></tr><tr><th scope="row">竜の一矢</th><td>X＋A</td></tr><tr><th scope="row">竜の千々矢</th><td>ZR＋X＋A</td></tr><tr><th scope="row">導ノ矢装填</th><td>ZRで溜め中にY</td></tr><tr><th scope="row">曲射</th><td>ZRで溜め中にZL＋A</td></tr><tr><th scope="row">溜めバックステップ</th><td>溜め中にB</td></tr></tbody></table>
-<h3>チャージステップから射撃</h3>
-<p>ZLで照準 → 左スティック＋Bでチャージステップ → ZRで射撃</p>
-<p>スタミナを使いながら射撃位置を変える。</p>
-<p><a href="https://kuroyonhon.com/mhwilds/memo/16.php">参照した操作・派生資料</a></p>
-</section>
-</main>
-<footer class="wrap"><a href="#top">ページ先頭へ</a></footer>
-</body>
-</html>
+<header><div class="wrap"><h1>モンスターハンターワイルズ 武器一覧</h1></div></header>
+<main class="wrap"><nav aria-label="武器一覧"><ul>
+<li><a href="great-sword.html">大剣</a></li>
+<li><a href="long-sword.html">太刀</a></li>
+<li><a href="sword-and-shield.html">片手剣</a></li>
+<li><a href="dual-blades.html">双剣</a></li>
+<li><a href="hammer.html">ハンマー</a></li>
+<li><a href="hunting-horn.html">狩猟笛</a></li>
+<li><a href="lance.html">ランス</a></li>
+<li><a href="gunlance.html">ガンランス</a></li>
+<li><a href="switch-axe.html">スラッシュアックス</a></li>
+<li><a href="charge-blade.html">チャージアックス</a></li>
+<li><a href="insect-glaive.html">操虫棍</a></li>
+<li><a href="light-bowgun.html">ライトボウガン</a></li>
+<li><a href="heavy-bowgun.html">ヘビィボウガン</a></li>
+<li><a href="bow.html">弓</a></li>
+</ul></nav></main></body></html>
