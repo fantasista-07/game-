@@ -205,7 +205,6 @@ function selectPhoto(file) {
 $('photo').onchange = event => selectPhoto(event.target.files[0]);
 function useClipboardImage(image) {
     $('photo').value = '';
-    $('paste-help').hidden = true;
     selectPhoto(image);
 }
 
@@ -226,6 +225,7 @@ document.addEventListener('paste', event => {
 $('paste-image').onclick = async () => {
     if (busy) return;
     $('paste-image').disabled = true;
+    $('progress').textContent = 'クリップボードを確認中…';
     try {
         const entries = await navigator.clipboard.read();
         for (const entry of entries) {
@@ -238,7 +238,6 @@ $('paste-image').onclick = async () => {
         if (!busy) $('progress').textContent = 'スクリーンショットをコピーしてから貼り付けてください。';
     } catch {
         if (!busy) {
-            $('paste-help').hidden = false;
             $('progress').textContent = '貼り付け欄を長押しして「ペースト」を選んでください。';
         }
     } finally {

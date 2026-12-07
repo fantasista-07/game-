@@ -30,7 +30,7 @@ img[hidden] { display: none; }
 a { color: #235b40; }
 </style>
 <script defer src="data/catalog.js"></script>
-<script defer src="src/lookup.js"></script>
+<script defer src="src/lookup.js?v=2"></script>
 </head>
 <body>
 <header><div class="wrap"><a href="../../MHwilds/">ワイルズ攻略</a><h1>ワイルズ 素材手帳</h1></div></header>
@@ -39,7 +39,8 @@ a { color: #235b40; }
 <h2>写真で検索</h2>
 <p>スマホで撮ったゲーム画面を選択するか、画像を貼り付けてください。素材欄を大きく撮ると読み取りやすくなります。</p>
 <div class="row"><button id="paste-image" type="button">画像を貼り付け</button><input id="photo" type="file" accept="image/*" aria-label="ゲーム画面の画像"><button id="scan" disabled>画像を読み取る</button></div>
-<p id="paste-help" hidden><input id="paste-field" type="text" aria-label="画像の貼り付け先" placeholder="ここを長押しして「ペースト」"></p>
+<p><label for="paste-field">スクリーンショットの貼り付け欄</label><br><input id="paste-field" type="text" inputmode="none" aria-describedby="paste-instructions" placeholder="ここを長押ししてペースト"></p>
+<small id="paste-instructions">コピーした画像は、上の入力欄を長押しして「ペースト」できます。</small>
 <img id="preview" alt="選択したゲーム画面" hidden>
 <p id="progress" role="status"></p>
 <div id="matches" class="row"></div>
