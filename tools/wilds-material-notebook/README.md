@@ -5,6 +5,7 @@
 | ファイル | 役割 |
 | --- | --- |
 | `index.html` | 検索画面 |
+| `guides/materials.html` | 素材集め・環境ガイド |
 | `src/lookup.js` | カテゴリー分類、素材と報酬・調合の相互参照、画像OCR |
 | `data/catalog.js` | アイテム・調合・モンスター報酬の日本語データ |
 | `scripts/update.py` | データの再取得と参照IDの検証 |
