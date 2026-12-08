@@ -79,6 +79,26 @@ if (!restCatalog) {
         details.textContent = "休憩条件は未登録です。";
       }
       row.append(title, details);
+      const trades = Object.entries(window.wildsTrades || {}).flatMap(([partner, entries]) =>
+        entries.filter(([given, , received]) => given === id || received === id)
+          .map(entry => [partner, entry]));
+      if (trades.length) {
+        if (!condition && !acquisition && !monsterRewardIds.has(id)) details.remove();
+        const tradeDetails = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = `もちもの交換（${trades.length}件）`;
+        const list = document.createElement("ul");
+        for (const [partner, [given, count, received, amount, limit]] of trades) {
+          const item = document.createElement("li");
+          item.textContent = `${partner} · 渡す ${itemNames.get(given)} ×${count} → 受け取る ${itemNames.get(received)} ×${amount}（交換回数 ${limit}）`;
+          list.append(item);
+        }
+        const source = document.createElement("a");
+        source.href = window.wildsTradeSource;
+        source.textContent = "交換条件の出典";
+        tradeDetails.append(summary, list, source);
+        row.append(tradeDetails);
+      }
       restResults.append(row);
     }
   });

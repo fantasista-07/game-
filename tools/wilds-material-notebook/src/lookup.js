@@ -199,6 +199,25 @@ function fieldItems(entry) {
     return (entry.itemIds || []).map(id => itemById.get(id)).filter(Boolean);
 }
 
+function renderTrades(id, parent) {
+    const groups = Object.entries(window.wildsTrades || {}).flatMap(([partner, rows]) =>
+        rows.filter(([given, , received]) => given === id || received === id)
+            .map(row => [partner, row]));
+    if (!groups.length) return false;
+
+    const list = detail(parent, `もちもの交換（${groups.length}件）`);
+    list.parentNode.open = true;
+    for (const [partner, [given, givenCount, received, receivedCount, limit]] of groups) {
+        const row = node('li', `${partner} · 渡す `, list);
+        link(row, itemById.get(given), 'items');
+        row.append(` ×${givenCount} → 受け取る `);
+        link(row, itemById.get(received), 'items');
+        row.append(` ×${receivedCount}（交換回数 ${limit}）`);
+    }
+    node('a', '交換条件の出典', list.parentNode).href = window.wildsTradeSource;
+    return true;
+}
+
 function renderItem(item, parent) {
     const [id, name, description] = item;
     node('h3', name, parent);
@@ -215,8 +234,14 @@ function renderItem(item, parent) {
     if (acquisition) {
         if (acquisition.location) node('p', `場所：${acquisition.location}`, parent);
         node('p', acquisition.method, parent);
-        node('a', '入手情報の出典', parent).href = acquisition.source;
+        const references = node('p', '', parent);
+        node('a', '入手情報の出典', references).href = acquisition.source;
+        if (acquisition.additionalSource) {
+            references.append(' · ');
+            node('a', '補足資料', references).href = acquisition.additionalSource;
+        }
     }
+    const hasTrades = renderTrades(id, parent);
     const rewards = sources.get(id) ?? [];
     if (rewards.length) {
         const list = detail(parent, `モンスターからの入手（${rewards.length}条件）`);
@@ -225,7 +250,7 @@ function renderItem(item, parent) {
             link(row, monster, 'monsters');
             row.append(' · ' + conditionText(condition));
         }
-    } else if (!acquisition && !catches.length) {
+    } else if (!acquisition && !catches.length && !hasTrades) {
         const fish = description?.match(/^([^。\s]+)の(?:大きな)?ウロコ/);
         const source = description?.includes('鉱脈で') ? '鉱脈で採掘' :
             description?.includes('骨塚で') ? '骨塚で採取' :
