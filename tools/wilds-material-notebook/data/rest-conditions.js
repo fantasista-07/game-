@@ -1056,11 +1056,14 @@ window.wildsItemAcquisition = {
   },
   "236": {
     "source": "https://game8.jp/mhwilds/674777",
-    "method": "緋の森の採取ポイント「グラス状の藻類」で入手"
+    "method": "緋の森の採取ポイント「グラス状の藻類」で入手 水中で採取。",
+    "location": "緋の森。モリバーのアジト南東側の潜水ポイント。",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Gobletweed"
   },
   "237": {
     "source": "https://game8.jp/mhwilds/674781",
-    "method": "緋の森の採取ポイント「グラス状の藻類」から低確率で入手"
+    "method": "緋の森の採取ポイント「グラス状の藻類」から低確率で入手 水中のグラスウィードの採集ポイントからまれに入手。",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Chaliceweed"
   },
   "238": {
     "source": "https://game8.jp/mhwilds/674385",
@@ -1080,7 +1083,8 @@ window.wildsItemAcquisition = {
   },
   "242": {
     "source": "https://game8.jp/mhwilds/674611",
-    "method": "小型モンスターの死体からキノコが生えてきた後に調べると入手"
+    "method": "小型モンスターの死体からキノコが生えてきた後に調べると入手 小型モンスターの死体が腐敗し、キノコの採集ポイントが出現したら採取。",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Wyvernsprout"
   },
   "436": {
     "source": "https://game8.jp/mhwilds/674618",
@@ -1132,7 +1136,9 @@ window.wildsItemAcquisition = {
   },
   "195": {
     "source": "https://game8.jp/mhwilds/674642",
-    "method": "料理の追加食材。交換相手：キラメカン、メキキマシュ。"
+    "method": "料理の追加食材。交換相手：キラメカン、メキキマシュ。 薬草の採集ポイントからまれに入手。",
+    "location": "竜都の跡形",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Wild_Herb"
   },
   "196": {
     "source": "https://game8.jp/mhwilds/674643",
@@ -1254,6 +1260,136 @@ window.wildsItemAcquisition = {
     "method": "フィールドで採取。豊穣期は採取量が増えます。素材採取依頼でも入手できます。",
     "source": "https://game8.jp/mhwilds/650952",
     "additionalSource": "https://game8.jp/mhwilds/672502"
+  },
+  "6": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「ウチケシの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Nulberry"
+  },
+  "24": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「薬草」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Herb"
+  },
+  "25": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「げどく草」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Antidote_Herb"
+  },
+  "61": {
+    "location": "隔ての砂原、緋の森、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「マンドラゴラ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Mandragora"
+  },
+  "62": {
+    "location": "隔ての砂原、緋の森、竜都の跡形",
+    "method": "採集ポイント「アオキノコ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Blue_Mushroom"
+  },
+  "68": {
+    "location": "緋の森、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「ドキドキノコ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Exciteshroom"
+  },
+  "69": {
+    "location": "緋の森、油涌き谷、竜都の跡形",
+    "method": "採集ポイント「ケムリの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Smokenut"
+  },
+  "70": {
+    "location": "隔ての砂原、緋の森、竜都の跡形",
+    "method": "採集ポイント「ツタの葉」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Ivy"
+  },
+  "98": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「毒テングダケ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Toadstool"
+  },
+  "99": {
+    "location": "隔ての砂原、緋の森、油涌き谷、竜都の跡形",
+    "method": "採集ポイント「マヒダケ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Parashroom"
+  },
+  "100": {
+    "location": "隔ての砂原、緋の森、氷霧の断崖",
+    "method": "採集ポイント「ネムリ草」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Sleep_Herb"
+  },
+  "101": {
+    "location": "隔ての砂原、緋の森、油涌き谷",
+    "method": "採集ポイント「火薬草」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Fire_Herb"
+  },
+  "102": {
+    "location": "隔ての砂原、緋の森、油涌き谷、竜都の跡形",
+    "method": "採集ポイント「流水草」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Flowfern"
+  },
+  "103": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖",
+    "method": "採集ポイント「霜ふり草」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Snow_Herb"
+  },
+  "104": {
+    "location": "隔ての砂原、緋の森、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「龍殺しの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Dragonfell_Berry"
+  },
+  "110": {
+    "location": "緋の森、竜都の跡形",
+    "method": "採集ポイント「落陽草の花」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Gloamgrass_Bud"
+  },
+  "111": {
+    "location": "油涌き谷、竜都の跡形",
+    "method": "採集ポイント「怪力の種」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Might_Seed"
+  },
+  "112": {
+    "location": "隔ての砂原、緋の森、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「忍耐の種」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Adamant_Seed"
+  },
+  "113": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「ニトロダケ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Nitroshroom"
+  },
+  "114": {
+    "location": "油涌き谷、竜都の跡形",
+    "method": "採集ポイント「鬼ニトロダケ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Devil%27s_Blight"
+  },
+  "115": {
+    "location": "隔ての砂原、緋の森、油涌き谷",
+    "method": "採集ポイント「バクレツの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Blastnut"
+  },
+  "116": {
+    "location": "隔ての砂原、緋の森、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「ザンレツの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Slashberry"
+  },
+  "257": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖",
+    "method": "採集ポイント「リュウゲキの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Dragonstrike_Nut"
+  },
+  "258": {
+    "location": "緋の森、油涌き谷",
+    "method": "採集ポイント「カクサンの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Bomberry"
+  },
+  "438": {
+    "location": "油涌き谷",
+    "method": "採集ポイント「ヒンヤリダケ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Chillshroom"
+  },
+  "439": {
+    "location": "氷霧の断崖",
+    "method": "採集ポイント「トウガラシ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Hot_Pepper"
   }
 };
 
