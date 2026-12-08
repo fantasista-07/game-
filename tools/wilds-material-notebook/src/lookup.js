@@ -221,6 +221,17 @@ function renderMonster(monster, parent) {
 
 function renderFieldEntry(entry, card) {
     node('h3', entry.name, card);
+    if (entry.image) {
+        const image = node('img', '', card);
+        image.alt = entry.name;
+        image.width = 80;
+        image.height = 80;
+        image.style.objectFit = 'contain';
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.addEventListener('error', () => image.remove(), {once: true});
+        image.src = entry.image;
+    }
     node('small', entry.category, card);
     node('p', `場所：${entry.location || '未確認'}`, card);
     node('p', `休憩条件${entry.conditionType ? `（${entry.conditionType}）` : ''}：${entry.environment || '未確認'}／${entry.time || '未確認'}`, card);
