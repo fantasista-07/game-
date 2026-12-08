@@ -120,7 +120,7 @@ function categories([id, name, description, kind]) {
 
 const labelsById = new Map(items.map(item => [item[0], categories(item)]));
 const categoryLabels = ['すべての分類', 'モンスター素材', '鉱石素材', '骨素材', '魚素材', '虫素材',
-    '植物・きのこ', '料理素材', '特産品', '鎧玉', 'チケット', '狩猟証', 'その他'];
+    '植物・きのこ', '料理素材', '特産品', '環境生物', '鎧玉', 'チケット', '狩猟証', 'その他'];
 for (const [index, label] of categoryLabels.entries()) $('category').add(new Option(label, index ? label : ''));
 
 function node(tag, value, parent) {
@@ -207,9 +207,15 @@ function renderItem(item, parent) {
     node('p', description, parent);
     const catches = (window.wildsFieldEntries || []).filter(entry => entry.itemIds?.includes(id));
     for (const entry of catches) {
-        const row = node('p', '釣り・捕獲：', parent);
+        const row = node('p', '入手元：', parent);
         node('a', entry.name, row).href =
             `guides/materials.html?q=${encodeURIComponent(entry.name)}#rest`;
+    }
+    const acquisition = window.wildsItemAcquisition?.[id];
+    if (acquisition) {
+        if (acquisition.location) node('p', `場所：${acquisition.location}`, parent);
+        node('p', acquisition.method, parent);
+        node('a', '入手情報の出典', parent).href = acquisition.source;
     }
     const rewards = sources.get(id) ?? [];
     if (rewards.length) {
@@ -219,7 +225,7 @@ function renderItem(item, parent) {
             link(row, monster, 'monsters');
             row.append(' · ' + conditionText(condition));
         }
-    } else {
+    } else if (!acquisition && !catches.length) {
         const fish = description?.match(/^([^。\s]+)の(?:大きな)?ウロコ/);
         const source = description?.includes('鉱脈で') ? '鉱脈で採掘' :
             description?.includes('骨塚で') ? '骨塚で採取' :
@@ -254,8 +260,7 @@ function renderFieldEntry(entry, card) {
     node('h3', entry.name, card);
     renderThumbnail(card, entry.image, entry.name, 80);
     node('small', entry.category, card);
-    node('p', `場所：${entry.location || '未確認'}`, card);
-    node('p', `休憩条件${entry.conditionType ? `（${entry.conditionType}）` : ''}：${entry.environment || '未確認'}／${entry.time || '未確認'}`, card);
+    if (entry.location) node('p', `場所：${entry.location}`, card);
     const rewards = fieldItems(entry);
     if (rewards.length) {
         const list = detail(card, '入手できるアイテム');
@@ -263,7 +268,12 @@ function renderFieldEntry(entry, card) {
         for (const item of rewards) link(node('li', '', list), item, 'items');
     }
     if (entry.method) node('p', entry.method, card);
-    node('a', '出典', card).href = entry.source;
+    const links = node('p', '', card);
+    node('a', '出典', links).href = entry.source;
+    if (entry.additionalSource) {
+        links.append(' · ');
+        node('a', '補足資料', links).href = entry.additionalSource;
+    }
 }
 
 function render() {
@@ -278,7 +288,7 @@ function render() {
     }
     const fieldRows = view === 'items' && selected === null
         ? (window.wildsFieldEntries || []).filter(entry =>
-            (!category || (category === '魚素材' && entry.category === '魚')) &&
+            (!category || category === (entry.category === '魚' ? '魚素材' : entry.category)) &&
             [entry.name, ...(entry.aliases || []), ...fieldItems(entry).map(item => item[1])].some(matches))
         : [];
     const rows = view === 'recipes' ?

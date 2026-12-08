@@ -25,7 +25,7 @@ if (!restCatalog) {
     const query = normalize(restQuery.value);
     restResults.replaceChildren();
     if (!query) {
-      restStatus.textContent = "素材名・魚の名前の一部でも検索できます。";
+      restStatus.textContent = "素材名・生き物の名前の一部でも検索できます。";
       return;
     }
 
@@ -40,6 +40,7 @@ if (!restCatalog) {
     for (const entry of matches.slice(0, 20)) {
       const { id, name } = entry;
       const condition = window.wildsRestConditions[id];
+      const acquisition = window.wildsItemAcquisition?.[id];
       const row = document.createElement("li");
       const title = document.createElement("strong");
       title.textContent = name;
@@ -47,8 +48,7 @@ if (!restCatalog) {
       if (entry.category) {
         const fields = [
           entry.category,
-          `場所：${entry.location || "未確認"}`,
-          `休憩条件${entry.conditionType ? `（${entry.conditionType}）` : ""}：${entry.environment || "未確認"}／${entry.time || "未確認"}`,
+          entry.location && `場所：${entry.location}`,
           entry.method,
           entry.itemIds?.length && `入手品：${entry.itemIds.map(id => itemNames.get(id)).filter(Boolean).join("、")}`,
         ];
@@ -57,9 +57,21 @@ if (!restCatalog) {
         source.href = entry.source;
         source.textContent = "出典";
         details.append(" ", source);
+        if (entry.additionalSource) {
+          const additional = document.createElement("a");
+          additional.href = entry.additionalSource;
+          additional.textContent = "補足資料";
+          details.append(" · ", additional);
+        }
       } else if (condition) {
         details.textContent =
           `環境：${condition.environment} ／ 時間帯：${condition.time}。${condition.note}`;
+      } else if (acquisition) {
+        details.textContent = [acquisition.location, acquisition.method].filter(Boolean).join(" · ");
+        const source = document.createElement("a");
+        source.href = acquisition.source;
+        source.textContent = "出典";
+        details.append(" ", source);
       } else if (monsterRewardIds.has(id)) {
         details.textContent =
           "モンスター報酬で入手可能。対象のクエストを受注できる場合は、休憩よりクエスト選びを優先。";
