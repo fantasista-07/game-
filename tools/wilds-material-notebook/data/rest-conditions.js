@@ -27,4 +27,13 @@ window.wildsFieldEntries = [
     method: "釣り竿。釣り上げるとキレアジのヒレを入手。",
     source: "https://monsterhunterwilds.wiki.fextralife.com/Fishing",
   },
+  {
+    name: "バクヤクデメキン",
+    category: "魚",
+    aliases: ["Gunpowderfish", "バクヤクウロコ"],
+    image: "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/9/98/Gunpowderfish-aquatic-mhw-wiki-guide-min.png/80px-Gunpowderfish-aquatic-mhw-wiki-guide-min.png",
+    location: "各フィールドの釣り場",
+    method: "釣り竿。複数の餌に反応し、釣り上げるとバクヤクウロコを入手。",
+    source: "https://monsterhunterwilds.wiki.fextralife.com/Gunpowderfish",
+  },
 ];
