@@ -10,20 +10,25 @@ if (!restCatalog) {
   const monsterRewardIds = new Set(
     restCatalog.monsters.flatMap((monster) => monster[4].map(([id]) => id)),
   );
-  const normalize = (name) => name.normalize("NFKC").toLowerCase().trim();
-  const materials = restCatalog.items.map(([id, name]) => ({
-    id, name, key: normalize(name),
+  const normalize = (name) => name.normalize("NFKC").toLowerCase().replace(/[\s・]/g, "");
+  const materials = [
+    ...restCatalog.items.map(([id, name]) => ({id, name})),
+    ...window.wildsFieldEntries,
+  ].map(entry => ({
+    ...entry,
+    key: normalize(entry.name),
+    aliasKeys: (entry.aliases || []).map(normalize),
   }));
 
   restQuery.addEventListener("input", () => {
     const query = normalize(restQuery.value);
     restResults.replaceChildren();
     if (!query) {
-      restStatus.textContent = "素材名の一部でも検索できます。";
+      restStatus.textContent = "素材名・魚の名前の一部でも検索できます。";
       return;
     }
 
-    const matches = materials.filter(({ key }) => key.includes(query));
+    const matches = materials.filter(({ key, aliasKeys }) => key.includes(query) || aliasKeys.some(alias => alias.includes(query)));
     matches.sort((a, b) =>
       Number(b.key === query) - Number(a.key === query)
     );
@@ -31,13 +36,26 @@ if (!restCatalog) {
       ? `${matches.length} 件${matches.length > 20 ? "（先頭20件を表示）" : ""}`
       : "該当する素材が見つかりません。";
 
-    for (const { id, name } of matches.slice(0, 20)) {
+    for (const entry of matches.slice(0, 20)) {
+      const { id, name } = entry;
       const condition = window.wildsRestConditions[id];
       const row = document.createElement("li");
       const title = document.createElement("strong");
       title.textContent = name;
       const details = document.createElement("div");
-      if (condition) {
+      if (entry.category) {
+        const fields = [
+          entry.category,
+          `場所：${entry.location || "未確認"}`,
+          `休憩条件${entry.conditionType ? `（${entry.conditionType}）` : ""}：${entry.environment || "未確認"}／${entry.time || "未確認"}`,
+          entry.method,
+        ];
+        details.textContent = fields.filter(Boolean).join(" · ");
+        const source = document.createElement("a");
+        source.href = entry.source;
+        source.textContent = "出典";
+        details.append(" ", source);
+      } else if (condition) {
         details.textContent =
           `環境：${condition.environment} ／ 時間帯：${condition.time}。${condition.note}`;
       } else if (monsterRewardIds.has(id)) {
