@@ -219,10 +219,24 @@ function renderMonster(monster, parent) {
     if (selected !== null) list.parentNode.open = true;
 }
 
+function renderFieldEntry(entry, card) {
+    node('h3', entry.name, card);
+    node('small', entry.category, card);
+    node('p', `場所：${entry.location || '未確認'}`, card);
+    node('p', `休憩条件${entry.conditionType ? `（${entry.conditionType}）` : ''}：${entry.environment || '未確認'}／${entry.time || '未確認'}`, card);
+    if (entry.method) node('p', entry.method, card);
+    node('a', '出典', card).href = entry.source;
+}
+
 function render() {
     const query = normalize($('query').value);
     const matches = name => normalize(name).includes(query);
     const category = $('category').value;
+    const fieldRows = view === 'items' && selected === null
+        ? (window.wildsFieldEntries || []).filter(entry =>
+            (!category || (category === '魚素材' && entry.category === '魚')) &&
+            [entry.name, ...(entry.aliases || [])].some(matches))
+        : [];
     const rows = view === 'recipes' ?
         recipes.filter(({item, inputs, number}) => {
             const numberQuery = query.replace(/^no\.?\s*/, '');
@@ -232,25 +246,26 @@ function render() {
         (view === 'items' ? items : monsters).filter(entry =>
             (selected === null ? matches(entry[1]) : entry[0] === selected) &&
             (view !== 'items' || !category || labelsById.get(entry[0]).includes(category)));
-    $('count').textContent = `${rows.length}件`;
+    $('count').textContent = `${rows.length + fieldRows.length}件`;
     $('results').replaceChildren();
-    for (const entry of rows.slice(0, limit)) {
+    for (const entry of [...fieldRows, ...rows].slice(0, limit)) {
         const card = node('article', '', $('results'));
-        if (view === 'items') renderItem(entry, card);
+        if (fieldRows.includes(entry)) renderFieldEntry(entry, card);
+        else if (view === 'items') renderItem(entry, card);
         if (view === 'monsters') renderMonster(entry, card);
         if (view === 'recipes') {
             node('h3', entry.number ? `No.${entry.number} ${entry.item[1]}` : entry.item[1], card);
             recipeLine(node('ul', '', card), entry, true);
         }
     }
-    $('more').hidden = rows.length <= limit;
+    $('more').hidden = rows.length + fieldRows.length <= limit;
 }
 
 function refresh() {
     limit = 30;
     $('category').hidden = view !== 'items';
     $('query').placeholder = view === 'recipes' ? '番号・完成品名・材料名で検索' :
-        view === 'monsters' ? 'モンスター名で検索' : '素材・アイテム名で検索';
+        view === 'monsters' ? 'モンスター名で検索' : '素材・アイテム・生き物の名前で検索';
     for (const button of document.querySelectorAll('[data-view]')) {
         button.setAttribute('aria-pressed', button.dataset.view === view);
     }
