@@ -34,6 +34,9 @@ ul { list-style: none; padding: 0; margin: 0; }
 section li { background: #24372d; border: 1px solid #506653; border-radius: .85rem; margin-bottom: .6rem; }
 label { display: flex; gap: .85rem; padding: .85rem; cursor: pointer; }
 label strong { display: block; margin-bottom: .2rem; color: #fff5d9; }
+label .step { display: block; }
+label .step + .step { margin-top: .5rem; }
+label b { color: #fff5d9; }
 label span { color: var(--muted); overflow-wrap: anywhere; }
 input[type="checkbox"] { flex: 0 0 auto; width: 1.4rem; height: 1.4rem; margin: .15rem 0 0; accent-color: var(--accent); }
 li:has(input:checked) { background: #1b3026; border-color: #95a870; }
@@ -76,21 +79,39 @@ small { color: var(--muted); }
 <p id="reminder-status" role="status" hidden></p>
 </details>
 <section id="start"><h2>上位に入ったら｜一度やればOK</h2><ul>
-<li><label><input type="checkbox" id="charms"><span><strong>力の護符・守りの護符を取ってポーチに入れる。</strong> 上位のサイドミッションで解放されるフリークエストの報酬。持ち歩くだけで攻撃力・防御力が上がる。</span></label></li>
-<li><label><input type="checkbox" id="gathering"><span><strong>素材採取依頼を解放する。</strong> まずは緋の森のモモムックリなど、行ける地域の依頼から。各地で解放すると、ナタからまとめて依頼・受け取りができる。</span></label><a href="https://game8.jp/mhwilds/672502">解放条件と依頼先</a></li>
+<li><label><input type="checkbox" id="charms"><span><strong>力の護符・守りの護符を取ってポーチに入れる。</strong>
+<span class="step"><b>守りの護符</b>（防御力アップ）｜チャプター4-2「竜谷に潜む影」クリア後、交わりの峰スージャのコーディに話しかける。フリークエスト「竜谷の安全確保」でヒラバミ2頭を狩猟し、コーディに報告。</span>
+<span class="step"><b>力の護符</b>（攻撃力アップ）｜チャプター4-3「眠れる竜と薔薇の棘」クリア後、同じくスージャのレックスに話しかける。フリークエスト「門衛として」でアジャラカン2頭を狩猟し、レックスに報告。</span>
+<span class="step">入手した護符はアイテムポーチに入れておくと効果が発動する。</span></span></label>
+<a href="https://game8.jp/mhwilds/674628">竜谷の安全確保</a>
+<a href="https://game8.jp/mhwilds/674904">門衛として</a></li>
+<li><label><input type="checkbox" id="gathering"><span><strong>素材採取依頼を解放する。</strong>
+<span class="step"><b>チャプター4-2に到達</b>｜クナファのザトーから「毒怪鳥にご用心」を受け、クリア後にムタバと話す。</span>
+<span class="step"><b>チャプター4-2クリア後</b>｜緋の森のモモムックリの「取引しようよ。ふさふさ」、アズズのアイダの「アイダの憂慮」をクリアし、それぞれモモムックリ・サバルと話す。スージャではアパルに話す。</span>
+<span class="step"><b>チャプター4-3クリア後</b>｜竜都の跡形のタシンの「適応のかたち」をクリアし、ライシャと話す。解放した依頼先はナタからまとめて管理できる。</span></span></label>
+<a href="https://game8.jp/mhwilds/672502">素材採取依頼の場所と解放条件</a></li>
 <li><label><input type="checkbox" id="ship-unlock"><span><strong>支援船の次回のラインナップを指定する。</strong> チャプター3-5後、隔ての砂原のベースキャンプで利用可能。欲しい素材の種類を伝え、次の寄港に備える。</span></label><a href="https://game8.jp/mhwilds/673820">支援船の場所と仕組み</a></li>
 <li><label><input type="checkbox" id="palico"><span><strong>オトモのサイドミッションを進める。</strong> ベースキャンプのオトモアイルーに話しかけ、順に依頼をこなすとサポート行動が増える。ソロ中心なら早めに。</span></label></li>
-<li><label><input type="checkbox" id="camps"><span><strong>周回先の簡易キャンプを設営する。</strong> 採取ルートの起点や狩猟エリアに近い候補地を優先すると、移動や補給にかかる時間を減らせる。</span></label></li>
+<li><label><input type="checkbox" id="camps"><span><strong>周回先の簡易キャンプを設営する。</strong>
+<span class="step">フィールドの「簡易キャンプ候補地」を見つけて、現地かベースキャンプの設営窓口から設営する。周回ルートの起点にするなら、まず安全な候補地を選ぶ。</span></span></label>
+<a href="https://game8.jp/mhwilds/635022">簡易キャンプの候補地</a></li>
 <li><label><input type="checkbox" id="hub"><span><strong>HR16になったら大集会所を解放する。</strong> スージャのテツザンに話しかける。解放後は全域マップから移動でき、闘技大会やタルコロチャレンジを利用できる。</span></label><a href="https://game8.jp/mhwilds/678868">大集会所の解放条件</a></li>
 </ul></section>
 <section id="login"><h2>ログイン時｜当日・週の更新を確認</h2><ul>
-<li><label><input type="checkbox" id="bonus"><span><strong>ログインボーナスと激運チケットを確認する。</strong> 受け取れる分を確認し、チケットは素材や装飾品など狙いのあるクエストの受注時に使う。</span></label></li>
+<li><label><input type="checkbox" id="bonus"><span><strong>ログインボーナスと激運チケットを確認する。</strong>
+<span class="step">メニューの「ログインボーナス」から受け取る。毎日9時に切り替わる。激運チケットは、欲しい素材があるクエストの受注時に使う。</span></span></label>
+<a href="https://game8.jp/mhwilds/671976">ログインボーナスの受け取り方</a></li>
 <li><label><input type="checkbox" id="bounty"><span><strong>配信バウンティを更新日に確認する。</strong> 通常は水曜9時更新。開催中の内容と期限を見て、周回予定と重なる条件を先に拾う。</span></label><a href="https://game8.jp/mhwilds/676900">配信バウンティの更新と内容</a></li>
 <li><label><input type="checkbox" id="ship-stock"><span><strong>支援船が寄港していたら在庫を見る。</strong> ゲーム内の時間で寄港する。ギルドポイントで買えるので、不足している素材や消耗品があれば確保する。</span></label><a href="https://game8.jp/mhwilds/673820">寄港と購入の仕組み</a></li>
-<li><label><input type="checkbox" id="meal"><span><strong>食事のお誘いが来ていたら、出発前に立ち寄る。</strong> 招待された村で食事をすると、村ごとの食事スキルが付く。次に行く狩りに合う効果なら使う。</span></label></li>
+<li><label><input type="checkbox" id="meal"><span><strong>食事のお誘いが来ていたら、出発前に立ち寄る。</strong>
+<span class="step">全域マップでお誘いが来ている村を確認し、現地で招待してくれたNPCに話しかける。時間が経つと招待が消えるので、使うなら出発前に。</span></span></label>
+<a href="https://game8.jp/mhwilds/699079">食事のお誘いの発生条件と効果</a></li>
 </ul></section>
 <section id="quest"><h2>クエスト前後｜周回の合間に確認</h2><ul>
-<li><label><input type="checkbox" id="survey"><span><strong>環境サマリーで追加報酬を見て、当たりの調査を保存する。</strong> 出発前や帰還直後に、狙いの宝玉・装飾品などが追加報酬に並ぶ個体を探す。休憩や時間経過で入れ替わる前に保存しておくと、後から受注できる。</span></label></li>
+<li><label><input type="checkbox" id="survey"><span><strong>環境サマリーで追加報酬を見て、当たりの調査を保存する。</strong>
+<span class="step">マップの「環境サマリー」で個体を選び、追加報酬を確認。「クエスト化」から「調査クエストとして保存」を選ぶと、後で受注できる。</span>
+<span class="step">同じ個体を多く回したいときは、まず現地調査で1回狩り、その後にクエスト履歴から保存すると、調査としてさらに3回挑戦できる。</span></span></label>
+<a href="https://game8.jp/mhwilds/676996">調査クエストの保存手順</a></li>
 <li><label><input type="checkbox" id="collect"><span><strong>ナタの採取報告が届いたら受け取り、依頼を見直す。</strong> ハチミツや調合素材など、実際に減っているものへ切り替える。</span></label></li>
 <li><label><input type="checkbox" id="melding"><span><strong>周回が一区切りついたら、装飾品はマカ錬金も確認する。</strong> 解放済みなら、狙いの珠が指定して作れるかを見る。調査を回り直す前に必要な珠だけ揃えられる場合がある。</span></label><a href="https://game8.jp/mhwilds/674412">装飾品の錬金と周回</a></li>
 </ul></section>
