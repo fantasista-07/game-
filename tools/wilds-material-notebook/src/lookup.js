@@ -232,6 +232,12 @@ function render() {
     const query = normalize($('query').value);
     const matches = name => normalize(name).includes(query);
     const category = $('category').value;
+    if (view === 'items' && selected === null && !query && !category) {
+        $('count').textContent = '名前を入力するか、分類を選んでください。';
+        $('results').replaceChildren();
+        $('more').hidden = true;
+        return;
+    }
     const fieldRows = view === 'items' && selected === null
         ? (window.wildsFieldEntries || []).filter(entry =>
             (!category || (category === '魚素材' && entry.category === '魚')) &&
