@@ -316,7 +316,10 @@ window.wildsFieldEntries = [
     ],
     "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/c/c2/Giant-bigorwasp-endemic-mhw-wiki-guide-min.png/80px-Giant-bigorwasp-endemic-mhw-wiki-guide-min.png",
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Giant_Vigorwasp",
-    "method": "出現条件： 豊穣期。"
+    "method": "出現条件： 豊穣期。 蜜の採取で4個、捕獲用ネットでの捕獲でも4個。",
+    "itemIds": [
+      196
+    ]
   },
   {
     "name": "浄化ミツムシ",
@@ -396,7 +399,11 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原",
     "source": "https://game8.jp/mhwilds/668402",
     "image": "https://img.game8.jp/11082723/53cb319a9164467e4c427cbe8a117f7f.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。 転がしているフンを採取。",
+    "itemIds": [
+      92
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Dung_Beetle"
   },
   {
     "name": "バクダンイワコロガシ",
@@ -404,7 +411,11 @@ window.wildsFieldEntries = [
     "location": "油涌き谷",
     "source": "https://game8.jp/mhwilds/675999",
     "image": "https://img.game8.jp/11082725/e8544a4bd81e0e2e0989054236cb5b23.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。 転がしている弾を採取。",
+    "itemIds": [
+      165
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Bomb_Beetle"
   },
   {
     "name": "ユキダマコガネ",
@@ -412,7 +423,11 @@ window.wildsFieldEntries = [
     "location": "氷霧の断崖",
     "source": "https://game8.jp/mhwilds/672463",
     "image": "https://img.game8.jp/11082720/52673509849515493fea4383939336bb.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。 転がしている雪玉を採取。",
+    "itemIds": [
+      256
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Rime_Beetle"
   },
   {
     "name": "雷光虫",
@@ -420,7 +435,11 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、竜都の跡形",
     "source": "https://game8.jp/mhwilds/668416",
     "image": "https://img.game8.jp/11107324/70f5abd996a40f009e1c9fe006381991.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。 採取または捕獲。",
+    "itemIds": [
+      30
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Thunderbug"
   },
   {
     "name": "大雷光虫",
@@ -428,7 +447,11 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、竜都の跡形",
     "source": "https://game8.jp/mhwilds/668427",
     "image": "https://img.game8.jp/11107321/3e49c4e4282abef5e03f8a98d53b0e60.jpeg/show",
-    "method": "出現条件： 異常気象。"
+    "method": "出現条件： 異常気象。 捕獲用ネットで捕獲。",
+    "itemIds": [
+      19
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Great_Thunderbugs"
   },
   {
     "name": "光蟲",
@@ -436,7 +459,11 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/668430",
     "image": "https://img.game8.jp/11082716/a99baea0ffe3c2aa4dc780944815b307.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。 採取または捕獲。",
+    "itemIds": [
+      28
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Flashbug"
   },
   {
     "name": "不死虫",
@@ -444,7 +471,11 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/668388",
     "image": "https://img.game8.jp/11082692/b9f7610aad1d190c25aa860e489efa8b.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。 採取または捕獲。",
+    "itemIds": [
+      29
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Godbug"
   },
   {
     "name": "にが虫",
@@ -452,7 +483,11 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、緋の森、油涌き谷、竜都の跡形",
     "source": "https://game8.jp/mhwilds/668419",
     "image": "https://img.game8.jp/11082712/fc3a904f5ef1da2f9b04d3edc707fcb9.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。 採取または捕獲。",
+    "itemIds": [
+      27
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Bitterbug"
   },
   {
     "name": "ヤミテラシバチ",
@@ -580,7 +615,12 @@ window.wildsFieldEntries = [
     "location": "緋の森",
     "source": "https://game8.jp/mhwilds/676105",
     "image": "https://img.game8.jp/11082694/88a5f82f5f3baf7daa2b57cca8e73c91.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。 フックスリンガーで捕まえると、運んでいるアイテムを入手。",
+    "itemIds": [
+      2,
+      4
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Leaflugger_Ant"
   },
   {
     "name": "ヌマサカズキガニ",
