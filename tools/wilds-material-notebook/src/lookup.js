@@ -107,7 +107,7 @@ function categories([id, name, description, kind]) {
     if (sources.has(id)) labels.push('モンスター素材');
     if (kind === 'ore') labels.push('鉱石素材');
     if (kind === 'bone') labels.push('骨素材');
-    if (kind === 'fish' || /ウロコ|釣り上げ/.test(name + description) && /魚|ウオ|アロワナ|デメキン/.test(description)) labels.push('魚素材');
+    if (kind === 'fish' || (window.wildsFieldEntries || []).some(entry => entry.category === '魚' && entry.itemIds?.includes(id)) || /ウロコ|釣り上げ/.test(name + description) && /魚|ウオ|アロワナ|デメキン/.test(description)) labels.push('魚素材');
     if (kind === 'bug' || kind === 'extract' && /虫|蟲/.test(name)) labels.push('虫素材');
     if (['plant', 'mushroom', 'nut', 'seed', 'sprout'].includes(kind)) labels.push('植物・きのこ');
     if (kind?.startsWith('cooking-') || /食材/.test(description)) labels.push('料理素材');
@@ -195,12 +195,22 @@ function renderItemIcon(parent, itemId) {
     }
 }
 
+function fieldItems(entry) {
+    return (entry.itemIds || []).map(id => itemById.get(id)).filter(Boolean);
+}
+
 function renderItem(item, parent) {
     const [id, name, description] = item;
     node('h3', name, parent);
     renderItemIcon(parent, id);
     node('small', labelsById.get(id).join(' · '), parent);
     node('p', description, parent);
+    const catches = (window.wildsFieldEntries || []).filter(entry => entry.itemIds?.includes(id));
+    for (const entry of catches) {
+        const row = node('p', '釣り・捕獲：', parent);
+        node('a', entry.name, row).href =
+            `guides/materials.html?q=${encodeURIComponent(entry.name)}#rest`;
+    }
     const rewards = sources.get(id) ?? [];
     if (rewards.length) {
         const list = detail(parent, `モンスターからの入手（${rewards.length}条件）`);
@@ -246,6 +256,12 @@ function renderFieldEntry(entry, card) {
     node('small', entry.category, card);
     node('p', `場所：${entry.location || '未確認'}`, card);
     node('p', `休憩条件${entry.conditionType ? `（${entry.conditionType}）` : ''}：${entry.environment || '未確認'}／${entry.time || '未確認'}`, card);
+    const rewards = fieldItems(entry);
+    if (rewards.length) {
+        const list = detail(card, '入手できるアイテム');
+        list.parentNode.open = true;
+        for (const item of rewards) link(node('li', '', list), item, 'items');
+    }
     if (entry.method) node('p', entry.method, card);
     node('a', '出典', card).href = entry.source;
 }
@@ -263,7 +279,7 @@ function render() {
     const fieldRows = view === 'items' && selected === null
         ? (window.wildsFieldEntries || []).filter(entry =>
             (!category || (category === '魚素材' && entry.category === '魚')) &&
-            [entry.name, ...(entry.aliases || [])].some(matches))
+            [entry.name, ...(entry.aliases || []), ...fieldItems(entry).map(item => item[1])].some(matches))
         : [];
     const rows = view === 'recipes' ?
         recipes.filter(({item, inputs, number}) => {

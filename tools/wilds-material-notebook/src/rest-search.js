@@ -11,13 +11,14 @@ if (!restCatalog) {
     restCatalog.monsters.flatMap((monster) => monster[4].map(([id]) => id)),
   );
   const normalize = (name) => name.normalize("NFKC").toLowerCase().replace(/[\s・]/g, "");
+  const itemNames = new Map(restCatalog.items.map(([id, name]) => [id, name]));
   const materials = [
     ...restCatalog.items.map(([id, name]) => ({id, name})),
     ...window.wildsFieldEntries,
   ].map(entry => ({
     ...entry,
     key: normalize(entry.name),
-    aliasKeys: (entry.aliases || []).map(normalize),
+    aliasKeys: [...(entry.aliases || []), ...(entry.itemIds || []).map(id => itemNames.get(id)).filter(Boolean)].map(normalize),
   }));
 
   restQuery.addEventListener("input", () => {
@@ -49,6 +50,7 @@ if (!restCatalog) {
           `場所：${entry.location || "未確認"}`,
           `休憩条件${entry.conditionType ? `（${entry.conditionType}）` : ""}：${entry.environment || "未確認"}／${entry.time || "未確認"}`,
           entry.method,
+          entry.itemIds?.length && `入手品：${entry.itemIds.map(id => itemNames.get(id)).filter(Boolean).join("、")}`,
         ];
         details.textContent = fields.filter(Boolean).join(" · ");
         const source = document.createElement("a");
@@ -68,4 +70,9 @@ if (!restCatalog) {
       restResults.append(row);
     }
   });
+  const initialQuery = new URLSearchParams(location.search).get("q");
+  if (initialQuery) {
+    restQuery.value = initialQuery;
+    restQuery.dispatchEvent(new Event("input"));
+  }
 }
