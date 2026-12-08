@@ -175,9 +175,30 @@ function detail(parent, title) {
     return node('ul', '', details);
 }
 
+function renderThumbnail(parent, url, alt, size) {
+    if (!url) return;
+    const image = node('img', '', parent);
+    image.alt = alt;
+    image.width = size;
+    image.height = size;
+    image.style.objectFit = 'contain';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.addEventListener('error', () => image.remove(), {once: true});
+    image.src = url;
+}
+
+function renderItemIcon(parent, itemId) {
+    const filename = window.wildsItemIcons?.[itemId];
+    if (filename) {
+        renderThumbnail(parent, `https://mhwilds.kiranico.net/ITEM/icon_v0/${filename}`, '', 32);
+    }
+}
+
 function renderItem(item, parent) {
     const [id, name, description] = item;
     node('h3', name, parent);
+    renderItemIcon(parent, id);
     node('small', labelsById.get(id).join(' · '), parent);
     node('p', description, parent);
     const rewards = sources.get(id) ?? [];
@@ -221,17 +242,7 @@ function renderMonster(monster, parent) {
 
 function renderFieldEntry(entry, card) {
     node('h3', entry.name, card);
-    if (entry.image) {
-        const image = node('img', '', card);
-        image.alt = entry.name;
-        image.width = 80;
-        image.height = 80;
-        image.style.objectFit = 'contain';
-        image.loading = 'lazy';
-        image.decoding = 'async';
-        image.addEventListener('error', () => image.remove(), {once: true});
-        image.src = entry.image;
-    }
+    renderThumbnail(card, entry.image, entry.name, 80);
     node('small', entry.category, card);
     node('p', `場所：${entry.location || '未確認'}`, card);
     node('p', `休憩条件${entry.conditionType ? `（${entry.conditionType}）` : ''}：${entry.environment || '未確認'}／${entry.time || '未確認'}`, card);
@@ -272,6 +283,7 @@ function render() {
         if (view === 'monsters') renderMonster(entry, card);
         if (view === 'recipes') {
             node('h3', entry.number ? `No.${entry.number} ${entry.item[1]}` : entry.item[1], card);
+            renderItemIcon(card, entry.item[0]);
             recipeLine(node('ul', '', card), entry, true);
         }
     }
