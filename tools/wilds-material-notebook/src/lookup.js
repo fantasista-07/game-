@@ -290,6 +290,8 @@ function renderItem(item, parent) {
 
 function renderMonster(monster, parent) {
     node('h3', monster[1], parent);
+    const icon = window.wildsMonsterIcons?.[monster[0]];
+    if (icon) renderThumbnail(parent, `assets/monster-icons/${icon}`, '', 96);
     node('p', monster[2], parent);
     node('p', monster[3].join(' · '), parent);
     const list = detail(parent, '入手素材・報酬条件');
