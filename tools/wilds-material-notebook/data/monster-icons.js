@@ -31,7 +31,5 @@ window.wildsMonsterIcons = {
   "29": "EM0002_00_0.webp",
   "30": "EM0022_00_0.webp",
   "31": "EM0046_00_0.webp",
-  "32": "EM0077_00_0.webp",
-  "33": "EM0166_00_0.webp",
-  "34": "EM0078_00_0.webp"
+  "32": "EM0077_00_0.webp"
 };
