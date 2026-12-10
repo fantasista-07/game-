@@ -9,10 +9,10 @@
   color-scheme: dark;
   font-family: system-ui, sans-serif;
   background: #15231e;
-  color: #f7f0df;
+  color: #e8ede6;
   line-height: 1.6;
-  --muted: #c1d0bd;
-  --accent: #f4d185;
+  --muted: #8aad9c;
+  --accent: #52c48a;
 }
 * { box-sizing: border-box; }
 body { margin: 0 auto; max-width: 46rem; padding: 1rem clamp(1rem, 4vw, 2rem) 3rem; }
@@ -20,8 +20,8 @@ a { color: var(--accent); }
 nav { margin: .5rem 0 1rem; }
 header {
   padding: clamp(1rem, 5vw, 2rem);
-  background: linear-gradient(135deg, #344838, #25382e 68%, #4c472d);
-  border: 1px solid #7e7856;
+  background: linear-gradient(135deg, #1f3d2c, #25382e 68%, #2a4536);
+  border: 1px solid #3d6655;
   border-radius: 1.3rem;
 }
 h1 { font-size: clamp(1.65rem, 5vw, 2.4rem); line-height: 1.25; margin: 0; }
@@ -31,24 +31,30 @@ progress { display: block; width: 100%; height: .75rem; margin-top: .4rem; accen
 section { margin-top: 1.9rem; scroll-margin-top: 1rem; }
 h2 { font-size: 1.17rem; margin: 0 0 .75rem; color: var(--accent); }
 ul { list-style: none; padding: 0; margin: 0; }
-section li { background: #24372d; border: 1px solid #506653; border-radius: .85rem; margin-bottom: .6rem; }
+section li { background: #24372d; border: 1px solid #3d6650; border-radius: .85rem; margin-bottom: .6rem; }
 label { display: flex; gap: .85rem; padding: .85rem; cursor: pointer; }
-label strong { display: block; margin-bottom: .2rem; color: #fff5d9; }
+label strong { display: block; margin-bottom: .2rem; color: #f0f5ef; }
 label .step { display: block; }
 label .step + .step { margin-top: .5rem; }
-label b { color: #fff5d9; }
+label b { color: #f0f5ef; }
 label span { color: var(--muted); overflow-wrap: anywhere; }
 input[type="checkbox"] { flex: 0 0 auto; width: 1.4rem; height: 1.4rem; margin: .15rem 0 0; accent-color: var(--accent); }
-li:has(input:checked) { background: #1b3026; border-color: #95a870; }
+li:has(input:checked) { background: #1b3026; border-color: var(--accent); }
 li > a { display: inline-block; padding: .35rem .65rem; margin: 0 .85rem .55rem; font-size: .9rem; }
 .jump { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
-.jump a, button { background: #2b4134; border: 1px solid #6e8168; border-radius: .65rem; padding: .55rem .75rem; }
-button { color: #fff5d9; font: inherit; cursor: pointer; }
-details { padding: .8rem; border: 1px solid #506653; border-radius: .85rem; }
+.jump a, button { background: #1e3d2c; border: 1px solid #3d6650; border-radius: .65rem; padding: .55rem .75rem; }
+button { color: #f0f5ef; font: inherit; cursor: pointer; }
+details { padding: .8rem; border: 1px solid #3d6650; border-radius: .85rem; }
 summary { cursor: pointer; color: var(--accent); }
 .reminder-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 input[type="time"] { font: inherit; min-height: 2.75rem; }
 small { color: var(--muted); }
+.has-sub { overflow: hidden; }
+.group-title { padding: .75rem .85rem .5rem; font-weight: 700; color: #f0f5ef; border-bottom: 1px solid #2d5240; }
+.sub-checks { list-style: none; padding: 0; margin: 0; }
+section .sub-checks li { background: transparent; border: none; border-radius: 0; margin: 0; border-top: 1px solid #2d5240; }
+section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); border-color: #2d5240; }
+.sub-checks label { padding: .65rem .85rem; }
 </style>
 </head>
 <body>
@@ -57,8 +63,8 @@ small { color: var(--muted); }
 <header>
 <h1>ワイルズ 上位で見落としやすい15項目</h1>
 <p>上位に入ったら、まず護符・素材採取依頼・支援船をチェック。進行度で解放されるものは、条件を満たしたときに戻って確認できます。</p>
-<output id="count" for="check-progress">0 / 15 完了</output>
-<progress id="check-progress" max="15" value="0" aria-label="チェック済みの項目数"></progress>
+<output id="count" for="check-progress">0 / 17 完了</output>
+<progress id="check-progress" max="17" value="0" aria-label="チェック済みの項目数"></progress>
 </header>
 <nav class="jump" aria-label="確認するタイミング">
 <a href="#start">上位に入ったら</a>
@@ -85,10 +91,13 @@ small { color: var(--muted); }
 <span class="step">入手した護符はアイテムポーチに入れておくと効果が発動する。</span></span></label>
 <a href="https://game8.jp/mhwilds/674628">竜谷の安全確保</a>
 <a href="https://game8.jp/mhwilds/674904">門衛として</a></li>
-<li><label><input type="checkbox" id="gathering"><span><strong>素材採取依頼を解放する。</strong>
-<span class="step"><b>チャプター4-2に到達</b>｜クナファのザトーから「毒怪鳥にご用心」を受け、クリア後にムタバと話す。</span>
-<span class="step"><b>チャプター4-2クリア後</b>｜緋の森のモモムックリの「取引しようよ。ふさふさ」、アズズのアイダの「アイダの憂慮」をクリアし、それぞれモモムックリ・サバルと話す。スージャではアパルに話す。</span>
-<span class="step"><b>チャプター4-3クリア後</b>｜竜都の跡形のタシンの「適応のかたち」をクリアし、ライシャと話す。解放した依頼先はナタからまとめて管理できる。</span></span></label>
+<li class="has-sub">
+<div class="group-title">素材採取依頼を解放する。</div>
+<ul class="sub-checks">
+<li><label><input type="checkbox" id="gathering-1"><span><b>チャプター4-2に到達</b>｜クナファのザトーから「毒怪鳥にご用心」を受け、クリア後にムタバと話す。</span></label></li>
+<li><label><input type="checkbox" id="gathering-2"><span><b>チャプター4-2クリア後</b>｜緋の森のモモムックリの「取引しようよ。ふさふさ」、アズズのアイダの「アイダの憂慮」をクリアし、それぞれモモムックリ・サバルと話す。スージャではアパルに話す。</span></label></li>
+<li><label><input type="checkbox" id="gathering-3"><span><b>チャプター4-3クリア後</b>｜竜都の跡形のタシンの「適応のかたち」をクリアし、ライシャと話す。解放した依頼先はナタからまとめて管理できる。</span></label></li>
+</ul>
 <a href="https://game8.jp/mhwilds/672502">素材採取依頼の場所と解放条件</a></li>
 <li><label><input type="checkbox" id="ship-unlock"><span><strong>支援船の次回のラインナップを指定する。</strong> チャプター3-5後、隔ての砂原のベースキャンプで利用可能。欲しい素材の種類を伝え、次の寄港に備える。</span></label><a href="https://game8.jp/mhwilds/673820">支援船の場所と仕組み</a></li>
 <li><label><input type="checkbox" id="palico"><span><strong>オトモのサイドミッションを進める。</strong> ベースキャンプのオトモアイルーに話しかけ、順に依頼をこなすとサポート行動が増える。ソロ中心なら早めに。</span></label></li>
