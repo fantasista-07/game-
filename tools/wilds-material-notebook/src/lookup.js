@@ -3,6 +3,7 @@
 const {items, monsters, date} = window.wildsData;
 const $ = (id) => document.getElementById(id);
 const itemById = new Map(items.map(item => [item[0], item]));
+const monsterById = new Map(monsters.map(monster => [monster[0], monster]));
 const sources = new Map();
 const usedIn = new Map();
 // In-game crafting numbers, matched by output and ingredients.
@@ -134,18 +135,37 @@ let view = 'items';
 let selected = null;
 let limit = 30;
 
+function viewUrl(nextView, id) {
+    const url = new URL(location.href);
+    url.searchParams.delete('item');
+    url.searchParams.delete('monster');
+    if (id !== null) url.searchParams.set(nextView === 'monsters' ? 'monster' : 'item', id);
+    return url;
+}
+
+function saveView(addEntry = false) {
+    const state = {view, selected, limit, query: $('query').value, category: $('category').value};
+    const previous = history.state?.wildsNotebook;
+    const method = addEntry && Object.keys(state).some(key => state[key] !== previous?.[key])
+        ? 'pushState' : 'replaceState';
+    history[method]({wildsNotebook: state}, '', viewUrl(view, selected));
+}
+
 function show(nextView, entry = null) {
     view = nextView;
     selected = entry?.[0] ?? null;
     $('query').value = entry?.[1] ?? '';
     $('category').value = '';
     refresh();
+    saveView(true);
 }
 
 function link(parent, entry, nextView) {
-    const button = node('button', entry[1], parent);
-    button.className = 'link';
-    button.onclick = () => {
+    const anchor = node('a', entry[1], parent);
+    anchor.href = viewUrl(nextView, entry[0]);
+    anchor.onclick = event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
         show(nextView, entry);
         $('query').scrollIntoView({block: 'center'});
     };
@@ -341,8 +361,8 @@ function render() {
     $('more').hidden = rows.length + fieldRows.length <= limit;
 }
 
-function refresh() {
-    limit = 30;
+function refresh(nextLimit = 30) {
+    limit = nextLimit;
     $('category').hidden = view !== 'items';
     $('query').placeholder = view === 'recipes' ? '番号・完成品名・材料名で検索' :
         view === 'monsters' ? 'モンスター名で検索' : '素材・アイテム・生き物の名前で検索';
@@ -355,10 +375,29 @@ for (const button of document.querySelectorAll('[data-view]')) button.onclick = 
 $('query').oninput = $('category').onchange = () => {
     selected = null;
     refresh();
+    saveView();
 };
-$('more').onclick = () => { limit += 30; render(); };
+$('more').onclick = () => {
+    limit += 30;
+    render();
+    saveView();
+};
+
+function restoreView(state) {
+    const params = new URLSearchParams(location.search);
+    const linkedMonster = monsterById.get(Number(params.get('monster')));
+    const entry = linkedMonster ?? itemById.get(Number(params.get('item')));
+    view = state?.view ?? (linkedMonster ? 'monsters' : 'items');
+    selected = state ? state.selected : entry?.[0] ?? null;
+    $('query').value = state ? state.query : entry?.[1] ?? '';
+    $('category').value = state?.category ?? '';
+    refresh(state?.limit);
+}
+
 $('source').textContent = `データ取得日 ${date}`;
-refresh();
+restoreView(history.state?.wildsNotebook);
+saveView();
+window.addEventListener('popstate', event => restoreView(event.state?.wildsNotebook));
 
 let photo, previewUrl, worker, busy;
 
