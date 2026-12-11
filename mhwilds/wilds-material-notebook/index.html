@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ワイルズ 素材手帳</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f4ec; color: #232c25; font: 1rem/1.6 system-ui, sans-serif; }
+header { background: #19372b; color: #fff; padding: 1.4rem 0; }
+.wrap { width: min(60rem, calc(100% - 2rem)); margin: auto; }
+h1 { margin: .35rem 0 0; font-size: clamp(1.6rem, 5vw, 2.5rem); }
+header a { color: #d6e5bc; }
+main { padding-block: 1rem 2rem; }
+section, article { background: #fff; border: 1px solid #d8ded1; border-radius: .75rem; padding: 1rem; margin-bottom: .6rem; }
+h2, h3, p { margin: 0 0 .4rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; }
+button, input, select { font: inherit; max-width: 100%; border: 1px solid #697c69; border-radius: .45rem; padding: .45rem .7rem; background: white; color: inherit; }
+button { cursor: pointer; }
+button[aria-pressed=true], #scan { background: #24523b; color: white; }
+#query { width: 100%; margin: .7rem 0; }
+.row { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.link { border: 0; padding: 0; color: #235b40; text-decoration: underline; background: transparent; text-align: left; }
+li { margin-block: .25rem; }
+summary { cursor: pointer; }
+small, .muted { color: #46584b; }
+img { max-height: 14rem; max-width: 100%; display: block; margin-block: .6rem; }
+img[hidden] { display: none; }
+a { color: #235b40; }
+</style>
+<script defer src="data/catalog.js"></script>
+<script defer src="data/rest-conditions.js?v=13"></script>
+<script defer src="data/item-icons.js"></script>
+<script defer src="data/monster-icons.js?v=2"></script>
+<script defer src="src/lookup.js?v=16"></script>
+</head>
+<body>
+<header><div class="wrap"><a href="../">ワイルズ攻略</a><h1>ワイルズ 素材手帳</h1></div></header>
+<main class="wrap">
+<section>
+<h2>写真で検索</h2>
+<p>スマホで撮ったゲーム画面を選択するか、画像を貼り付けてください。素材欄を大きく撮ると読み取りやすくなります。</p>
+<div class="row"><button id="paste-image" type="button">画像を貼り付け</button><input id="photo" type="file" accept="image/*" aria-label="ゲーム画面の画像"><button id="scan" disabled>画像を読み取る</button></div>
+<p><label for="paste-field">スクリーンショットの貼り付け欄</label><br><input id="paste-field" type="text" inputmode="none" aria-describedby="paste-instructions" placeholder="ここを長押ししてペースト"></p>
+<small id="paste-instructions">コピーした画像は、上の入力欄を長押しして「ペースト」できます。</small>
+<img id="preview" alt="選択したゲーム画面" hidden>
+<p id="progress" role="status"></p>
+<div id="matches" class="row"></div>
+</section>
+<section>
+<nav class="row" aria-label="一覧"><button data-view="items" aria-pressed="true">素材・アイテム</button><button data-view="monsters" aria-pressed="false">モンスター</button><button data-view="recipes" aria-pressed="false">調合</button></nav>
+<input id="query" type="search" aria-label="名前で検索" placeholder="素材名・モンスター名で検索">
+<select id="category" aria-label="素材の分類"></select>
+</section>
+<p id="count" role="status"></p>
+<div id="results"></div>
+<button id="more" hidden>さらに表示</button>
+<footer><small id="source"></small> <a href="https://docs.wilds.mhdb.io/">データ出典 Wilds MHDB</a> · <a href="https://mhwilds.kiranico.com/ja/data/monsters">モンスター画像 Kiranico</a> · <a href="guides/materials.html">素材集めガイド</a></footer>
+</main>
+</body>
+</html>

@@ -17,7 +17,7 @@
 Python 3 と curl を使用します。リポジトリのルートで実行します。
 
 ```sh
-python3 tools/wilds-material-notebook/scripts/update.py
+python3 mhwilds/wilds-material-notebook/scripts/update.py
 ```
 
 [Wilds MHDB](https://docs.wilds.mhdb.io/) の日本語アイテム・モンスターデータと、[部位名の対応表](https://github.com/LartTyler/mhdb-wilds-data/blob/main/output/merged/PartNames.json)を取得します。取得日とともに `data/catalog.js` を更新します。調合はアイテムに紐づくレシピから一覧化し、報酬と調合の逆引きはブラウザで組み立てます。

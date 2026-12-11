@@ -1,83 +1,8 @@
 <!doctype html>
 <html lang="ja">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>モンスターハンターワイルズ 素材集め・環境ガイド</title>
-<style>
-* { box-sizing: border-box; }
-body { margin: 0; background: #f4f5f6; color: #20262a; font: 1rem/1.65 system-ui, sans-serif; }
-header { padding: 1.5rem 0; background: #132e35; color: white; }
-.wrap { width: min(56rem, calc(100% - 2rem)); margin-inline: auto; }
-h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2.2rem); }
-h2 { margin-top: 0; font-size: 1.2rem; }
-h3 { margin-bottom: .25rem; font-size: 1.1rem; }
-h4 { margin-bottom: .25rem; font-size: 1rem; }
-a { color: #12576a; text-underline-offset: .18em; }
-section { background: white; margin-block: 1rem; padding: 1rem; border: 1px solid #d8dfe1; border-radius: .6rem; }
-section :last-child { margin-bottom: 0; }
-input { width: min(100%, 28rem); padding: .55rem; font: inherit; }
-#rest-results li { margin-block: .5rem; }
-</style>
-</head>
-<body>
-<header><div class="wrap"><h1>ワイルズ 素材集め・環境ガイド</h1></div></header>
-<main class="wrap">
-<p><a href="../../../">ゲーム攻略トップへ</a></p>
-<p><a href="../">ワイルズ 素材手帳（素材・モンスター・調合の逆引き／画像検索）</a></p>
-<section id="rest">
-<h2>素材・生き物の入手条件</h2>
-<label for="rest-query">素材名・生き物の名前で検索</label>
-<div><input id="rest-query" type="search" placeholder="例：コモチアミア"></div>
-<p id="rest-status" role="status">素材名・生き物の名前の一部でも検索できます。</p>
-<ul id="rest-results"></ul>
-</section>
-<section aria-labelledby="gathering-guide">
-<h2 id="gathering-guide">素材集めの補足</h2>
-<h3>環境と時間帯</h3>
-<p>採集の増殖や生き物の出現を狙うときは、目的地の環境サマリーから確認します。環境（豊穣期・荒廃期・異常気象）と時間帯は、対象の条件に合わせてそれぞれ選びます。</p>
-<ol>
-<li>目的のフィールドのマップを開き、現在の環境と時間帯、環境サマリーに出ている増殖などの情報を確認します。</li>
-<li>条件が合っていれば、そのまま出発します。環境や時間帯を変える必要がある場合は、テントの「休憩」で指定します。</li>
-<li>休憩後は目的地のマップを開き直し、環境・時間帯と狙いの増殖がそろったか確認してから移動します。</li>
-</ol>
-<h4>条件を合わせても見つからないとき</h4>
-<p>出現条件に合うことと、目的の地点に対象がいることは別々に確認します。増殖狙いなら環境サマリーの対象名を、環境生物なら同じエリア内の水辺・壁際・高低差などを確認します。</p>
-<h3>鉱石・骨素材</h3>
-<p>武器や防具の強化画面で素材の正式名と不足数を控え、入手できるフィールドとランクを確認します。同じ場所でも、下位・上位の違いに注意します。</p>
-<h4>採集ルートの作り方</h4>
-<ol>
-<li>フィールドマップで、鉱石は「鉱脈」、骨素材は「骨塚」のアイコンを探します。</li>
-<li>目的のポイントがまとまっている場所に近いキャンプから出発します。高低差があるフィールドでは、通路や上下の階層も見て順番を決めます。</li>
-<li>最初のポイントを目的地に設定し、採集後に次のポイントへ向かいます。採集済みの地点に戻る前に、近くの未採集地点を確認します。</li>
-</ol>
-<p>同じ種類の採集ポイントから複数の素材が出る場合があります。狙いの素材が出なければ、ランクとフィールドを再確認してから残りのポイントを回ります。</p>
-<h3>特産品・交換素材</h3>
-<p>欲しい交換品が決まっているなら、先に物々交換の一覧で、交換相手・渡す特産品・必要数・受け取る個数を確認します。採集に出る前に、手持ちとの差分を把握しておきます。</p>
-<h4>特定の特産品をまとめて集める</h4>
-<ol>
-<li>特産品の採集先を確認します。マップでは、交換で受け取る品名ではなく、渡す特産品に対応する採集ポイントを探します。</li>
-<li>目的地の環境サマリーに、狙う採集ポイントの増殖が出ているか確認します。増殖と表示されていても、対象の名前が一致しているか見ます。</li>
-<li>必要数を集めたら交換一覧を開き直し、目的の品が並んでいるか確認して交換します。</li>
-</ol>
-<h3>環境生物・魚</h3>
-<p>目的の種類ごとに、フィールド、エリア、環境、時間帯を確認します。依頼で探す場合は、対象の名前と、捕獲・釣りのどちらが必要かも控えます。</p>
-<h4>環境生物を捕まえる</h4>
-<p>出現地点に近づいたら捕獲用ネットをセットし、対象が射程に入ってから放ちます。逃げやすい種類には、遠くから位置を確かめて慎重に近づきます。姿が見えない場合は、エリア番号に加えて、水辺・草むら・岩壁など出現地点の目印も確認します。</p>
-<h4>魚を釣る</h4>
-<p>釣り場に着いたら水面を見て、狙う魚の魚影があるか確認します。釣り竿を出して魚の近くに仕掛けを投げ、食いつきに合わせて引きます。反応が薄い場合は、仕掛けを通す位置や餌を変えます。大型魚が掛かったら、画面に表示される操作に沿って引き寄せます。</p>
-<h3>モンスター素材</h3>
-<p>素材の入手経路を確認してから、対象モンスターとランクを選びます。クエストを選ぶ際は、追加報酬に欲しい素材が表示されているものから確認します。</p>
-<ul>
-<li><strong>部位破壊報酬</strong>が狙いなら、必要な部位を確認して集中して攻撃します。</li>
-<li><strong>切断した尻尾の剥ぎ取り</strong>が狙いなら、切断可能な対象を選び、切断後は落ちた尻尾から剥ぎ取ります。</li>
-<li><strong>本体の剥ぎ取り</strong>が狙いなら討伐し、クエスト終了までに剥ぎ取ります。捕獲が候補に入る素材は、捕獲報酬も確認して決めます。</li>
-</ul>
-<p>小型モンスターの素材を集める場合は、対象がいるエリアを確認して狩り、剥ぎ取ります。</p>
-</section>
-</main>
-<script src="../data/catalog.js"></script>
-<script src="../data/rest-conditions.js?v=13"></script>
-<script src="../src/rest-search.js?v=6"></script>
-</body>
+<title>ワイルズ攻略 · 移転</title>
+<link rel="canonical" href="../../../mhwilds/wilds-material-notebook/guides/materials.html">
+<script>location.replace("../../../mhwilds/wilds-material-notebook/guides/materials.html" + location.search + location.hash);</script>
+<p><a href="../../../mhwilds/wilds-material-notebook/guides/materials.html">移転先を開く</a></p>
 </html>
