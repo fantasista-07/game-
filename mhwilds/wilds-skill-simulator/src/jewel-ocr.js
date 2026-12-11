@@ -54,8 +54,8 @@ window.wildsJewelOcr = (() => {
       for (let x = 12; x < canvas.width - 12; x++) {
         const i = (y * canvas.width + x) * 4;
         const [r, g, b] = [pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]];
-        const text = threshold === 'neutral' ?
-          Math.min(r, g, b) > 135 && Math.max(r, g, b) - Math.min(r, g, b) < 85 :
+        const text = threshold === 'cool' ? b > 140 && b >= r - 8 && b >= g - 20 :
+          threshold === 'neutral' ? Math.min(r, g, b) > 135 && Math.max(r, g, b) - Math.min(r, g, b) < 85 :
           0.299 * r + 0.587 * g + 0.114 * b > threshold;
         pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = text ? 0 : 255;
       }
@@ -116,7 +116,7 @@ window.wildsJewelOcr = (() => {
         }
         if (!/^\d{1,2}$/.test(count)) continue;
         let name = matchName(firstName, jewels);
-        for (const threshold of [180, 200, 210, 'neutral']) {
+        for (const threshold of [180, 200, 210, 'neutral', 'cool']) {
           if (name) break;
           name = matchName(await recognize(namesWorker, isolateText(nameCrop, threshold)), jewels);
         }
