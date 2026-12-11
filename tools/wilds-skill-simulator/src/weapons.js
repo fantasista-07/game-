@@ -1,0 +1,185 @@
+'use strict';
+
+const types = {
+  'great-sword': '大剣', 'long-sword': '太刀', 'sword-shield': '片手剣',
+  'dual-blades': '双剣', hammer: 'ハンマー', 'hunting-horn': '狩猟笛',
+  lance: 'ランス', gunlance: 'ガンランス', 'switch-axe': 'スラッシュアックス',
+  'charge-blade': 'チャージアックス', 'insect-glaive': '操虫棍',
+  'light-bowgun': 'ライトボウガン', 'heavy-bowgun': 'ヘビィボウガン', bow: '弓',
+};
+
+const storageKey = 'wilds-skill-simulator-weapons-v1';
+const controls = Object.fromEntries(
+  ['hr', 'kind', 'query', 'confirmed', 'results', 'count', 'storage-status']
+    .map(id => [id, document.getElementById(id)])
+);
+let saved = {};
+try {
+  saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
+} catch {
+  controls['storage-status'].textContent = '保存データを読み込めませんでした。';
+}
+const known = new Map(Object.entries(saved.known || {}).filter(([, hr]) => validHr(hr)));
+
+for (const [id, name] of Object.entries(types)) {
+  controls.kind.add(new Option(name, id));
+}
+controls.kind.value = Object.hasOwn(types, saved.kind) ? saved.kind : 'insect-glaive';
+controls.hr.value = validHr(saved.hr) ? saved.hr : 1;
+controls.confirmed.checked = saved.confirmed === true;
+document.getElementById('show-all-weapons').checked = saved.showAll === true;
+
+function validHr(hr) {
+  return Number.isInteger(hr) && hr >= 1 && hr <= 999;
+}
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({
+      hr: controls.hr.valueAsNumber,
+      kind: controls.kind.value,
+      confirmed: controls.confirmed.checked,
+      showAll: document.getElementById('show-all-weapons').checked,
+      known: Object.fromEntries(known),
+    }));
+    controls['storage-status'].textContent = '';
+  } catch {
+    controls['storage-status'].textContent = 'このブラウザでは記録を保存できません。';
+  }
+}
+
+function formatWeaponElements(weapon) {
+  const elements = {fire: '火', water: '水', thunder: '雷', ice: '氷', dragon: '龍'};
+  const statuses = {poison: '毒', paralysis: '麻痺', sleep: '睡眠', blastblight: '爆破'};
+  const entries = [
+    ...(weapon.elements || []).map(({element, value}) => `${elements[element] || element} ${value}`),
+    ...(weapon.statusValues || []).map(({status, value}) => `${statuses[status] || status} ${value}`),
+  ];
+  if (entries.length) return entries.join(' ／ ');
+  if (weapon.kind.endsWith('bowgun') || weapon.kind === 'bow') return '武器固有の属性なし';
+  return '無属性';
+}
+
+function expectedRaw(weapon) {
+  return weapon.raw * (1 + weapon.affinity / 400);
+}
+
+function showWeaponChoices(weapons) {
+  const select = document.getElementById('build-weapon');
+  const selected = select.value;
+  select.replaceChildren(new Option('武器を選択', ''));
+  for (const weapon of weapons) select.add(new Option(weapon.name, weapon.id));
+  if (weapons.some(weapon => String(weapon.id) === selected)) select.value = selected;
+  if (select.value !== selected) select.dispatchEvent(new Event('change'));
+  document.dispatchEvent(new Event('wilds-weapon-choices-change'));
+}
+
+function confirmedWeaponHr(id) {
+  return known.get(String(id));
+}
+
+function eligibleWeapon(weapon) {
+  const hr = controls.hr.valueAsNumber;
+  if (!validHr(hr) || weapon.kind !== controls.kind.value) return false;
+  const unlocks = window.wildsUnlocks;
+  if (!unlocks) return false;
+  if (!controls.confirmed.checked && document.getElementById('show-all-weapons').checked) return true;
+  return unlocks.available('weapon', weapon, hr, controls.confirmed.checked);
+}
+
+function render() {
+  const hr = controls.hr.valueAsNumber;
+  const query = controls.query.value.trim().normalize('NFKC').toLowerCase();
+  controls.results.replaceChildren();
+
+  if (!validHr(hr)) {
+    showWeaponChoices([]);
+    controls.count.textContent = 'HRは1〜999の整数を入力してください。';
+    return;
+  }
+
+  const weapons = window.wildsWeapons.filter(weapon =>
+    eligibleWeapon(weapon) && weapon.name.normalize('NFKC').toLowerCase().includes(query)
+  ).sort((a, b) => expectedRaw(b) - expectedRaw(a) || a.id - b.id);
+
+  showWeaponChoices(weapons);
+  const scope = controls.confirmed.checked ? '解放確認済み' :
+    document.getElementById('show-all-weapons').checked ? '全レア度' :
+      `未確認の装備はレア${window.wildsUnlocks?.rarityAtHr(hr) ?? '—'}以下`;
+  controls.count.textContent = `HR${hr} · ${weapons.length}件（${scope}）`;
+  if (weapons.length === 0 && controls.confirmed.checked) {
+    controls.count.textContent += '。解放確認済みのみを解除すると他の候補を確認できます。';
+  }
+
+  for (const weapon of weapons) {
+    const row = controls.results.insertRow();
+    const label = document.createElement('th');
+    label.scope = 'row';
+    const link = document.createElement('a');
+    link.href = '#build';
+    link.textContent = '防具検索';
+    link.setAttribute('aria-label', `${weapon.name}の防具検索`);
+    link.addEventListener('click', () => {
+      const select = document.getElementById('build-weapon');
+      select.value = String(weapon.id);
+      select.dispatchEvent(new Event('change'));
+    });
+    const recipeLink = document.createElement('a');
+    recipeLink.href = `#weapon-recipe-${weapon.id}`;
+    recipeLink.textContent = weapon.name;
+    label.append(recipeLink, document.createElement('br'), link);
+    row.append(label);
+    for (const value of [
+      weapon.rarity, weapon.raw, formatWeaponElements(weapon), `${weapon.affinity}%`, expectedRaw(weapon).toFixed(1),
+      weapon.slots.join('・') || '—',
+    ]) {
+      row.insertCell().textContent = value;
+    }
+
+    const skillsCell = row.insertCell();
+    if (!weapon.skills.length) skillsCell.textContent = '—';
+    for (const [name, level] of weapon.skills) {
+      if (skillsCell.hasChildNodes()) skillsCell.append('、');
+      skillsCell.append(window.wildsSkillDetails.link(name, level));
+    }
+
+    const sharpness = row.insertCell();
+    if (weapon.sharpness) window.wildsSharpness.render(sharpness, weapon, window.wildsSharpness.innate(weapon), {compact: true});
+    else sharpness.textContent = '—';
+    const unlock = window.wildsUnlocks.get('weapon', weapon, hr);
+    row.insertCell().textContent = unlock.label === '解放未確認' ?
+      (weapon.rarity <= window.wildsUnlocks.rarityAtHr(hr) ? 'レア度の目安' : '目安外・解放未確認') : unlock.label;
+    const key = String(weapon.id);
+    const recordedHr = known.get(key);
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = recordedHr !== undefined;
+    check.setAttribute('aria-label', `${weapon.name}の作成確認`);
+    check.addEventListener('change', () => {
+      if (check.checked) known.set(key, hr);
+      else known.delete(key);
+      save();
+      render();
+    });
+    const cell = row.insertCell();
+    cell.append(check);
+    if (recordedHr !== undefined) cell.append(` HR${recordedHr}`);
+  }
+}
+
+for (const id of ['kind', 'confirmed']) {
+  controls[id].addEventListener('change', () => {
+    if (validHr(controls.hr.valueAsNumber)) save();
+    render();
+  });
+}
+controls.query.addEventListener('input', render);
+controls.hr.addEventListener('input', render);
+controls.hr.addEventListener('change', () => {
+  if (validHr(controls.hr.valueAsNumber)) save();
+});
+document.getElementById('show-all-weapons').addEventListener('change', () => {
+  save();
+  render();
+});
+document.addEventListener('wilds-unlocks-change', render);

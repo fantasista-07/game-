@@ -1,0 +1,894 @@
+'use strict';
+
+(() => {
+  const byId = id => document.getElementById(id);
+  const {armor, jewels, sets, caps} = window.wildsEquipment;
+  const {findBuilds, parts} = window.wildsBuildSearch;
+  const matchups = window.wildsMatchups;
+  const weapons = window.wildsWeapons;
+  const allSkills = [...new Set([...armor, ...jewels, ...weapons]
+    .flatMap(item => item.skills.map(([name]) => name)))].sort((a, b) => a.localeCompare(b, 'ja'));
+  const storageKey = 'wilds-simulator-inventory-v1';
+  let inventory = {charms: [], jewels: {}};
+  try {
+    inventory = JSON.parse(localStorage.getItem(storageKey) || 'null') || inventory;
+  } catch {
+    byId('build-status').textContent = '所持品を読み込めませんでした。';
+  }
+
+  function saveInventory(statusId) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(inventory));
+      byId(statusId).textContent = '保存しました。';
+      return true;
+    } catch {
+      byId(statusId).textContent = 'このブラウザでは所持品を保存できません。';
+      return false;
+    }
+  }
+
+  for (const id of ['skill-1', 'skill-2', 'charm-skill-1', 'charm-skill-2', 'charm-skill-3']) {
+    const select = byId(id);
+    select.add(new Option('選択してください', ''));
+    for (const name of allSkills) select.add(new Option(name, name));
+    if (!id.startsWith('charm-')) {
+      const group = document.createElement('optgroup');
+      group.label = 'シリーズ・グループスキル';
+      for (const [name, ranks] of Object.entries(sets).sort(([a], [b]) => a.localeCompare(b, 'ja'))) {
+        if (ranks.length) group.append(new Option(
+          `${name}（${ranks.map(rank => `${rank.level}: ${rank.pieces}部位`).join(' / ')}）`, name));
+      }
+      select.append(group);
+      const level = byId(id.replace('skill', 'level'));
+      select.addEventListener('change', () => {
+        level.max = caps[select.value] || 7;
+        if (level.valueAsNumber > Number(level.max)) level.value = level.max;
+      });
+    }
+  }
+
+  function showCharms(selected = '') {
+    const select = byId('charm');
+    select.replaceChildren(new Option('護石なし', ''), new Option('全護石を比較', 'all'));
+    for (const charm of inventory.charms) select.add(new Option(charm.name, charm.id));
+    select.value = selected;
+  }
+
+  const readLevels = prefix => (prefix ? [1, 2, 3] : [1, 2]).flatMap(index => {
+    const name = byId(`${prefix}skill-${index}`).value;
+    const level = byId(`${prefix}level-${index}`).valueAsNumber;
+    return name ? [[name, level]] : [];
+  });
+  const validLevels = levels => new Set(levels.map(([name]) => name)).size === levels.length &&
+    levels.every(([, level]) => Number.isInteger(level) && level >= 1 && level <= 7);
+
+  let editingCharm = null;
+  const slotInputs = [1, 2, 3].map(index => {
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    select.add(new Option('なし', ''));
+    for (const [kind, name] of [['weapon', '武器'], ['armor', '防具']]) {
+      for (const size of [1, 2, 3]) select.add(new Option(`${name} Lv${size}`, `${kind}:${size}`));
+    }
+    label.append(`護石スロット${index}`, select);
+    byId('charm-slots').append(label);
+    return select;
+  });
+
+  function fillCharm(charm) {
+    byId('charm-name').value = charm?.name || '';
+    [1, 2, 3].forEach((index, i) => {
+      byId(`charm-skill-${index}`).value = charm?.skills[i]?.[0] || '';
+      byId(`charm-level-${index}`).value = charm?.skills[i]?.[1] || 1;
+    });
+    slotInputs.forEach((select, i) => {
+      select.value = charm?.slots?.[i]?.join(':') || '';
+    });
+    editingCharm = charm?.id || null;
+    byId('charm-add').textContent = editingCharm ? '変更を保存' : '護石を登録';
+    byId('charm-cancel').hidden = !editingCharm;
+  }
+
+  byId('charm-edit').addEventListener('click', () => {
+    const charm = inventory.charms.find(item => item.id === byId('charm').value);
+    if (charm) fillCharm(charm);
+    else byId('charm-status').textContent = '編集する護石を1個選択してください。';
+  });
+  byId('charm-cancel').addEventListener('click', () => fillCharm(null));
+  byId('charm-add').addEventListener('click', () => {
+    const name = byId('charm-name').value.trim();
+    const skills = readLevels('charm-');
+    const slots = slotInputs.filter(select => select.value).map(select => {
+      const [kind, size] = select.value.split(':');
+      return [kind, Number(size)];
+    });
+    if (!name || !skills.length || !validLevels(skills)) {
+      byId('charm-status').textContent = '名前と重複しないスキル、Lv1〜7を入力してください。';
+      return;
+    }
+    const id = editingCharm || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+    const charm = {id, name, skills, slots};
+    if (editingCharm) inventory.charms = inventory.charms.map(item => item.id === id ? charm : item);
+    else inventory.charms.push(charm);
+    fillCharm(null);
+    showCharms(id);
+    saveInventory('charm-status');
+  });
+  byId('charm-remove').addEventListener('click', () => {
+    const id = byId('charm').value;
+    if (!inventory.charms.some(item => item.id === id)) return;
+    inventory.charms = inventory.charms.filter(charm => charm.id !== id);
+    if (editingCharm === id) fillCharm(null);
+    showCharms();
+    saveInventory('charm-status');
+  });
+  showCharms();
+
+  window.wildsCharmOcr.mount({
+    allSkills, validLevels,
+    commit(drafts) {
+      const previous = inventory.charms;
+      const added = drafts.map(draft => ({...draft, id: crypto.randomUUID?.() ||
+        `photo-${Date.now()}-${Math.random()}`}));
+      inventory.charms = [...previous, ...added];
+      if (!saveInventory('charm-scan-status')) {
+        inventory.charms = previous;
+        return false;
+      }
+      showCharms(added.at(-1).id);
+      return true;
+    },
+  });
+
+  const jewelSelect = byId('jewel');
+  for (const jewel of jewels.toSorted((a, b) => a.name.localeCompare(b.name, 'ja'))) {
+    jewelSelect.add(new Option(`${jewel.name}（${jewel.kind === 'weapon' ? '武器' : '防具'}）`, jewel.id));
+  }
+  function showJewelCount() {
+    byId('jewel-count').value = inventory.jewels[jewelSelect.value] || 0;
+  }
+  jewelSelect.addEventListener('change', showJewelCount);
+  const showJewelPages = () => {
+    const pages = (inventory.jewelPages || []).toSorted((a, b) => a.localeCompare(b, 'ja', {numeric: true}));
+    byId('jewel-registered-pages').textContent = pages.length ?
+      `登録済みページ　${pages.join('、')}` : '登録済みページなし';
+  };
+  showJewelPages();
+  window.wildsJewelOcr.mount(jewels);
+  byId('jewel-bulk-save').addEventListener('click', () => {
+    const status = byId('jewel-bulk-status');
+    const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
+    const byName = new Map(jewels.map(jewel => [normalize(jewel.name), jewel.id]));
+    const rows = byId('jewel-bulk').value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if (!rows.length) {
+      status.textContent = '装飾品名と所持数を入力してください。';
+      return;
+    }
+    const counts = new Map();
+    for (const row of rows) {
+      const entry = row.normalize('NFKC').match(/^(.+?)\s+(\d+)$/);
+      const id = entry && byName.get(normalize(entry[1]));
+      const count = Number(entry?.[2]);
+      if (id == null || count > 99 || counts.has(id)) {
+        status.textContent = `装飾品名・所持数・重複を確認してください。 「${row}」`;
+        return;
+      }
+      counts.set(id, count);
+    }
+    const page = byId('jewel-page').value.normalize('NFKC').trim();
+    const match = page.match(/^(\d{1,3})\s*\/\s*(\d{1,3})$/);
+    if (page && (!match || Number(match[1]) < 1 || Number(match[1]) > Number(match[2]))) {
+      status.textContent = 'ページ番号を「1/7」の形式で確認してください。';
+      return;
+    }
+    const previous = inventory;
+    const jewelPages = new Set(inventory.jewelPages || []);
+    if (match) jewelPages.add(`${Number(match[1])}/${Number(match[2])}`);
+    inventory = {...inventory, jewels: {...inventory.jewels, ...Object.fromEntries(counts)}, jewelPages: [...jewelPages]};
+    if (!saveInventory('jewel-bulk-status')) {
+      inventory = previous;
+      return;
+    }
+    showJewelCount();
+    showJewelPages();
+    status.textContent = `${counts.size}種類の所持数を保存しました。`;
+  });
+  byId('jewel-save').addEventListener('click', () => {
+    const count = byId('jewel-count').valueAsNumber;
+    if (!Number.isInteger(count) || count < 0 || count > 99) {
+      byId('jewel-status').textContent = '所持数は0〜99の整数を入力してください。';
+      return;
+    }
+    inventory.jewels[jewelSelect.value] = count;
+    saveInventory('jewel-status');
+  });
+  showJewelCount();
+
+  const partNames = ['頭', '胴', '腕', '腰', '脚'];
+  const locks = parts.map((part, index) => {
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    label.append(partNames[index], select);
+    byId('armor-locks').append(label);
+    return [part, select];
+  });
+  function armorPool() {
+    const range = byId('armor-rank').value;
+    if (range === 'hr') {
+      const hr = byId('hr').valueAsNumber;
+      return Number.isInteger(hr) && hr >= 1 && hr <= 999 ?
+        armor.filter(piece => window.wildsUnlocks.available('armor', piece, hr, byId('verified-gear-only').checked)) : [];
+    }
+    return armor.filter(piece => range === 'all' || piece.rank === 'low');
+  }
+  function weaponAvailableForBuild(weapon) {
+    return byId('armor-rank').value !== 'hr' || window.wildsUnlocks.available(
+      'weapon', weapon, byId('hr').valueAsNumber, byId('verified-gear-only').checked,
+    );
+  }
+  function showLocks() {
+    const pool = armorPool();
+    for (const [part, select] of locks) {
+      const old = select.value;
+      select.replaceChildren(new Option('指定なし', ''));
+      const pieces = pool.filter(piece => piece.kind === part).sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+      for (const piece of pieces) select.add(new Option(piece.name, piece.id));
+      if (pieces.some(piece => String(piece.id) === old)) select.value = old;
+    }
+  }
+  byId('armor-rank').addEventListener('change', showLocks);
+  byId('verified-gear-only').addEventListener('change', showLocks);
+  for (const event of ['wilds-weapon-choices-change', 'wilds-unlocks-change']) {
+    document.addEventListener(event, () => {
+      if (byId('armor-rank').value === 'hr') showLocks();
+    });
+  }
+  showLocks();
+
+  const presetKey = 'wilds-simulator-presets-v1';
+  const presetFields = ['hr', 'kind', 'query', 'confirmed', 'show-all-weapons', 'verified-gear-only', 'build-weapon', 'armor-rank',
+    'skill-1', 'level-1', 'skill-2', 'level-2', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
+    'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order', 'fill-offense-slots', 'exact-offense'];
+  const presetStatus = byId('preset-status');
+  const presetList = byId('preset-list');
+  let presets = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(presetKey) || '[]');
+    if (Array.isArray(stored)) presets = stored;
+  } catch {
+    presetStatus.textContent = '保存済みの条件を読み込めませんでした。';
+  }
+
+  function showPresets(selected = '') {
+    presetList.replaceChildren(new Option('選択してください', ''));
+    for (const preset of presets) presetList.add(new Option(preset.name, preset.id));
+    presetList.value = selected;
+  }
+  showPresets();
+
+  function storePresets(next, selected, message) {
+    try {
+      localStorage.setItem(presetKey, JSON.stringify(next));
+      presets = next;
+      showPresets(selected);
+      presetStatus.textContent = message;
+    } catch {
+      presetStatus.textContent = '検索条件を保存できませんでした。';
+    }
+  }
+
+  function savePreset(overwrite) {
+    const current = presets.find(preset => preset.id === presetList.value);
+    const name = byId('preset-name').value.trim() || (overwrite ? current?.name : '');
+    if (!name || (overwrite && !current)) {
+      presetStatus.textContent = '保存名を入力し、上書きする場合は保存済みの条件を選択してください。';
+      return;
+    }
+    const fields = Object.fromEntries(presetFields.map(id => {
+      const input = byId(id);
+      return [id, input.type === 'checkbox' ? input.checked : input.value];
+    }));
+    const id = overwrite ? current.id : (crypto.randomUUID?.() || String(Date.now()));
+    const preset = {id, name, fields, opponents: [...matchups.chosen], opponentParts: Object.fromEntries(matchups.selectedParts), wounded: [...matchups.wounded], locks: Object.fromEntries(locks.map(([part, input]) => [part, input.value]))};
+    const next = overwrite ? presets.map(item => item.id === id ? preset : item) : [...presets, preset];
+    storePresets(next, id, `「${name}」を保存しました。`);
+  }
+
+  byId('preset-add').addEventListener('click', () => savePreset(false));
+  byId('preset-update').addEventListener('click', () => savePreset(true));
+  byId('preset-delete').addEventListener('click', () => {
+    const current = presets.find(preset => preset.id === presetList.value);
+    if (!current || !window.confirm(`「${current.name}」を削除しますか？`)) return;
+    storePresets(presets.filter(preset => preset.id !== current.id), '', '検索条件を削除しました。');
+  });
+  byId('preset-load').addEventListener('click', () => {
+    const preset = presets.find(item => item.id === presetList.value);
+    if (!preset) {
+      presetStatus.textContent = '呼び出す条件を選んでください。';
+      return;
+    }
+    const missing = [];
+    const set = id => {
+      const value = preset.fields[id];
+      const input = byId(id);
+      if (input.type === 'checkbox') input.checked = value === true || (value === undefined && input.defaultChecked);
+      else if (input.tagName === 'SELECT' && ![...input.options].some(option => option.value === value)) {
+        input.selectedIndex = 0;
+        if (value) missing.push(input.labels?.[0]?.textContent.trim() || id);
+      } else input.value = value ?? input.defaultValue;
+    };
+    for (const id of ['hr', 'kind', 'query', 'confirmed', 'show-all-weapons']) set(id);
+    byId('kind').dispatchEvent(new Event('change'));
+    for (const id of ['build-weapon', 'armor-rank', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
+    'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order', 'fill-offense-slots', 'exact-offense']) set(id);
+    matchups.setOpponents(preset.opponents || [], preset.opponentParts, preset.wounded);
+    byId('build-weapon').dispatchEvent(new Event('change'));
+    showLocks();
+    for (const [part, select] of locks) {
+      const value = preset.locks[part];
+      select.value = [...select.options].some(option => option.value === value) ? value : '';
+      if (value && !select.value) missing.push(select.labels[0].textContent.trim());
+    }
+    for (const index of [1, 2]) {
+      set(`skill-${index}`);
+      byId(`skill-${index}`).dispatchEvent(new Event('change'));
+      set(`level-${index}`);
+    }
+    byId('preset-name').value = preset.name;
+    byId('build-results').replaceChildren();
+    visibleComparisons = visibleComparisons.filter(([panel]) => panel.isConnected);
+    visibleHitPreviews = [];
+    byId('build-status').textContent = '';
+    presetStatus.textContent = `「${preset.name}」を呼び出しました。${missing.length ?
+      ` 現在の候補にない項目を解除しました（${missing.join('、')}）。` : ''}`;
+  });
+
+  function line(parent, tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    parent.append(node);
+  }
+
+  const baselineKey = 'wilds-simulator-baseline-v1';
+  let baseline = null;
+  let visibleComparisons = [];
+  let visibleHitPreviews = [];
+  try {
+    baseline = JSON.parse(localStorage.getItem(baselineKey) || 'null');
+  } catch {
+    byId('baseline-status').textContent = '比較基準を読み込めませんでした。';
+  }
+
+  function describeBuild(weapon, build, counts) {
+    const {charm, pieces} = build;
+    const totals = new Map();
+    const equipment = [weapon, ...pieces, ...(charm ? [charm] : []), ...build.decorations.map(item => item.jewel)];
+    for (const item of equipment) {
+      for (const [name, level] of item.skills) {
+        const total = (totals.get(name) || 0) + level;
+        totals.set(name, Math.min(total, caps[name] || total));
+      }
+    }
+    for (const [name, ranks] of Object.entries(sets)) {
+      const count = pieces.filter(piece => piece.groups.includes(name)).length;
+      const rank = ranks.findLast(item => item.pieces <= count);
+      if (rank) totals.set(name, rank.level);
+    }
+    return {
+      weapon: {id: weapon.id, name: weapon.name},
+      charm: charm ? {id: charm.id, name: charm.name, skills: charm.skills, slots: charm.slots || []} : null,
+      parts: pieces.map(({id, name}) => ({id, name})),
+      defense: build.defense,
+      skills: Object.fromEntries(totals),
+      jewels: Object.fromEntries(counts),
+    };
+  }
+
+  function changes(before, after) {
+    return [...new Set([...Object.keys(before), ...Object.keys(after)])].flatMap(key => {
+      const from = before[key] || 0;
+      const to = after[key] || 0;
+      return from === to ? [] : [{key, from, to}];
+    });
+  }
+
+  function showDifference(panel, candidate, estimate = null) {
+    panel.replaceChildren();
+    if (!baseline) return;
+    line(panel, 'h4', '比較基準からの変更');
+    const gear = [];
+    if (baseline.weapon.id !== candidate.weapon.id) {
+      gear.push(`武器 ${baseline.weapon.name} → ${candidate.weapon.name}`);
+    }
+    for (const [index, piece] of candidate.parts.entries()) {
+      const current = baseline.parts[index];
+      if (current.id !== piece.id) gear.push(`${partNames[index]} ${current.name} → ${piece.name}`);
+    }
+    if (JSON.stringify(baseline.charm) !== JSON.stringify(candidate.charm)) {
+      gear.push(`護石 ${baseline.charm?.name || 'なし'} → ${candidate.charm?.name || 'なし'}`);
+    }
+    const defense = candidate.defense - baseline.defense;
+    const skillChanges = changes(baseline.skills, candidate.skills)
+      .map(({key, from, to}) => `${key} Lv${from} → Lv${to}`);
+    const jewelChanges = changes(baseline.jewels, candidate.jewels).map(({key, from, to}) =>
+      `${jewels.find(jewel => String(jewel.id) === key)?.name || key} ×${from} → ×${to}`);
+    if (estimate) {
+      const before = estimate(baseline);
+      const after = estimate(candidate);
+      if (Number.isFinite(before) && Number.isFinite(after)) {
+        const delta = after - before;
+        line(panel, 'p', `1ヒットの物理＋属性目安 ${before.toFixed(1)} → ${after.toFixed(1)}（${delta > 0 ? '+' : ''}${delta.toFixed(1)}）`);
+      }
+    }
+    line(panel, 'p', `装備 ${gear.join(' ／ ') || '同じ'}`);
+    line(panel, 'p', `基礎防御力 ${baseline.defense} → ${candidate.defense}（${defense > 0 ? '+' : ''}${defense}）`);
+    line(panel, 'p', `スキル ${skillChanges.join(' ／ ') || '増減なし'}`);
+    line(panel, 'p', `装飾品 ${jewelChanges.join(' ／ ') || '増減なし'}`);
+  }
+
+  function refreshBaseline() {
+    byId('baseline-panel').hidden = !baseline;
+    byId('baseline-name').textContent = baseline ?
+      `比較基準 · ${baseline.weapon.name} ／ ${baseline.charm?.name || '護石なし'} ／ 基礎防御力 ${baseline.defense}` : '';
+    visibleComparisons = visibleComparisons.filter(([panel]) => panel.isConnected);
+    for (const comparison of visibleComparisons) showDifference(...comparison);
+  }
+
+  function setBaseline(candidate) {
+    try {
+      if (candidate) localStorage.setItem(baselineKey, JSON.stringify(candidate));
+      else localStorage.removeItem(baselineKey);
+      baseline = candidate;
+      byId('baseline-status').textContent = candidate ? '比較基準を保存しました。' : '比較基準を解除しました。';
+      refreshBaseline();
+    } catch {
+      byId('baseline-status').textContent = '比較基準を更新できませんでした。';
+    }
+  }
+
+  function showSharpnessPreview() {
+    const weapon = weapons.find(item => String(item.id) === byId('build-weapon').value);
+    const element = byId('selected-weapon-element');
+    element.hidden = !weapon;
+    element.textContent = weapon ? `属性・状態異常 ${formatWeaponElements(weapon)}` : '';
+    const container = byId('weapon-sharpness-preview');
+    const chart = byId('weapon-sharpness-chart');
+    container.hidden = !weapon?.sharpness;
+    chart.replaceChildren();
+    if (container.hidden) return;
+    const level = Number(byId('preview-handicraft').value) || window.wildsSharpness.innate(weapon);
+    window.wildsSharpness.render(chart, weapon, level);
+  }
+
+  byId('build-weapon').addEventListener('change', showSharpnessPreview);
+  byId('preview-handicraft').addEventListener('change', showSharpnessPreview);
+
+  function showBuildHits(panel, weapon, skills) {
+    panel.replaceChildren();
+    if (byId('build-weapon').value !== String(weapon.id)) return;
+    const hits = matchups.candidateHits(weapon, skills);
+    if (!hits.length) return;
+    line(panel, 'h4', 'スキル反映後の1ヒット目安');
+    const active = ['攻撃', '見切り', '超会心', '弱点特効', '業物', '達人芸', '匠', '剛刃研磨'].filter(name => skills[name])
+      .map(name => `${name} Lv${skills[name]}`);
+    if (active.length) line(panel, 'p', `試算対象 ${active.join('・')}`);
+    const format = ({base, adjusted}) => {
+      const delta = Math.round((adjusted - base) * 10) / 10;
+      return `${base.toFixed(1)} → ${adjusted.toFixed(1)}（${delta > 0 ? '+' : ''}${delta.toFixed(1)}）`;
+    };
+    for (const hit of hits) {
+      line(panel, 'p', `${hit.label} ／ 物理 ${format(hit)}${skills['弱点特効'] ?
+        ` ／ 弱点特効 会心率+${hit.weaknessAffinity}%` : ''}`);
+      if (hit.sharpRaw !== hit.baseSharpRaw) {
+        line(panel, 'p', `平均斬れ味・物理倍率 ×${hit.baseSharpRaw.toFixed(3)} → ×${hit.sharpRaw.toFixed(3)}`);
+      }
+      for (const element of hit.elements) {
+        line(panel, 'p', `${element.name}属性 ${format(element)}${element.level ?
+          ` ／ ${element.skill} Lv${element.level}` : ''}`);
+      }
+    }
+  }
+
+  document.addEventListener('wilds-matchup-change', () => {
+    for (const [panel, weapon, skills] of visibleHitPreviews) showBuildHits(panel, weapon, skills);
+  });
+
+  byId('baseline-clear').addEventListener('click', () => setBaseline(null));
+  refreshBaseline();
+
+  byId('build-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const weapon = weapons.find(item => String(item.id) === byId('build-weapon').value);
+    const requested = readLevels('');
+    const output = byId('build-results');
+    const status = byId('build-status');
+    output.replaceChildren();
+    visibleComparisons = visibleComparisons.filter(([panel]) => panel.isConnected);
+    visibleHitPreviews = [];
+    matchups.showWeaponMatchups(weapon);
+    if (!weapon || !validLevels(requested)) {
+      status.textContent = '武器を選び、スキルを指定する場合は重複とLvを確認してください。';
+      return;
+    }
+    if (!weaponAvailableForBuild(weapon)) {
+      const unlock = window.wildsUnlocks.get('weapon', weapon, byId('hr').valueAsNumber);
+      status.textContent = `${weapon.name} · ${unlock.label}`;
+      return;
+    }
+
+    const targets = requested.map(([name, level]) => ({
+      name, level, pieces: sets[name]?.find(rank => rank.level === level)?.pieces,
+    }));
+    if (targets.some(({name, level, pieces}) => level > (caps[name] || 7) || (sets[name] && !pieces))) {
+      status.textContent = '指定したスキルのレベルを確認してください。';
+      return;
+    }
+    const selectedCharm = byId('charm').value;
+    const compare = selectedCharm === 'all';
+    const charms = compare ? [null, ...inventory.charms] :
+      [inventory.charms.find(item => item.id === selectedCharm) || null];
+    const allowMissing = byId('allow-missing').checked;
+    const owned = jewel => inventory.jewels[jewel.id] || 0;
+    const stock = jewels.map(jewel => ({...jewel, count: owned(jewel)}));
+    const order = byId('build-order').value;
+    const wantsOffense = order.startsWith('offense-');
+    const exact = byId('exact-offense').checked;
+    if (exact && !wantsOffense) {
+      status.textContent = '最適解の検証を使うには、構成の優先順位で火力優先を選んでください。';
+      return;
+    }
+    const referenceHits = wantsOffense ? matchups.candidateHits(weapon, {}) : [];
+    if (wantsOffense && (!matchups.chosen.size || referenceHits.length !== matchups.chosen.size ||
+        referenceHits.some(hit => hit.totalBase <= 0))) {
+      status.textContent = '火力優先には、各相手で有効な肉質データと、0より大きな合計試算値が必要です。';
+      return;
+    }
+    const fillOffense = byId('fill-offense-slots').checked;
+    const offense = wantsOffense ? skills => {
+      const gains = matchups.candidateHits(weapon, skills).map(hit => hit.totalAdjusted / hit.totalBase - 1);
+      return order === 'offense-min' ? Math.min(...gains) :
+        gains.reduce((sum, gain) => sum + gain, 0) / gains.length;
+    } : fillOffense ? skills => {
+      const hits = matchups.candidateHits(weapon, skills, matchups.chosen, !matchups.chosen.size);
+      return hits.reduce((total, hit) => total + hit.totalAdjusted, 0) / (hits.length || 1);
+    } : null;
+    const input = {
+      weapon, armor: armorPool(), targets, priority: order ? '' : byId('resistance-priority').value,
+      offense, defenseFirst: order === 'defense',
+      fillOffense, rankOffense: wantsOffense, extraJewels: stock.filter(jewel => jewel.count),
+      fixed: Object.fromEntries(locks.map(([part, select]) => [part, Number(select.value)])),
+    };
+    const ownedStock = stock.filter(jewel => jewel.count);
+    const unlimitedStock = stock.toSorted((a, b) => b.count - a.count)
+      .map(jewel => ({...jewel, count: 99}));
+    let limited = false;
+    const exactBudget = exact ? {left: 500000} : null;
+    const builds = charms.flatMap(charm => {
+      let result;
+      if (exact) {
+        const stock = allowMissing ? unlimitedStock : ownedStock;
+        result = exactBudget.left > 0 ?
+          findBuilds({...input, charm, jewels: stock, exactBudget}) : {results: [], limited: true};
+        if (result.limited) {
+          const fallback = findBuilds({...input, charm, jewels: stock, fillOffense: true});
+          result.results = [...result.results, ...fallback.results]
+            .sort((a, b) => b.offenseScore - a.offenseScore)
+            .filter((build, i, all) => all.findIndex(other => other.pieces.every(
+              (piece, part) => piece.id === build.pieces[part].id) &&
+              other.decorations.map(({jewel}) => jewel.id).sort().join(',') ===
+                build.decorations.map(({jewel}) => jewel.id).sort().join(',')) === i);
+        }
+      } else {
+        const available = findBuilds({...input, charm, jewels: ownedStock});
+        result = available.results.length || !allowMissing ? available :
+          findBuilds({...input, charm, jewels: unlimitedStock});
+        limited ||= available.limited;
+      }
+      limited ||= result.limited;
+      return result.results.slice(0, compare ? 1 : 8).map(build => ({...build, charm}));
+    });
+    if (wantsOffense) builds.sort((a, b) => b.offenseScore - a.offenseScore);
+    if (order === 'defense') builds.sort((a, b) => b.defense - a.defense);
+    status.textContent = builds.length ? `${builds.length}件 · ${weapon.name}` :
+      '検索範囲内で条件を満たす構成が見つかりませんでした。';
+    if (compare) status.textContent += `（護石なしを含む ${charms.length} 通りを検索）`;
+    if (exact) {
+      status.textContent += limited ? ' 探索上限に達したため暫定結果です。最適性は未確認です。' :
+        builds.length ? ' 探索完了。現在の試算条件で最適解を確認しました。' :
+          ' 探索完了。この条件を満たす構成はありません。';
+      status.textContent += `（探索 ${Math.min(500000, 500000 - exactBudget.left).toLocaleString('ja-JP')} ステップ）`;
+    } else if (limited) status.textContent += ' 候補数上限を適用した結果です。';
+
+    for (const [index, build] of builds.entries()) {
+      const {charm} = build;
+      const article = document.createElement('article');
+      line(article, 'h3', `候補 ${index + 1} · 防具の基礎防御力 ${build.defense}`);
+      if (wantsOffense) {
+        const gain = (build.offenseScore * 100).toFixed(1);
+        line(article, 'p', `検索時の物理＋属性伸び率（${order === 'offense-min' ? '最小' : '平均'}） ${gain}%`);
+      }
+      line(article, 'p', `武器の属性・状態異常 ${formatWeaponElements(weapon)}`);
+      line(article, 'p', `基礎属性耐性 ${matchups.formatResistances(build.pieces)}`);
+      line(article, 'p', build.pieces.map((piece, i) => `${partNames[i]} ${piece.name}`).join(' ／ '));
+      const slots = (charm?.slots || []).map(([kind, size]) =>
+        `${kind === 'weapon' ? '武器' : '防具'} Lv${size}`);
+      line(article, 'p', `護石 ${charm?.name || 'なし'}${slots.length ? `（${slots.join('、')}）` : ''}`);
+      const counts = new Map();
+      for (const {jewel} of build.decorations) counts.set(jewel.id, (counts.get(jewel.id) || 0) + 1);
+      const decorations = [...counts].map(([id, count]) => {
+        const jewel = jewels.find(item => item.id === id);
+        const missing = Math.max(0, count - owned(jewel));
+        return `${jewel.name} ×${count}${missing ? `（不足 ${missing}）` : ''}`;
+      });
+      line(article, 'p', `装飾品 ${decorations.join('、') || 'なし'}`);
+      if (build.extra?.length) line(article, 'p', `空きスロットへの追加提案 ${build.extra.map(
+        ({jewel, kind, size}) => `${jewel.name}（${kind === 'weapon' ? '武器' : '防具'}Lv${size}）`).join('、')}`);
+      const sources = [weapon, ...build.pieces, ...(charm ? [charm] : []), ...build.decorations.map(item => item.jewel)];
+      if (targets.length) line(article, 'p', targets.map(({name, pieces}) => {
+        if (pieces) {
+          const count = build.pieces.filter(piece => piece.groups.includes(name)).length;
+          const rank = sets[name].findLast(item => item.pieces <= count);
+          return `${name} · ${rank.effect || `Lv${rank.level}`}（${count}部位）`;
+        }
+        const level = sources.flatMap(item => item.skills).filter(([skill]) => skill === name)
+          .reduce((sum, [, value]) => sum + value, 0);
+        return `${name} Lv${Math.min(level, caps[name] || level)}`;
+      }).join(' ／ '));
+      const candidate = describeBuild(weapon, build, counts);
+      window.wildsSkillDetails.appendActive(article, candidate.skills, 'h4');
+      window.wildsSharpness.render(article, weapon, candidate.skills['匠']);
+      const pin = document.createElement('button');
+      pin.type = 'button';
+      pin.textContent = 'この構成を比較基準にする';
+      pin.addEventListener('click', () => setBaseline(candidate));
+      const comparison = document.createElement('div');
+      visibleComparisons.push([comparison, candidate]);
+      showDifference(comparison, candidate);
+      const hitPreview = document.createElement('div');
+      visibleHitPreviews.push([hitPreview, weapon, candidate.skills]);
+      showBuildHits(hitPreview, weapon, candidate.skills);
+      article.append(hitPreview, pin, comparison);
+      output.append(article);
+    }
+  });
+
+  const compareIds = new Set();
+  const comparePicker = byId('compare-weapon-picker');
+  const compareStatus = byId('compare-weapon-status');
+  const compareResults = byId('compare-weapon-results');
+
+  function refreshComparisonWeapons() {
+    const selected = comparePicker.value;
+    const available = [...byId('build-weapon').options].filter(option => option.value);
+    const ids = new Set(available.map(option => option.value));
+    for (const id of compareIds) {
+      const weapon = weapons.find(item => String(item.id) === id);
+      if (!eligibleWeapon(weapon)) compareIds.delete(id);
+    }
+    comparePicker.replaceChildren(new Option('選択してください', ''));
+    for (const option of available) comparePicker.add(new Option(option.textContent, option.value));
+    if (ids.has(selected)) comparePicker.value = selected;
+    const list = byId('compare-weapon-list');
+    list.replaceChildren();
+    for (const id of compareIds) {
+      const weapon = weapons.find(item => String(item.id) === id);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = `${weapon.name}を外す`;
+      remove.addEventListener('click', () => {
+        compareIds.delete(id);
+        refreshComparisonWeapons();
+      });
+      list.append(remove);
+    }
+    compareResults.replaceChildren();
+    compareStatus.textContent = `${compareIds.size}本を選択中`;
+  }
+
+  byId('compare-weapon-add').addEventListener('click', () => {
+    const id = comparePicker.value;
+    if (!id || compareIds.has(id)) return;
+    if (compareIds.size >= 3) {
+      compareStatus.textContent = '比較できる武器は3本までです。';
+      return;
+    }
+    compareIds.add(id);
+    refreshComparisonWeapons();
+  });
+
+  document.addEventListener('wilds-weapon-choices-change', refreshComparisonWeapons);
+  refreshComparisonWeapons();
+
+  byId('compare-weapons-run').addEventListener('click', () => {
+    compareResults.replaceChildren();
+    const selected = [...compareIds].map(id => weapons.find(weapon => String(weapon.id) === id));
+    const opponents = [...matchups.chosen];
+    const requested = readLevels('');
+    if (selected.length < 2 || !opponents.length || opponents.length > 3 || !validLevels(requested)) {
+      compareStatus.textContent = '武器を2〜3本、対戦相手を1〜3体選び、必須スキルの重複やLvを確認してください。';
+      return;
+    }
+    const unavailable = selected.find(weapon => !weaponAvailableForBuild(weapon));
+    if (unavailable) {
+      const unlock = window.wildsUnlocks.get('weapon', unavailable, byId('hr').valueAsNumber);
+      compareStatus.textContent = `${unavailable.name} · ${unlock.label}`;
+      return;
+    }
+    const targets = requested.map(([name, level]) => ({
+      name, level, pieces: sets[name]?.find(rank => rank.level === level)?.pieces,
+    }));
+    if (targets.some(({name, level, pieces}) => level > (caps[name] || 7) || (sets[name] && !pieces))) {
+      compareStatus.textContent = '指定したスキルのレベルを確認してください。';
+      return;
+    }
+    if (selected.some(weapon => matchups.candidateHits(weapon, {}).length !== opponents.length)) {
+      compareStatus.textContent = '指定した相手の部位・攻撃タイプに必要な肉質データ、または試算の入力値を確認してください。';
+      return;
+    }
+
+    const charmId = byId('charm').value;
+    const charms = charmId === 'all' ? [null, ...inventory.charms] :
+      [inventory.charms.find(charm => charm.id === charmId) || null];
+    const allowMissing = byId('allow-missing').checked;
+    const stock = jewels.map(jewel => ({...jewel, count: allowMissing ? 99 : inventory.jewels[jewel.id] || 0}))
+      .filter(jewel => jewel.count);
+    const exact = byId('exact-offense').checked;
+    const options = {armor: armorPool(), targets, jewels: stock,
+      fixed: Object.fromEntries(locks.map(([part, select]) => [part, Number(select.value)]))};
+
+    const scenarios = opponents.map(id => ({
+      name: `${window.wildsMonsters.find(monster => monster.id === id).name}向け`,
+      ids: new Set([id]), minimum: false,
+    }));
+    if (opponents.length > 1) {
+      scenarios.push({name: '連戦用 · 平均ダメージ優先', ids: new Set(opponents), minimum: false},
+        {name: '連戦用 · 最も低いダメージを底上げ', ids: new Set(opponents), minimum: true});
+    }
+
+    let incomplete = false;
+    for (const scene of scenarios) {
+      const section = document.createElement('article');
+      line(section, 'h3', scene.name);
+      let sceneIncomplete = false;
+      const results = selected.flatMap(weapon => {
+        const offense = skills => {
+          const values = matchups.candidateHits(weapon, skills, scene.ids).map(hit => hit.totalAdjusted);
+          return scene.minimum ? Math.min(...values) : values.reduce((sum, value) => sum + value, 0) / values.length;
+        };
+        const exactBudget = exact ? {left: 80000} : null;
+        let best = null;
+        for (const charm of charms) {
+          const input = {...options, weapon, charm, offense, exactBudget, fillOffense: byId('fill-offense-slots').checked,
+            extraJewels: jewels.flatMap(jewel => inventory.jewels[jewel.id] ?
+              [{...jewel, count: inventory.jewels[jewel.id]}] : [])};
+          const result = exactBudget && exactBudget.left <= 0 ?
+            {results: [], limited: true} : findBuilds(input);
+          let candidate = result.results[0];
+          if (exact && result.limited) {
+            sceneIncomplete = true;
+            const quick = findBuilds({...input, exactBudget: null, fillOffense: true}).results[0];
+            if (quick && (!candidate || quick.offenseScore > candidate.offenseScore)) candidate = quick;
+          }
+          if (candidate && (!best || candidate.offenseScore > best.offenseScore)) best = {...candidate, charm};
+        }
+        if (!best) return [];
+        const counts = new Map();
+        for (const {jewel} of best.decorations) counts.set(jewel.id, (counts.get(jewel.id) || 0) + 1);
+        return [{weapon, best, counts, details: describeBuild(weapon, best, counts)}];
+      }).sort((a, b) => b.best.offenseScore - a.best.offenseScore);
+      incomplete ||= sceneIncomplete;
+      line(section, 'p', !exact ? '絞り込み探索の候補' : sceneIncomplete ?
+        '探索上限に達したため暫定順位' : '探索完了');
+      if (!results.length) line(section, 'p', '条件を満たす構成が見つかりませんでした。');
+      for (const [index, {weapon, best, counts, details}] of results.entries()) {
+        line(section, 'h4', `${index + 1}位 ${weapon.name} · ${best.offenseScore.toFixed(1)}`);
+        line(section, 'p', `属性・状態異常 ${formatWeaponElements(weapon)}`);
+        const hits = matchups.candidateHits(weapon, details.skills, scene.ids);
+        line(section, 'p', hits.map(hit => `${hit.label} ${hit.totalAdjusted.toFixed(1)}`).join(' ／ '));
+        line(section, 'p', best.pieces.map(piece => piece.name).join(' ／ '));
+        line(section, 'p', `護石 ${best.charm?.name || 'なし'}`);
+        window.wildsSharpness.render(section, weapon, details.skills['匠']);
+        window.wildsSkillDetails.appendActive(section, details.skills, 'h5');
+        const decorations = [...counts].map(([id, count]) => {
+          const jewel = jewels.find(item => item.id === id);
+          const shortage = Math.max(0, count - (inventory.jewels[id] || 0));
+          return `${jewel.name} ×${count}${shortage ? `（不足 ${shortage}）` : ''}`;
+        });
+        line(section, 'p', `装飾品 ${decorations.join('、') || 'なし'}`);
+      }
+      compareResults.append(section);
+    }
+    compareStatus.textContent = `${selected.length}本・${opponents.length}体を比較。順位は物理＋属性の1ヒット試算値です。${incomplete ? ' 探索上限に達した比較があります。' : ''}`;
+  });
+  function renderEquipmentSlots(parent, weapon, build, unlockFor = null) {
+    const rows = [
+      {part: '武器', item: weapon, unlock: unlockFor?.('weapon', weapon),
+        slots: weapon.slots.map(size => ({kind: 'weapon', size}))},
+      ...build.pieces.map((piece, index) => ({
+        part: partNames[index], item: piece, unlock: unlockFor?.('armor', piece),
+        slots: piece.slots.map(size => ({kind: 'armor', size})),
+      })),
+      {part: '護石', item: build.charm, slots: (build.charm?.slots || []).map(([kind, size]) => ({kind, size}))},
+    ];
+    const slots = rows.flatMap(row => row.slots);
+    for (const {jewel, kind, size} of build.decorations) {
+      const slot = slots.find(item => !item.jewel && item.kind === kind && item.size === size);
+      if (slot) slot.jewel = jewel;
+    }
+    const empty = slots.filter(slot => !slot.jewel);
+    const summary = document.createElement('p');
+    summary.className = 'build-slot-summary';
+    const groups = ['weapon', 'armor'].flatMap(kind => {
+      const counts = new Map();
+      for (const slot of empty.filter(item => item.kind === kind)) {
+        counts.set(slot.size, (counts.get(slot.size) || 0) + 1);
+      }
+      const sizes = [...counts].sort(([a], [b]) => b - a)
+        .map(([size, count]) => `Lv${size}×${count}`);
+      return sizes.length ? [`${kind === 'weapon' ? '武器用' : '防具用'} ${sizes.join('・')}`] : [];
+    });
+    summary.textContent = !slots.length ? '装備全体にスロットなし' : empty.length ?
+      `空き ${empty.length}枠 / 全${slots.length}枠　${groups.join(' ／ ')}` :
+      `空きなし（全${slots.length}枠使用）`;
+    parent.append(summary);
+
+    const scroll = document.createElement('div');
+    scroll.className = 'scroll';
+    const table = document.createElement('table');
+    table.className = 'build-equipment-table';
+    table.setAttribute('aria-label', '部位別の装備とスロット');
+    const heading = table.createTHead().insertRow();
+    for (const title of ['部位', '装備', 'スロット']) {
+      const cell = document.createElement('th');
+      cell.scope = 'col';
+      cell.textContent = title;
+      heading.append(cell);
+    }
+    const body = table.createTBody();
+    for (const {part, item, unlock, slots} of rows) {
+      const row = body.insertRow();
+      const label = document.createElement('th');
+      label.scope = 'row';
+      label.textContent = part;
+      row.append(label);
+      const equipment = row.insertCell();
+      equipment.textContent = item?.name || 'なし';
+      if (unlock) {
+        const note = document.createElement('small');
+        note.className = 'build-unlock-note';
+        note.textContent = unlock.label;
+        equipment.append(note);
+      }
+      const slotCell = row.insertCell();
+      if (!slots.length) slotCell.textContent = item ? 'スロットなし' : '—';
+      for (const slot of slots) {
+        const badge = document.createElement('span');
+        badge.className = slot.jewel ? 'slot-badge slot-used' : 'slot-badge';
+        const type = part === '護石' ? (slot.kind === 'weapon' ? '武器用 ' : '防具用 ') : '';
+        badge.textContent = `${type}Lv${slot.size} ${slot.jewel?.name || '空き'}`;
+        slotCell.append(badge);
+      }
+    }
+    scroll.append(table);
+    parent.append(scroll);
+  }
+
+  window.wildsHrRecommendations.mount({
+    armor, jewels, caps, sets, partNames,
+    inventory: () => inventory, readLevels, validLevels,
+    describeBuild, line, renderEquipmentSlots,
+    compareCurrent(parent, candidate, estimate) {
+      visibleComparisons = visibleComparisons.filter(([panel]) => panel.isConnected);
+      const panel = document.createElement('div');
+      parent.append(panel);
+      const comparison = [panel, candidate, estimate];
+      visibleComparisons.push(comparison);
+      showDifference(...comparison);
+    },
+  });
+
+  window.wildsCurrentEquipment.mount({
+    weapons, armor, jewels, parts, partNames, getCharms: () => inventory.charms,
+    describeBuild, setBaseline,
+  });
+})();

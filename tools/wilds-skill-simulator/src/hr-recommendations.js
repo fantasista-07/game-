@@ -1,0 +1,173 @@
+'use strict';
+
+(() => {
+  const labels = {none: '無属性', fire: '火', water: '水', thunder: '雷', ice: '氷', dragon: '龍', status: '状態異常'};
+  const byId = id => document.getElementById(id);
+  const {findBuilds} = window.wildsBuildSearch;
+  const matchups = window.wildsMatchups;
+  const unlocks = window.wildsUnlocks;
+
+  function gearGroups(weapon) {
+    const elements = [...new Set((weapon.elements || []).map(item => item.element))];
+    if (weapon.statuses?.length) elements.push('status');
+    return elements.length ? elements : ['none'];
+  }
+
+  function mount({armor, jewels, caps, sets, partNames, inventory, readLevels, validLevels, describeBuild, line, renderEquipmentSlots, compareCurrent}) {
+    const hrInput = byId('hr');
+    const chapterCleared = byId('melding-chapter-cleared');
+    const syncMeldingOption = () => {
+      byId('melding-chapter-option').hidden = hrInput.valueAsNumber !== 40;
+    };
+    hrInput.addEventListener('input', syncMeldingOption);
+    hrInput.addEventListener('change', syncMeldingOption);
+    syncMeldingOption();
+    for (const link of document.querySelectorAll('[data-open-details]')) {
+      link.addEventListener('click', () => {
+        document.querySelector(link.hash).open = true;
+      });
+    }
+    function recommend(fixedWeapon) {
+      const output = byId(fixedWeapon ? 'build-results' : 'hr-recommend-results');
+      const status = byId(fixedWeapon ? 'build-status' : 'hr-recommend-status');
+      output.replaceChildren();
+      const hr = byId('hr').valueAsNumber;
+      if (!Number.isInteger(hr) || hr < 1 || hr > 999) {
+        status.textContent = 'HRを1〜999で入力してください。';
+        return;
+      }
+      const rarity = unlocks.rarityAtHr(hr);
+      const kind = byId('kind').value;
+      const kindName = byId('kind').selectedOptions[0].textContent;
+      const strict = byId('verified-gear-only').checked;
+      const unlockFor = (type, gear) => unlocks.get(type, gear, hr);
+      const available = (type, gear) => unlocks.available(type, gear, hr, strict);
+      const selected = (fixedWeapon ? [fixedWeapon] : window.wildsWeapons).filter(weapon =>
+        weapon.kind === kind && eligibleWeapon(weapon) && available('weapon', weapon));
+      if (fixedWeapon && !selected.length) {
+        const unlock = unlockFor('weapon', fixedWeapon);
+        status.textContent = `${fixedWeapon.name} · ${unlock.label}。すでに所持している場合は武器一覧の「作成確認」をチェックしてください。`;
+        return;
+      }
+      const useReference = matchups.chosen.size === 0;
+      const hitsFor = (weapon, skills) => matchups.candidateHits(weapon, skills, matchups.chosen, useReference);
+      const average = hits => hits.reduce((sum, hit) => sum + hit.totalAdjusted, 0) / hits.length;
+      const scored = selected.map(weapon => ({weapon, base: hitsFor(weapon, {})}));
+      const count = useReference ? 1 : matchups.chosen.size;
+      if (scored.some(({base}) => base.length !== count)) {
+        status.textContent = '部位の肉質データ、または試算条件の入力値を確認してください。';
+        return;
+      }
+
+      const requested = readLevels('');
+      const targets = requested.map(([name, level]) => ({
+        name, level, pieces: sets[name]?.find(rank => rank.level === level)?.pieces,
+      }));
+      if (!validLevels(requested) ||
+          targets.some(({name, level, pieces}) => level > (caps[name] || 7) || (sets[name] && !pieces))) {
+        status.textContent = '必須スキルの重複とLvを確認してください。';
+        return;
+      }
+      const owned = inventory();
+      const charmId = byId('charm').value;
+      const charms = charmId === 'all' ? [null, ...owned.charms] :
+        [owned.charms.find(charm => charm.id === charmId) || null];
+      const allowMissing = byId('allow-missing').checked;
+      syncMeldingOption();
+      const meldingHr = hr === 40 && chapterCleared.checked ? 41 : hr;
+      const canMeld = id => meldingHr >= (window.wildsJewelMelding[id] ?? Infinity);
+      const stock = jewels.map(jewel => ({
+        ...jewel, count: allowMissing || canMeld(jewel.id) ? 99 : owned.jewels[jewel.id] || 0,
+      })).filter(jewel => jewel.count);
+      const armorCandidates = armor.filter(piece => available('armor', piece));
+      const results = new Map();
+      let populated = 0;
+      status.textContent = `HR${hr}・${fixedWeapon?.name || kindName} ／ ${strict ? '解放を確認できる装備だけ' :
+        `解放未確認の装備はレア${rarity}以下を候補`}${byId('confirmed').checked ? ' ／ 解放確認済みの武器のみ' : ''}`;
+      if (!selected.length || new Set(armorCandidates.map(piece => piece.kind)).size < partNames.length) {
+        status.textContent += ' ／ 武器または防具5部位の候補がそろっていません。';
+        return;
+      }
+      line(output, 'p', useReference ?
+        '相手未指定のため、物理肉質45・属性肉質20の仮想部位で比較。' :
+        '指定した各相手・部位の1ヒット試算を平均。');
+      line(output, 'p', fixedWeapon ?
+        '選択した武器を固定した概算です。状態異常の蓄積や発動ダメージは加算していません。' :
+        '各属性で武器単体の試算値が高い上位3本から防具を探索する概算です。状態異常の蓄積や発動ダメージは加算していません。');
+
+      const groups = fixedWeapon ? [[gearGroups(fixedWeapon)[0], 'おすすめ防具']] : Object.entries(labels);
+      for (const [group, label] of groups) {
+        const shortlist = scored.filter(({weapon}) => gearGroups(weapon).includes(group))
+          .toSorted((a, b) => average(b.base) - average(a.base)).slice(0, 3);
+        const groupBlock = document.createElement('article');
+        line(groupBlock, 'h3', label);
+        const entries = shortlist.flatMap(({weapon, base}) => {
+          if (!results.has(weapon.id)) {
+            const offense = skills => average(hitsFor(weapon, skills));
+            let best = null;
+            for (const charm of charms) {
+              const build = findBuilds({weapon, armor: armorCandidates, jewels: stock, targets, charm,
+                offense, fillOffense: true, extraJewels: jewels.flatMap(jewel => owned.jewels[jewel.id] ?
+                  [{...jewel, count: owned.jewels[jewel.id]}] : [])}).results[0];
+              if (build && (!best || build.offenseScore > best.offenseScore)) best = {...build, charm};
+            }
+            results.set(weapon.id, best);
+          }
+          const build = results.get(weapon.id);
+          return build ? [{weapon, base, build}] : [];
+        }).sort((a, b) => b.build.offenseScore - a.build.offenseScore);
+        output.append(groupBlock);
+        const first = entries[0];
+        if (!first) {
+          line(groupBlock, 'p', shortlist.length ? '指定したスキル・所持品で組める構成が見つかりませんでした。' :
+            'この範囲の武器に候補がありません。');
+        } else {
+          populated++;
+          const {weapon, base, build} = first;
+          line(groupBlock, 'h4', `${weapon.name}（レア${weapon.rarity}） · ${unlockFor('weapon', weapon).label}`);
+          line(groupBlock, 'p', `属性・状態異常 ${formatWeaponElements(weapon)}`);
+          const metrics = document.createElement('div');
+          metrics.className = 'build-result-metrics';
+          line(metrics, 'p', `1ヒットの物理＋属性目安（スキル反映前 → 後）　${average(base).toFixed(1)} → ${build.offenseScore.toFixed(1)}`);
+          line(metrics, 'p', `基礎防御力　${build.defense}`);
+          groupBlock.append(metrics);
+          renderEquipmentSlots(groupBlock, weapon, build, unlockFor);
+          const counts = new Map();
+          for (const {jewel} of build.decorations) counts.set(jewel.id, (counts.get(jewel.id) || 0) + 1);
+          const details = describeBuild(weapon, build, counts);
+          window.wildsSharpness.render(groupBlock, weapon, details.skills['匠']);
+          window.wildsSkillDetails.appendActive(groupBlock, details.skills, 'h5');
+          line(groupBlock, 'p', `装飾品 ${[...counts].map(([id, qty]) => {
+            const missing = Math.max(0, qty - (owned.jewels[id] || 0));
+            const acquisition = canMeld(id) ? 'マカ錬金' : '不足';
+            return `${jewels.find(jewel => jewel.id === id).name} ×${qty}${missing ? `（${acquisition} ${missing}）` : ''}`;
+          }).join('、') || 'なし'}`);
+          compareCurrent(groupBlock, details, candidate => {
+            const candidateWeapon = window.wildsWeapons.find(item => item.id === candidate.weapon.id);
+            if (!candidateWeapon) return NaN;
+            const opponents = matchups.chosen;
+            const hits = matchups.candidateHits(candidateWeapon, candidate.skills, opponents, !opponents.size);
+            return hits.length === (opponents.size || 1) ? average(hits) : NaN;
+          });
+          if (entries.length > 1) line(groupBlock, 'p', `比較候補 ${entries.slice(1)
+            .map(({weapon, build}) => `${weapon.name} ${build.offenseScore.toFixed(1)}`).join(' ／ ')}`);
+        }
+      }
+      if (!fixedWeapon) status.textContent += ` ／ ${populated}分類で構成を表示`;
+    }
+
+    byId('recommend-hr').addEventListener('click', () => recommend(null));
+    byId('recommend-fixed-weapon').addEventListener('click', () => {
+      const id = byId('build-weapon').value;
+      const weapon = window.wildsWeapons.find(item => String(item.id) === id);
+      if (!weapon) {
+        byId('build-status').textContent = '武器一覧から武器を選択してください。';
+        return;
+      }
+      recommend(weapon);
+      byId('build-status').scrollIntoView({block: 'nearest'});
+    });
+  }
+
+  window.wildsHrRecommendations = {mount};
+})();
