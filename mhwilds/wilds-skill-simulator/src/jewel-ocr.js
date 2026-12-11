@@ -12,7 +12,7 @@ window.wildsJewelOcr = (() => {
     for (const [index, line] of lines.entries()) {
       const entry = line.match(/^(.*?\[\s*[123]\s*\])\s*(\d{1,2})?$/);
       if (!entry) continue;
-      const name = names.get(normalize(entry[1]));
+      const name = names.get(normalize(entry[1])) ?? matchName(entry[1], jewels);
       const count = entry[2] ?? lines[index + 1]?.match(/^\d{1,2}$/)?.[0];
       if (!name || count === undefined || rows.has(name)) {
         uncertain++;
@@ -64,17 +64,33 @@ window.wildsJewelOcr = (() => {
     return output;
   }
 
+  function levenshtein(a, b) {
+    const dp = Array.from({length: a.length + 1}, (_, i) =>
+      Array.from({length: b.length + 1}, (_, j) => i + j));
+    for (let i = 1; i <= a.length; i++)
+      for (let j = 1; j <= b.length; j++)
+        dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] :
+          1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    return dp[a.length][b.length];
+  }
+
   function matchName(text, jewels) {
-    const value = normalize(text).replace(/[({]/g, '[');
-    const candidate = value.match(/([\p{Script=Han}\p{Script=Katakana}ー・]+珠)[^\[]*\[+([123])/u) ??
-      value.match(/^([\p{Script=Han}\p{Script=Katakana}ー・]+珠)[^0-9]{0,2}([123])[^0-9]{0,2}$/u);
+    const value = normalize(text).replace(/[({]/g, '[').replace(/[•·]/g, '・');
+    const stemClass = '[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}ー・]+珠';
+    const candidate = value.match(new RegExp(`(${stemClass})[^\\[]*\\[+([123])`, 'u')) ??
+      value.match(new RegExp(`^(${stemClass})[^0-9]{0,2}([123])[^0-9]{0,2}$`, 'u'));
     if (!candidate) return;
     const [, stem, size] = candidate;
-    const matches = jewels.filter(jewel => {
+    const entries = jewels.flatMap(jewel => {
       const entry = normalize(jewel.name).match(/^(.*?珠)(?:I{1,3})?\[([123])\]$/);
-      return entry && entry[1] === stem && entry[2] === size;
+      return entry && entry[2] === size ? [{stem: entry[1], name: jewel.name}] : [];
     });
-    if (matches.length === 1) return matches[0].name;
+    const exact = entries.filter(e => e.stem === stem);
+    if (exact.length === 1) return exact[0].name;
+    if (stem.length >= 4) {
+      const fuzzy = entries.filter(e => levenshtein(e.stem, stem) <= 1);
+      if (fuzzy.length === 1) return fuzzy[0].name;
+    }
   }
 
   const portraitLayouts = [
