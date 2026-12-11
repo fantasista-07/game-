@@ -65,7 +65,9 @@ window.wildsJewelOcr = (() => {
   }
 
   function matchName(text, jewels) {
-    const candidate = normalize(text).replace(/[({]/g, '[').match(/([\p{Script=Han}\p{Script=Katakana}ー・]+珠)[^\[]*\[+([123])/u);
+    const value = normalize(text).replace(/[({]/g, '[');
+    const candidate = value.match(/([\p{Script=Han}\p{Script=Katakana}ー・]+珠)[^\[]*\[+([123])/u) ??
+      value.match(/^([\p{Script=Han}\p{Script=Katakana}ー・]+珠)[^0-9]{0,2}([123])[^0-9]{0,2}$/u);
     if (!candidate) return;
     const [, stem, size] = candidate;
     const matches = jewels.filter(jewel => {
@@ -78,6 +80,7 @@ window.wildsJewelOcr = (() => {
   const portraitLayouts = [
     {page: [187, 556, 42, 28], name: [127, 106, 92, 18], count: [270, 121, 24, 20], step: 37.55},
     {page: [110, 508, 32, 18], name: [65, 134, 100, 16], count: [180, 149, 19, 15], step: 30.8},
+    {page: [95, 578, 40, 27], name: [52, 121, 83, 19], count: [187, 139, 23, 23], step: 37.6, nameDrift: -1.1},
   ];
 
   async function recognizePortrait(image, jewels, namesWorker) {
@@ -102,7 +105,8 @@ window.wildsJewelOcr = (() => {
       const rows = new Map();
       for (let row = 0; row < 12; row++) {
         const offset = row * layout.step;
-        const [x, y, width, height] = layout.name;
+        const [nameX, y, width, height] = layout.name;
+        const x = nameX + row * (layout.nameDrift || 0);
         const [countX, countY, countWidth, countHeight] = layout.count;
         const nameCrop = crop(image, x, y + offset, width, height);
         const countCrop = crop(image, countX, countY + offset, countWidth, countHeight);
