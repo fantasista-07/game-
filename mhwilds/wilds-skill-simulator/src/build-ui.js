@@ -18,7 +18,8 @@
 
   function saveInventory(statusId) {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(inventory));
+      const local = sync?.active() ? {...inventory, jewels: localJewels, jewelPages: localPages} : inventory;
+      localStorage.setItem(storageKey, JSON.stringify(local));
       byId(statusId).textContent = '保存しました。';
       return true;
     } catch {
@@ -176,9 +177,19 @@
     byId('jewel-registered-pages').textContent = pages.length ?
       `登録済みページ　${pages.join('、')}` : '登録済みページなし';
   };
+  let localJewels = {...inventory.jewels};
+  let localPages = [...(inventory.jewelPages || [])];
+  const sync = window.wildsInventorySync.mount({
+    getLocal: () => ({jewels: localJewels, pages: localPages}),
+    apply(jewels, pages) {
+      inventory = {...inventory, jewels, jewelPages: pages};
+      showJewelCount();
+      showJewelPages();
+    },
+  });
   showJewelPages();
   window.wildsJewelOcr.mount(jewels);
-  byId('jewel-bulk-save').addEventListener('click', () => {
+  byId('jewel-bulk-save').addEventListener('click', async () => {
     const status = byId('jewel-bulk-status');
     const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
     const byName = new Map(jewels.map(jewel => [normalize(jewel.name), jewel.id]));
@@ -205,25 +216,54 @@
       return;
     }
     const previous = inventory;
+    const updated = Object.fromEntries(counts);
+    const pages = match ? [`${Number(match[1])}/${Number(match[2])}`] : [];
+    try {
+      if (await sync.save(updated, pages)) {
+        status.textContent = `${counts.size}種類の所持数を同期しました。`;
+        return;
+      }
+    } catch {
+      status.textContent = '同期できませんでした。入力内容を保持しています。もう一度お試しください。';
+      return;
+    }
     const jewelPages = new Set(inventory.jewelPages || []);
-    if (match) jewelPages.add(`${Number(match[1])}/${Number(match[2])}`);
-    inventory = {...inventory, jewels: {...inventory.jewels, ...Object.fromEntries(counts)}, jewelPages: [...jewelPages]};
+    for (const pageNumber of pages) jewelPages.add(pageNumber);
+    inventory = {...inventory, jewels: {...inventory.jewels, ...updated}, jewelPages: [...jewelPages]};
     if (!saveInventory('jewel-bulk-status')) {
       inventory = previous;
       return;
     }
     showJewelCount();
     showJewelPages();
+    localJewels = {...inventory.jewels};
+    localPages = [...inventory.jewelPages];
     status.textContent = `${counts.size}種類の所持数を保存しました。`;
   });
-  byId('jewel-save').addEventListener('click', () => {
+  byId('jewel-save').addEventListener('click', async () => {
     const count = byId('jewel-count').valueAsNumber;
     if (!Number.isInteger(count) || count < 0 || count > 99) {
       byId('jewel-status').textContent = '所持数は0〜99の整数を入力してください。';
       return;
     }
-    inventory.jewels[jewelSelect.value] = count;
-    if (saveInventory('jewel-status')) showJewelRoster();
+    const id = jewelSelect.value;
+    try {
+      if (await sync.save({[id]: count}, [])) {
+        byId('jewel-status').textContent = '所持数を同期しました。';
+        return;
+      }
+    } catch {
+      byId('jewel-status').textContent = '同期できませんでした。もう一度お試しください。';
+      return;
+    }
+    const previous = inventory.jewels[id];
+    inventory.jewels[id] = count;
+    if (saveInventory('jewel-status')) {
+      localJewels = {...inventory.jewels};
+      showJewelRoster();
+    }
+    else if (previous === undefined) delete inventory.jewels[id];
+    else inventory.jewels[id] = previous;
   });
   showJewelCount();
 

@@ -46,8 +46,6 @@ details .filters { margin-top: .6rem; }
 .build-skill-list { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; margin: .5rem 0; list-style: none; }
 .build-skill-list li { background: #eef3ef; padding: .2rem .45rem; border-radius: .35rem; }
 #hr-recommend-results h5 { font-size: .95rem; margin: .8rem 0 .35rem; }
-#codex-advice-question { display: block; width: min(100%, 36rem); margin-block: .4rem .7rem; font: inherit; }
-#codex-advice-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
 article { border-top: 1px solid #dbe4dd; padding-top: .75rem; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 td, th { padding: .55rem; border-bottom: 1px solid #dbe4dd; }
@@ -97,6 +95,8 @@ thead { background: #e5eee7; }
 <script defer src="src/unlocks.js?v=4"></script>
 <script defer src="src/hr-recommendations.js?v=3"></script>
 <script defer src="src/current-equipment.js"></script>
+<script defer src="data/sync-config.js"></script>
+<script defer src="src/inventory-sync.js"></script>
 <script defer src="src/build-ui.js?v=6"></script>
 <script defer src="src/navigation.js"></script>
 <script defer src="src/weapon-recipes.js"></script>
@@ -300,6 +300,11 @@ thead { background: #e5eee7; }
 <nav class="inventory-nav" aria-label="所持品"><a href="#owned-jewels">装飾品</a><a href="#owned-charms">護石</a></nav>
 <section id="owned-jewels">
 <h2>装飾品</h2>
+<p id="inventory-sync-status" role="status"></p>
+<button id="inventory-sync-login" type="button" disabled>Googleでログイン</button>
+<button id="inventory-sync-logout" type="button" hidden>ログアウト</button>
+<button id="inventory-sync-refresh" type="button" hidden>同期し直す</button>
+<button id="inventory-sync-import" type="button" hidden>この端末の未登録分を同期に追加</button>
 <h3>BOXの画像から登録</h3>
 <p>画像をコピーし、下の欄を長押しして「ペースト」を選びます。</p>
 <div id="jewel-image-paste" contenteditable="true" role="textbox" aria-label="装飾品BOXの画像を貼り付け">ここに画像をペースト</div>
