@@ -81,6 +81,7 @@ window.wildsJewelOcr = (() => {
     {page: [187, 556, 42, 28], name: [127, 106, 92, 18], count: [270, 121, 24, 20], step: 37.55},
     {page: [110, 508, 32, 18], name: [65, 134, 100, 16], count: [180, 149, 19, 15], step: 30.8},
     {page: [95, 578, 40, 27], name: [52, 121, 83, 19], count: [187, 139, 23, 23], step: 37.6, nameDrift: -1.1},
+    {page: [118, 546, 35, 22], name: [61, 118, 89, 19], count: [196, 135, 20, 18], step: 35.5, nameDrift: 0.6, countThreshold: 175},
   ];
 
   async function recognizePortrait(image, jewels, namesWorker) {
@@ -112,7 +113,7 @@ window.wildsJewelOcr = (() => {
         const countCrop = crop(image, countX, countY + offset, countWidth, countHeight);
         let [firstName, count] = await Promise.all([
           recognize(namesWorker, isolateText(nameCrop, 190)),
-          recognize(numbersWorker, isolateText(countCrop, 190)),
+          recognize(numbersWorker, isolateText(countCrop, layout.countThreshold ?? 190)),
         ]);
         for (const threshold of [155, 175, 210]) {
           if (/^\d{1,2}$/.test(count)) break;
