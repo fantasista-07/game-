@@ -1,0 +1,1583 @@
+window.wildsRestConditions = {
+  238: {
+    time: "夜（満月）",
+    environment: "未確認",
+    note: "素材説明によると満月の夜に咲く花から採集。休憩で夜を選んだら、月が満月か確認します。",
+  },
+};
+
+// Species and gathering locations checked against the Game8 lists linked per entry.
+window.wildsFieldEntries = [
+  {
+    "name": "カンランアミア",
+    "category": "魚",
+    "location": "隔ての砂原、緋の森",
+    "source": "https://game8.jp/mhwilds/668217",
+    "aliases": [
+      "Virid Bowfin",
+      "アミア"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/9/98/Virid-bowfin-aquatic-mhw-wiki-guide-min.png/80px-Virid-bowfin-aquatic-mhw-wiki-guide-min.png",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Virid_Bowfin",
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+  },
+  {
+    "name": "サシミウオ",
+    "category": "魚",
+    "location": "隔ての砂原、緋の森、油涌き谷",
+    "source": "https://game8.jp/mhwilds/668271",
+    "aliases": [
+      "Sushifish"
+    ],
+    "image": "https://img.game8.jp/11082708/f40d6828965b3722b449c284e19eef55.png/show",
+    "itemIds": [
+      244,
+      632
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Sushifish",
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+  },
+  {
+    "name": "キレアジ",
+    "category": "魚",
+    "location": "隔ての砂原、緋の森、油涌き谷",
+    "source": "https://game8.jp/mhwilds/668232",
+    "aliases": [
+      "Whetfish"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/a/ab/Whetfish-aquatic-mhw-wiki-guide-min.png/80px-Whetfish-aquatic-mhw-wiki-guide-min.png",
+    "itemIds": [
+      243,
+      631
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Fishing",
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+  },
+  {
+    "name": "黄金魚",
+    "category": "魚",
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖",
+    "source": "https://game8.jp/mhwilds/668431",
+    "aliases": [
+      "Goldenfish"
+    ],
+    "image": "https://img.game8.jp/11082688/6f57063a76d96a374d8a6dc28f76875d.png/show",
+    "itemIds": [
+      591
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Goldenfish",
+    "method": "出現条件： いつでも 。有効な餌：、黄金バグヘッド。"
+  },
+  {
+    "name": "白金魚",
+    "category": "魚",
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖",
+    "source": "https://game8.jp/mhwilds/668422",
+    "aliases": [
+      "Platinumfish"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/2/20/Platinumfish-aquatic-mhw-wiki-guide-min.png/80px-Platinumfish-aquatic-mhw-wiki-guide-min.png",
+    "itemIds": [
+      592
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Platinumfish",
+    "method": "出現条件： いつでも 。有効な餌：、黄金バグヘッド。"
+  },
+  {
+    "name": "ハレツアロワナ",
+    "category": "魚",
+    "location": "緋の森、油涌き谷",
+    "source": "https://game8.jp/mhwilds/675659",
+    "aliases": [
+      "Burst Arowana"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/d/d4/Burst-arowana-aquatic-mhw-wiki-guide-min.png/80px-Burst-arowana-aquatic-mhw-wiki-guide-min.png",
+    "itemIds": [
+      588
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Burst_Arowana",
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+  },
+  {
+    "name": "バクレツアロワナ",
+    "category": "魚",
+    "location": "緋の森、油涌き谷",
+    "source": "https://game8.jp/mhwilds/675670",
+    "aliases": [
+      "Bomb Arowana"
+    ],
+    "image": "https://img.game8.jp/11082678/8ba23d4e9e52ff2ec85f57ed62917205.png/show",
+    "itemIds": [
+      589
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Bomb_Arowana",
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+  },
+  {
+    "name": "小金魚",
+    "category": "魚",
+    "location": "緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/675082",
+    "aliases": [
+      "Goldenfry"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/a/a9/Goldenfry-aquatic-mhw-wiki-guide-min.png/80px-Goldenfry-aquatic-mhw-wiki-guide-min.png",
+    "itemIds": [
+      590
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Goldenfry",
+    "method": "出現条件： いつでも 。有効な餌：、黄金バグヘッド。"
+  },
+  {
+    "name": "バクヤクデメキン",
+    "category": "魚",
+    "location": "緋の森、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/675685",
+    "aliases": [
+      "Gunpowderfish"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/9/98/Gunpowderfish-aquatic-mhw-wiki-guide-min.png/80px-Gunpowderfish-aquatic-mhw-wiki-guide-min.png",
+    "itemIds": [
+      587
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Gunpowderfish",
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+  },
+  {
+    "name": "コモチアミア",
+    "category": "魚",
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668400",
+    "aliases": [
+      "Gravid Bowfin"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/7/7e/Gravid-bowfin-aquatic-mhw-wiki-guide-min.png/80px-Gravid-bowfin-aquatic-mhw-wiki-guide-min.png",
+    "itemIds": [
+      198
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Fishing#Gravid_Bowfin",
+    "method": "出現条件： 豊穣期 。有効な餌：、エメラルドチャター。別資料では朝に見つかりやすいとされています。"
+  },
+  {
+    "name": "エスカナイト",
+    "category": "魚",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/675266",
+    "aliases": [
+      "Escunite"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/6/6b/Escunite-aquatic-life-mhwilds-wiki-guide-200px.png/80px-Escunite-aquatic-life-mhwilds-wiki-guide-200px.png",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Escunite",
+    "method": "出現条件： いつでも 。有効な餌：、テンタクルエギ。"
+  },
+  {
+    "name": "グランドエスカナイト",
+    "category": "魚",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/673731",
+    "aliases": [
+      "Grand Escunite"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/c/c6/Grand-escunite-aquatic-life-mhwilds-wiki-guide-200px.png/80px-Grand-escunite-aquatic-life-mhwilds-wiki-guide-200px.png",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Grand_Escunite",
+    "method": "出現条件： いつでも 。有効な餌：、テンタクルエギ。"
+  },
+  {
+    "name": "カセキカンス",
+    "category": "魚",
+    "location": "緋の森、油涌き谷",
+    "source": "https://game8.jp/mhwilds/675153",
+    "aliases": [
+      "Petricanths"
+    ],
+    "image": "https://img.game8.jp/11117377/46692bea36e955e273a322b6d89fa626.png/show",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Petricanths",
+    "method": "出現条件： 豊穣期・異常気象・夜 。有効な餌：、イクチスリグ。"
+  },
+  {
+    "name": "グラスパレクス",
+    "category": "魚",
+    "location": "氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/675665",
+    "aliases": [
+      "Glass Parexus"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/0/07/Glass-parexua-aquatic-mhw-wiki-guide-min.png/80px-Glass-parexua-aquatic-mhw-wiki-guide-min.png",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Glass_Parexus",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ブラインドパーチ",
+    "category": "魚",
+    "location": "氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/675666",
+    "aliases": [
+      "Blind Perch"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/3/3c/Blind-perch-aquatic-mhw-wiki-guide-min.png/80px-Blind-perch-aquatic-mhw-wiki-guide-min.png",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Blind_Perch",
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+  },
+  {
+    "name": "ドストレバリーパーチ",
+    "category": "魚",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/675268",
+    "aliases": [
+      "Great Trevally"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/0/0e/Great-trevally-aquatic-life-monster-hunter-wilds-wiki-guide.png/80px-Great-trevally-aquatic-life-monster-hunter-wilds-wiki-guide.png",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Great_Trevally",
+    "method": "出現条件： 豊穣期・昼 。有効な餌：、ジョイントドスベイト。"
+  },
+  {
+    "name": "ガライーバ",
+    "category": "魚",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/675077",
+    "aliases": [
+      "Gajau"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/c/cf/Gajau-aquatic-life-mhwilds-wiki-guide-200px.png/80px-Gajau-aquatic-life-mhwilds-wiki-guide-200px.png",
+    "itemIds": [
+      563
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Gajau",
+    "method": "出現条件： いつでも 。有効な餌：、ジョイントドスベイト、イクチスリグ。"
+  },
+  {
+    "name": "ダイオウカジキ",
+    "category": "魚",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/674880",
+    "aliases": [
+      "Speartuna"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/3/3e/Speartuna-aquatic-life-mhwilds-wiki-guide-200px.png/80px-Speartuna-aquatic-life-mhwilds-wiki-guide-200px.png",
+    "itemIds": [
+      564
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Speartuna",
+    "method": "出現条件： 荒廃期・朝 。有効な餌：、ジョイントドスベイト。釣り場の候補：緋の森 エリア17。"
+  },
+  {
+    "name": "大食いマグロ",
+    "category": "魚",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/674824",
+    "aliases": [
+      "Gastronome Tuna"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/e/ef/Gastronome-tuna-aquatic-life-mhwilds-wiki-guide-200px.png/80px-Gastronome-tuna-aquatic-life-mhwilds-wiki-guide-200px.png",
+    "itemIds": [
+      436,
+      244,
+      243,
+      237,
+      235,
+      216,
+      212,
+      200
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Gastronome_Tuna",
+    "method": "出現条件： 豊穣期 。有効な餌：、ジョイントドスベイト。釣り場の候補：緋の森 エリア17。"
+  },
+  {
+    "name": "ニュウドウイカ",
+    "category": "魚",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/675099",
+    "aliases": [
+      "Goliath Squid"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/b/bd/Goliath-squid-aquatic-life-mhwilds-wiki-guide-200px.png/80px-Goliath-squid-aquatic-life-mhwilds-wiki-guide-200px.png",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Goliath_Squid",
+    "method": "出現条件： 豊穣期・夜 。有効な餌：、テンタクルエギ。"
+  },
+  {
+    "name": "回復ミツムシ",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668169",
+    "aliases": [
+      "Vigorwasp"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/7/70/Vigorwasp-endemic-mhw-wiki-guide-min.png/80px-Vigorwasp-endemic-mhw-wiki-guide-min.png",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Vigorwasp",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "大回復ミツムシ",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668397",
+    "aliases": [
+      "Giant Vigorwasp"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/c/c2/Giant-bigorwasp-endemic-mhw-wiki-guide-min.png/80px-Giant-bigorwasp-endemic-mhw-wiki-guide-min.png",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Giant_Vigorwasp",
+    "method": "出現条件： 豊穣期。 蜜の採取で4個、捕獲用ネットでの捕獲でも4個。",
+    "itemIds": [
+      196
+    ]
+  },
+  {
+    "name": "浄化ミツムシ",
+    "category": "環境生物",
+    "location": "油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/676001",
+    "image": "https://img.game8.jp/11082704/2b36361c9d68b3909f8b247f870f614e.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "カイフクコロモムシ",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、油涌き谷、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668230",
+    "image": "https://img.game8.jp/11082719/b5c4d1eb00136c3e8672b0d4c94d3786.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ヒンヤリコロモムシ",
+    "category": "環境生物",
+    "location": "油涌き谷",
+    "source": "https://game8.jp/mhwilds/675891",
+    "image": "https://img.game8.jp/11109865/21fb41702e7a999253511401a5cb9da5.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ホカホカコロモムシ",
+    "category": "環境生物",
+    "location": "氷霧の断崖",
+    "source": "https://game8.jp/mhwilds/675920",
+    "image": "https://img.game8.jp/11082689/8ec4a79471fcf5aa25e221b79c642729.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "スタミナライチュウ",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668264",
+    "image": "https://img.game8.jp/11082722/383fb969d686c0c4780805b82dec20e8.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "シビレガスガエル",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/675691",
+    "image": "https://img.game8.jp/11082724/cddd01221c2d16440abdb6fd22a670fc.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ニトロガスガエル",
+    "category": "環境生物",
+    "location": "油涌き谷、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/675692",
+    "image": "https://img.game8.jp/11082718/45b91dc7b68ff9872f6cbec1fbd883d6.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ネムリガスガエル",
+    "category": "環境生物",
+    "location": "油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/675693",
+    "image": "https://img.game8.jp/11082761/fa84b712f9d48af9f97edb6369245835.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "閃光羽虫",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668423",
+    "image": "https://img.game8.jp/11082675/1fd3d837322d4fcbf044e4fbd3d2a6fd.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "フンコロガシ",
+    "category": "環境生物",
+    "location": "隔ての砂原",
+    "source": "https://game8.jp/mhwilds/668402",
+    "image": "https://img.game8.jp/11082723/53cb319a9164467e4c427cbe8a117f7f.png/show",
+    "method": "出現条件： いつでも。 転がしているフンを採取。",
+    "itemIds": [
+      92
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Dung_Beetle"
+  },
+  {
+    "name": "バクダンイワコロガシ",
+    "category": "環境生物",
+    "location": "油涌き谷",
+    "source": "https://game8.jp/mhwilds/675999",
+    "image": "https://img.game8.jp/11082725/e8544a4bd81e0e2e0989054236cb5b23.png/show",
+    "method": "出現条件： いつでも。 転がしている弾を採取。",
+    "itemIds": [
+      165
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Bomb_Beetle"
+  },
+  {
+    "name": "ユキダマコガネ",
+    "category": "環境生物",
+    "location": "氷霧の断崖",
+    "source": "https://game8.jp/mhwilds/672463",
+    "image": "https://img.game8.jp/11082720/52673509849515493fea4383939336bb.png/show",
+    "method": "出現条件： いつでも。 転がしている雪玉を採取。",
+    "itemIds": [
+      256
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Rime_Beetle"
+  },
+  {
+    "name": "雷光虫",
+    "category": "環境生物",
+    "location": "隔ての砂原、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668416",
+    "image": "https://img.game8.jp/11107324/70f5abd996a40f009e1c9fe006381991.png/show",
+    "method": "出現条件： いつでも。 採取または捕獲。",
+    "itemIds": [
+      30
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Thunderbug"
+  },
+  {
+    "name": "大雷光虫",
+    "category": "環境生物",
+    "location": "隔ての砂原、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668427",
+    "image": "https://img.game8.jp/11107321/3e49c4e4282abef5e03f8a98d53b0e60.jpeg/show",
+    "method": "出現条件： 異常気象。 捕獲用ネットで捕獲。",
+    "itemIds": [
+      19
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Great_Thunderbugs"
+  },
+  {
+    "name": "光蟲",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668430",
+    "image": "https://img.game8.jp/11082716/a99baea0ffe3c2aa4dc780944815b307.png/show",
+    "method": "出現条件： いつでも。 採取または捕獲。",
+    "itemIds": [
+      28
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Flashbug"
+  },
+  {
+    "name": "不死虫",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668388",
+    "image": "https://img.game8.jp/11082692/b9f7610aad1d190c25aa860e489efa8b.png/show",
+    "method": "出現条件： いつでも。 採取または捕獲。",
+    "itemIds": [
+      29
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Godbug"
+  },
+  {
+    "name": "にが虫",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、油涌き谷、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668419",
+    "image": "https://img.game8.jp/11082712/fc3a904f5ef1da2f9b04d3edc707fcb9.png/show",
+    "method": "出現条件： いつでも。 採取または捕獲。",
+    "itemIds": [
+      27
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Bitterbug"
+  },
+  {
+    "name": "ヤミテラシバチ",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668393",
+    "image": "https://img.game8.jp/11082762/54525a32b3f20bdb7e0f3154c042cb12.png/show",
+    "method": "出現条件： 夜。"
+  },
+  {
+    "name": "楔虫",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/676090",
+    "image": "https://img.game8.jp/11082682/31353677a9bb55af83a9d008e04fff28.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "カザキリカケリ",
+    "category": "環境生物",
+    "location": "隔ての砂原",
+    "source": "https://game8.jp/mhwilds/668331",
+    "image": "https://img.game8.jp/11082672/849eea7ee5bdb8983f82b235e70f7bc0.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "クロカゼカケリ",
+    "category": "環境生物",
+    "location": "隔ての砂原",
+    "source": "https://game8.jp/mhwilds/668396",
+    "image": "https://img.game8.jp/11082763/ae3434bce34cda7f708a2da9b369f36e.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "スナチリュウツツキ",
+    "category": "環境生物",
+    "location": "隔ての砂原",
+    "source": "https://game8.jp/mhwilds/668420",
+    "image": "https://img.game8.jp/11107325/e6d88899df787be28d0ed884696f9088.png/show",
+    "method": "出現条件： 豊穣期。"
+  },
+  {
+    "name": "オカホタルエビ",
+    "category": "環境生物",
+    "location": "隔ての砂原",
+    "source": "https://game8.jp/mhwilds/668404",
+    "image": "https://img.game8.jp/11107322/d829f42af86cfc99ff213a2fe286dbc1.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "アワウタイズク",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森",
+    "source": "https://game8.jp/mhwilds/668332",
+    "image": "https://img.game8.jp/11082670/c6426c36ab5df3a44b7d623f255d894e.png/show",
+    "method": "出現条件： 豊穣期。"
+  },
+  {
+    "name": "ビセイウタイズク",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森",
+    "source": "https://game8.jp/mhwilds/668436",
+    "image": "https://img.game8.jp/11107510/42b3463459a2d27bcd1ca0057892bd08.jpeg/show",
+    "method": "出現条件： 豊穣期から荒廃期に変わる時。"
+  },
+  {
+    "name": "ツメコミエリトカゲ",
+    "category": "環境生物",
+    "location": "隔ての砂原",
+    "source": "https://game8.jp/mhwilds/668222",
+    "image": "https://img.game8.jp/11082715/29425bcb6899ceaf6d4d8d566b72a000.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "アシアトノコシ",
+    "category": "環境生物",
+    "location": "隔ての砂原",
+    "source": "https://game8.jp/mhwilds/668403",
+    "image": "https://img.game8.jp/11082674/d4dec18aefa4abe2e9ddcb10daa97ac5.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ノベムシ",
+    "category": "環境生物",
+    "location": "隔ての砂原、油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668358",
+    "image": "https://img.game8.jp/11082697/02f27a4cb2931ced7fef4ed3a0706ada.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "皇帝バッタ",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森",
+    "source": "https://game8.jp/mhwilds/668415",
+    "image": "https://img.game8.jp/11082709/47290d6213335cada94059812025e2b2.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ヨツバカゲロウ",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668429",
+    "image": "https://img.game8.jp/11082713/409a5c7555c00b8715bd86bafbcbb355.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "暴君バッタ",
+    "category": "環境生物",
+    "location": "竜都の跡形",
+    "source": "https://game8.jp/mhwilds/676145",
+    "image": "https://img.game8.jp/11082687/0b33d7aa1f7d310008eedc75262bc851.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "スナノリュウセイ",
+    "category": "環境生物",
+    "location": "隔ての砂原",
+    "source": "https://game8.jp/mhwilds/668417",
+    "image": "https://img.game8.jp/11107323/bcf4604dd0c79d8eae0e21bd95c00a17.png/show",
+    "method": "出現条件： 豊穣期・荒廃期・夜。"
+  },
+  {
+    "name": "コノハコビアリ",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/676105",
+    "image": "https://img.game8.jp/11082694/88a5f82f5f3baf7daa2b57cca8e73c91.png/show",
+    "method": "出現条件： いつでも。 フックスリンガーで捕まえると、運んでいるアイテムを入手。",
+    "itemIds": [
+      2,
+      4
+    ],
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Leaflugger_Ant"
+  },
+  {
+    "name": "ヌマサカズキガニ",
+    "category": "環境生物",
+    "location": "油涌き谷",
+    "source": "https://game8.jp/mhwilds/676157",
+    "image": "https://img.game8.jp/11082683/c1f90769d33fecd5a77f6cffd352eefc.png/show",
+    "method": "出現条件： 豊穣期・荒廃期。"
+  },
+  {
+    "name": "モリサカズキガニ",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/676249",
+    "image": "https://img.game8.jp/11117129/b67d16987c1acf49933fe548196af08d.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "コットウサカズキガニ",
+    "category": "環境生物",
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/668228",
+    "image": "https://img.game8.jp/11082705/57fc0664d4d7929973162d527e797fc3.png/show",
+    "itemIds": [
+      436
+    ],
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "クラマシゲッコー",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/668432",
+    "image": "https://img.game8.jp/11107512/bee738f8cc21c1a771822f61771e37c0.jpeg/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "オメカシプテルス",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/672144",
+    "image": "https://img.game8.jp/11082677/dc43c986d0aaf5bc6136fa459f767755.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ケンランプテルス",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/675339",
+    "image": "https://img.game8.jp/11121265/fb657adb66d1b9a8d356c0014a2e591d.png/show",
+    "method": "出現条件： 豊穣期・昼。"
+  },
+  {
+    "name": "ハナショウジョウ",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/676169",
+    "image": "https://img.game8.jp/11082695/a75cd43196d5f7ab263f8ecec44e2f0e.png/show",
+    "method": "出現条件： 豊穣期。"
+  },
+  {
+    "name": "ヒミズキノボリウオ",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/676183",
+    "image": "https://img.game8.jp/11082691/4793f844531eb820615afff409db32e3.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ホシクズイクチス",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/676191",
+    "image": "https://img.game8.jp/11082717/1874b3d541d784992b216f8343992379.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "カスミジョロウ",
+    "category": "環境生物",
+    "location": "隔ての砂原、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/676114",
+    "image": "https://img.game8.jp/11109864/0bf1824e9d73b15b0823c44679b8f8f1.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "キザシヤンマ",
+    "category": "環境生物",
+    "location": "緋の森、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/676194",
+    "image": "https://img.game8.jp/11082714/0598742a2e8ba48cec778aaa4c7f6369.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "センバチョウ",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/676193",
+    "image": "https://img.game8.jp/11082703/0dbf82756c112fbb72d9ad5844f633a7.png/show",
+    "method": "出現条件： 豊穣期・荒廃期。"
+  },
+  {
+    "name": "ジュエルコガネ",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/676106",
+    "image": "https://img.game8.jp/11082699/3a2cecc4ecf83522ba54fd6c7a351b85.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "プレミアジュエルコガネ",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/674906",
+    "image": "https://img.game8.jp/11117376/5be372e2941224444cc0cef6ba5d35a8.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ドスヘラクレス",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/676093",
+    "image": "https://img.game8.jp/11117375/6d0e61c6a2bad2ccabdfa492d5560800.png/show",
+    "method": "出現条件： 夜。"
+  },
+  {
+    "name": "ゴールデンヘラクレス",
+    "category": "環境生物",
+    "location": "緋の森",
+    "source": "https://game8.jp/mhwilds/675084",
+    "image": "https://img.game8.jp/11117374/c4760a8d4fab737a82e365d2f114df4e.png/show",
+    "method": "出現条件： 豊穣期・荒廃期・夜。"
+  },
+  {
+    "name": "虹色ドスヘラクレス",
+    "category": "環境生物",
+    "location": "竜都の跡形",
+    "source": "https://game8.jp/mhwilds/675289",
+    "image": "https://img.game8.jp/11131166/33068ed47d6bfd259f5a9e00b471a926.png/show",
+    "method": "出現条件： 深夜。"
+  },
+  {
+    "name": "ウスベニホタルエビ",
+    "category": "環境生物",
+    "location": "油涌き谷",
+    "source": "https://game8.jp/mhwilds/676262",
+    "image": "https://img.game8.jp/11082671/8dad9a89d7a6f0da94ff3f259bb3a3c8.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ホムラエリトカゲ",
+    "category": "環境生物",
+    "location": "油涌き谷",
+    "source": "https://game8.jp/mhwilds/672155",
+    "image": "https://img.game8.jp/11082700/bb63058ab6027749b831def308438cf0.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "リンエンエリトカゲ",
+    "category": "環境生物",
+    "location": "油涌き谷",
+    "source": "https://game8.jp/mhwilds/676216",
+    "image": "https://img.game8.jp/11082721/102087f9155135d5f3b4b2178730446d.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "クラヤミゲッコー",
+    "category": "環境生物",
+    "location": "油涌き谷",
+    "source": "https://game8.jp/mhwilds/676255",
+    "image": "https://img.game8.jp/11121266/33f35d787444d3cf357b40195ff5189e.png/show",
+    "method": "出現条件： 豊穣期・荒廃期。"
+  },
+  {
+    "name": "ウロコウモリ",
+    "category": "環境生物",
+    "location": "緋の森、油涌き谷",
+    "source": "https://game8.jp/mhwilds/676197",
+    "image": "https://img.game8.jp/11082669/57e9dd3c4a113fdaf477d9f5a407b988.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "マタタキウオ",
+    "category": "環境生物",
+    "location": "油涌き谷",
+    "source": "https://game8.jp/mhwilds/676259",
+    "image": "https://img.game8.jp/11109866/21b009f2b55819daf83a9d6b55e6f338.png/show",
+    "method": "出現条件： 豊穣期・荒廃期。"
+  },
+  {
+    "name": "ハナミアゲ",
+    "category": "環境生物",
+    "location": "油涌き谷",
+    "source": "https://game8.jp/mhwilds/676226",
+    "image": "https://img.game8.jp/11082706/7016af25275b0b2c5aec8938e226b3bb.png/show",
+    "method": "出現条件： 豊穣期・異常気象。"
+  },
+  {
+    "name": "タイリンハナミアゲ",
+    "category": "環境生物",
+    "location": "油涌き谷",
+    "source": "https://game8.jp/mhwilds/675288",
+    "image": "https://img.game8.jp/11117126/a7a917291e71117177a2ed2348012236.png/show",
+    "method": "出現条件： 豊穣期。"
+  },
+  {
+    "name": "ヌ・ヤヤ",
+    "category": "環境生物",
+    "location": "油涌き谷",
+    "source": "https://game8.jp/mhwilds/672576",
+    "image": "https://img.game8.jp/11121269/bbf96ff3e464bd8335fad72a4ad13a01.png/show",
+    "method": "出現条件： 豊穣期。"
+  },
+  {
+    "name": "ジロジロ",
+    "category": "環境生物",
+    "location": "氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/676159",
+    "image": "https://img.game8.jp/11082680/3f84956fd57b5eb315d7681f62ff393c.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ソラナリア",
+    "category": "環境生物",
+    "location": "氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/676231",
+    "image": "https://img.game8.jp/11082711/d6cd5dc1e8458ac018be4215ae9e951c.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "キョムトン",
+    "category": "環境生物",
+    "location": "油涌き谷、氷霧の断崖、竜都の跡形",
+    "source": "https://game8.jp/mhwilds/676113",
+    "image": "https://img.game8.jp/11082685/d7e649d9439882571f55991be6bcdc02.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "ギョムドン",
+    "category": "環境生物",
+    "location": "竜都の跡形",
+    "source": "https://game8.jp/mhwilds/672570",
+    "image": "https://img.game8.jp/11095518/84557288c5d9607586285d3cfe9f07cb.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "フワフワクイナ",
+    "category": "環境生物",
+    "location": "氷霧の断崖",
+    "source": "https://game8.jp/mhwilds/675348",
+    "aliases": [
+      "Downy Crake"
+    ],
+    "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/c/c4/Downy-crake-endemic-life-monster-hunter-wilds-wiki-guide-200px.png/80px-Downy-crake-endemic-life-monster-hunter-wilds-wiki-guide-200px.png",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Downy_Crake",
+    "method": "出現条件： 荒廃期・昼・夜。"
+  },
+  {
+    "name": "ハナヒラムシ",
+    "category": "環境生物",
+    "location": "竜都の跡形",
+    "source": "https://game8.jp/mhwilds/676241",
+    "image": "https://img.game8.jp/11082693/5fa9476f13a454551d3613025c1af3d9.png/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "シウシウ",
+    "category": "環境生物",
+    "location": "竜都の跡形",
+    "source": "https://game8.jp/mhwilds/675615",
+    "image": "https://img.game8.jp/11109867/b0046c4f4ea9f7ede259f905973a9dce.png/show",
+    "method": "出現条件： 豊穣期・昼・夕方。"
+  },
+  {
+    "name": "サボテンダー",
+    "category": "環境生物",
+    "location": "隔ての砂原",
+    "source": "https://game8.jp/mhwilds/723960",
+    "image": "https://img.game8.jp/11816696/9cc589cff00eaa704a2bb7562d83bb3b.webp/show",
+    "method": "出現条件： いつでも。"
+  },
+  {
+    "name": "肉",
+    "category": "料理素材",
+    "method": "焚き火料理の基本食材として選択できます。",
+    "source": "https://game8.jp/mhwilds/674631"
+  },
+  {
+    "name": "魚",
+    "category": "料理素材",
+    "method": "焚き火料理の基本食材として選択できます。",
+    "source": "https://game8.jp/mhwilds/674631"
+  },
+  {
+    "name": "野菜",
+    "category": "料理素材",
+    "method": "焚き火料理の基本食材として選択できます。",
+    "source": "https://game8.jp/mhwilds/674631"
+  }
+];
+
+window.wildsItemAcquisition = {
+  "203": {
+    "source": "https://game8.jp/mhwilds/674693",
+    "method": "隔ての砂原の採取ポイント「ヘダテアロエ」で入手"
+  },
+  "204": {
+    "source": "https://game8.jp/mhwilds/674416",
+    "method": "隔ての砂原の採取ポイント「ヘダテアロエ」から低確率で入手"
+  },
+  "205": {
+    "source": "https://game8.jp/mhwilds/674606",
+    "method": "隔ての砂原の環境イベント「巨大なヘダテアロエの出現」で入手"
+  },
+  "206": {
+    "source": "https://game8.jp/mhwilds/674722",
+    "method": "隔ての砂原の採取ポイント「沙胡椒の実」で入手"
+  },
+  "207": {
+    "source": "https://game8.jp/mhwilds/674723",
+    "method": "隔ての砂原の採取ポイント「沙胡椒の実」から低確率で入手"
+  },
+  "208": {
+    "source": "https://game8.jp/mhwilds/674728",
+    "method": "隔ての砂原の採取ポイント「蒼雷晶の結晶」で入手"
+  },
+  "209": {
+    "source": "https://game8.jp/mhwilds/674610",
+    "method": "隔ての砂原の採取ポイント「蒼雷晶の結晶」から低確率で入手"
+  },
+  "210": {
+    "source": "https://game8.jp/mhwilds/674604",
+    "method": "隔ての砂原の環境イベント「轟天蒼雷晶の出現」で入手"
+  },
+  "211": {
+    "source": "https://game8.jp/mhwilds/674731",
+    "method": "緋の森の採取ポイント「虫入りの琥珀」で入手"
+  },
+  "212": {
+    "source": "https://game8.jp/mhwilds/674615",
+    "method": "緋の森の採取ポイント「虫入りの琥珀」から低確率で入手"
+  },
+  "213": {
+    "source": "https://game8.jp/mhwilds/674614",
+    "method": "緋の森の環境イベント「巨大な琥珀の出現」で入手"
+  },
+  "214": {
+    "source": "https://game8.jp/mhwilds/674617",
+    "method": "豊穣期に緋の森の採取ポイント「クイーンラフレシア」で入手"
+  },
+  "215": {
+    "source": "https://game8.jp/mhwilds/674750",
+    "method": "緋の森の採取ポイント「古びたオタカラ」で入手"
+  },
+  "216": {
+    "source": "https://game8.jp/mhwilds/674752",
+    "method": "緋の森の採取ポイント「古びたオタカラ」から低確率で入手"
+  },
+  "217": {
+    "source": "https://game8.jp/mhwilds/674609",
+    "method": "緋の森の環境イベント「デカデカのオタカラの出現」で入手"
+  },
+  "218": {
+    "source": "https://game8.jp/mhwilds/674751",
+    "method": "油涌き谷の採取ポイント「黄金オイル」で入手"
+  },
+  "219": {
+    "source": "https://game8.jp/mhwilds/674757",
+    "method": "油湧き谷の採取ポイント「骸晶化した鉱物」で入手"
+  },
+  "220": {
+    "source": "https://game8.jp/mhwilds/674619",
+    "method": "油湧き谷の採取ポイント「骸晶化した鉱物」から低確率で入手"
+  },
+  "221": {
+    "source": "https://game8.jp/mhwilds/674613",
+    "method": "油湧き谷の環境イベント「骸晶化した巨大な鉱物の出現」で入手"
+  },
+  "222": {
+    "source": "https://game8.jp/mhwilds/674776",
+    "method": "豊穣期に氷霧の断崖の採取ポイント「風鋏竜の抜け殻」で入手"
+  },
+  "223": {
+    "source": "https://game8.jp/mhwilds/674784",
+    "method": "氷霧の断崖の採取ポイント「古代の遺物」で入手"
+  },
+  "224": {
+    "source": "https://game8.jp/mhwilds/674785",
+    "method": "氷霧の断崖の採取ポイント「古代の遺物」から低確率で入手"
+  },
+  "225": {
+    "source": "https://game8.jp/mhwilds/674612",
+    "method": "氷霧の断崖の環境イベント「壮麗な古代の遺物」で入手"
+  },
+  "226": {
+    "source": "https://game8.jp/mhwilds/674791",
+    "method": "竜都の跡形の採取ポイント「不思議な果物」で入手"
+  },
+  "227": {
+    "source": "https://game8.jp/mhwilds/674794",
+    "method": "竜都の跡形の採取ポイント「不思議な果物」から低確率で入手"
+  },
+  "228": {
+    "source": "https://game8.jp/mhwilds/674807",
+    "method": "竜都の跡形の採取ポイント「輝白色の玉石」で入手"
+  },
+  "229": {
+    "source": "https://game8.jp/mhwilds/674799",
+    "method": "竜都の跡形の採取ポイント「繭の繊維」で入手"
+  },
+  "230": {
+    "source": "https://game8.jp/mhwilds/674725",
+    "method": "採取ポイント「乳白色の玉石」で入手"
+  },
+  "231": {
+    "source": "https://game8.jp/mhwilds/674726",
+    "method": "採取ポイント「乳白色の玉石」から低確率で入手"
+  },
+  "232": {
+    "source": "https://game8.jp/mhwilds/674607",
+    "method": "隔ての砂原と竜都の跡形の採取ポイント「乳白色の晶出塊」で入手"
+  },
+  "233": {
+    "source": "https://game8.jp/mhwilds/674805",
+    "method": "採取ポイント「黒ずんだ骨の化石」で入手"
+  },
+  "234": {
+    "source": "https://game8.jp/mhwilds/674756",
+    "method": "隔ての砂原の採取ポイント「きれいな水棲生物」で入手"
+  },
+  "235": {
+    "source": "https://game8.jp/mhwilds/674761",
+    "method": "隔ての砂原の採取ポイント「きれいな水棲生物」から低確率で入手"
+  },
+  "236": {
+    "source": "https://game8.jp/mhwilds/674777",
+    "method": "緋の森の採取ポイント「グラス状の藻類」で入手 水中で採取。",
+    "location": "緋の森。モリバーのアジト南東側の潜水ポイント。",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Gobletweed"
+  },
+  "237": {
+    "source": "https://game8.jp/mhwilds/674781",
+    "method": "緋の森の採取ポイント「グラス状の藻類」から低確率で入手 水中のグラスウィードの採集ポイントからまれに入手。",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Chaliceweed"
+  },
+  "238": {
+    "source": "https://game8.jp/mhwilds/674385",
+    "method": "満月の夜にのみ咲く採取ポイント「儚げな花」から入手"
+  },
+  "239": {
+    "source": "https://game8.jp/mhwilds/674727",
+    "method": "隔ての砂原の採取ポイント「きれいな化石」で入手"
+  },
+  "240": {
+    "source": "https://game8.jp/mhwilds/673809",
+    "method": "隔ての砂原の採取ポイント「きれいな化石」から低確率で入手"
+  },
+  "241": {
+    "source": "https://game8.jp/mhwilds/673812",
+    "method": "環境イベント「壮麗な化石の出現」で入手"
+  },
+  "242": {
+    "source": "https://game8.jp/mhwilds/674611",
+    "method": "小型モンスターの死体からキノコが生えてきた後に調べると入手 小型モンスターの死体が腐敗し、キノコの採集ポイントが出現したら採取。",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Wyvernsprout"
+  },
+  "436": {
+    "source": "https://game8.jp/mhwilds/674618",
+    "method": "環境生物「コットウサカズキガニ」を捕まえた時に入手"
+  },
+  "578": {
+    "source": "https://game8.jp/mhwilds/676031",
+    "method": ""
+  },
+  "185": {
+    "source": "https://game8.jp/mhwilds/674632",
+    "method": "料理の追加食材。交換相手：キラマ。"
+  },
+  "186": {
+    "source": "https://game8.jp/mhwilds/674633",
+    "method": "料理の追加食材。交換相手：キラマ。"
+  },
+  "187": {
+    "source": "https://game8.jp/mhwilds/674634",
+    "method": "料理の追加食材。交換相手：メキキマシュ。"
+  },
+  "188": {
+    "source": "https://game8.jp/mhwilds/674635",
+    "method": "料理の追加食材。交換相手：メキキマシュ。"
+  },
+  "189": {
+    "source": "https://game8.jp/mhwilds/674636",
+    "method": "料理の追加食材。交換相手：ヤブラン、ドガード、アイダ。"
+  },
+  "190": {
+    "source": "https://game8.jp/mhwilds/674637",
+    "method": "料理の追加食材。交換相手：ヤブラン、ドガード。"
+  },
+  "191": {
+    "source": "https://game8.jp/mhwilds/674638",
+    "method": "料理の追加食材。交換相手：セッカ。"
+  },
+  "192": {
+    "source": "https://game8.jp/mhwilds/674639",
+    "method": "料理の追加食材。交換相手：セッカ。"
+  },
+  "193": {
+    "source": "https://game8.jp/mhwilds/674640",
+    "method": "料理の追加食材。交換相手：レン。"
+  },
+  "194": {
+    "source": "https://game8.jp/mhwilds/674641",
+    "method": "料理の追加食材。交換相手：レン。"
+  },
+  "195": {
+    "source": "https://game8.jp/mhwilds/674642",
+    "method": "料理の追加食材。交換相手：キラメカン、メキキマシュ。 薬草の採集ポイントからまれに入手。",
+    "location": "竜都の跡形",
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Wild_Herb"
+  },
+  "196": {
+    "source": "https://game8.jp/mhwilds/674643",
+    "method": "料理の追加食材。交換相手：レン、キラメカン。"
+  },
+  "197": {
+    "source": "https://game8.jp/mhwilds/674644",
+    "method": "料理の追加食材。交換相手：アイダ、キラメカン、キラマ。"
+  },
+  "200": {
+    "source": "https://game8.jp/mhwilds/674645",
+    "method": "料理の追加食材。交換相手：ルロウ。"
+  },
+  "198": {
+    "source": "https://game8.jp/mhwilds/674646",
+    "method": "料理の追加食材。交換相手：キラメカン、メキキマシュ。"
+  },
+  "199": {
+    "source": "https://game8.jp/mhwilds/674647",
+    "method": "料理の追加食材。交換相手：ヤブラン、キラメカン。"
+  },
+  "51": {
+    "source": "https://game8.jp/mhwilds/651217",
+    "location": "隔ての砂原",
+    "method": "下位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+  },
+  "55": {
+    "source": "https://game8.jp/mhwilds/651267",
+    "location": "隔ての砂原",
+    "method": "下位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+  },
+  "52": {
+    "source": "https://game8.jp/mhwilds/651222",
+    "location": "隔ての砂原",
+    "method": "下位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+  },
+  "53": {
+    "source": "https://game8.jp/mhwilds/672114",
+    "location": "油涌き谷 （チャプター1-3で解放）",
+    "method": "下位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+  },
+  "528": {
+    "source": "https://game8.jp/mhwilds/672428",
+    "location": "竜都の跡形 （チャプター3-1解放）",
+    "method": "下位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+  },
+  "530": {
+    "source": "https://game8.jp/mhwilds/672159",
+    "location": "油涌き谷 （ 限定 ）",
+    "method": "下位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+  },
+  "533": {
+    "source": "https://game8.jp/mhwilds/672156",
+    "location": "氷霧の断崖 （ 限定 ）",
+    "method": "下位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+  },
+  "529": {
+    "source": "https://game8.jp/mhwilds/672432",
+    "location": "隔ての砂原",
+    "method": "上位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+  },
+  "54": {
+    "source": "https://game8.jp/mhwilds/672491",
+    "location": "隔ての砂原",
+    "method": "上位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+  },
+  "532": {
+    "source": "https://game8.jp/mhwilds/672492",
+    "location": "竜都の跡形 （HR20で再度探索可能）",
+    "method": "上位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+  },
+  "531": {
+    "source": "https://game8.jp/mhwilds/672494",
+    "location": "油涌き谷 （ 限定 ）",
+    "method": "上位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+  },
+  "637": {
+    "source": "https://game8.jp/mhwilds/672495",
+    "location": "氷霧の断崖 （ 限定 ）",
+    "method": "上位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+  },
+  "56": {
+    "source": "https://game8.jp/mhwilds/651265",
+    "location": "・ 隔ての砂原 ・ 緋の森 ・ 油涌き谷 ・ 氷霧の断崖 ・ 竜都の跡形",
+    "method": "下位の骨塚から採取。"
+  },
+  "57": {
+    "source": "https://game8.jp/mhwilds/651231",
+    "location": "・ 隔ての砂原 ・緋の森",
+    "method": "上位の骨塚から採取。"
+  },
+  "536": {
+    "source": "https://game8.jp/mhwilds/672295",
+    "location": "・油涌き谷（ 限定 ）",
+    "method": "上位の骨塚から採取。"
+  },
+  "537": {
+    "source": "https://game8.jp/mhwilds/672317",
+    "location": "・氷霧の断崖（ 限定 ）",
+    "method": "上位の骨塚から採取。"
+  },
+  "538": {
+    "source": "https://game8.jp/mhwilds/672286",
+    "location": "・竜都の跡形（ 限定 ）",
+    "method": "上位の骨塚から採取。"
+  },
+  "539": {
+    "source": "https://game8.jp/mhwilds/672562",
+    "location": "・ 隔ての砂原 ・ 緋の森 ・ 油涌き谷 ・ 氷霧の断崖 ・ 竜都の跡形",
+    "method": "上位の骨塚から採取。"
+  },
+  "60": {
+    "source": "https://game8.jp/mhwilds/672558",
+    "location": "・ 隔ての砂原 ・ 緋の森 ・ 油涌き谷 ・ 氷霧の断崖 ・ 竜都の跡形",
+    "method": "上位の骨塚から採取。"
+  },
+  "26": {
+    "location": "隔ての砂原。エリア8南東部やエリア13オアシスの周辺。",
+    "method": "フィールドで採取。豊穣期は採取量が増えます。素材採取依頼でも入手できます。",
+    "source": "https://game8.jp/mhwilds/650952",
+    "additionalSource": "https://game8.jp/mhwilds/672502"
+  },
+  "6": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「ウチケシの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Nulberry"
+  },
+  "24": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「薬草」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Herb"
+  },
+  "25": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「げどく草」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Antidote_Herb"
+  },
+  "61": {
+    "location": "隔ての砂原、緋の森、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「マンドラゴラ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Mandragora"
+  },
+  "62": {
+    "location": "隔ての砂原、緋の森、竜都の跡形",
+    "method": "採集ポイント「アオキノコ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Blue_Mushroom"
+  },
+  "68": {
+    "location": "緋の森、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「ドキドキノコ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Exciteshroom"
+  },
+  "69": {
+    "location": "緋の森、油涌き谷、竜都の跡形",
+    "method": "採集ポイント「ケムリの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Smokenut"
+  },
+  "70": {
+    "location": "隔ての砂原、緋の森、竜都の跡形",
+    "method": "採集ポイント「ツタの葉」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Ivy"
+  },
+  "98": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「毒テングダケ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Toadstool"
+  },
+  "99": {
+    "location": "隔ての砂原、緋の森、油涌き谷、竜都の跡形",
+    "method": "採集ポイント「マヒダケ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Parashroom"
+  },
+  "100": {
+    "location": "隔ての砂原、緋の森、氷霧の断崖",
+    "method": "採集ポイント「ネムリ草」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Sleep_Herb"
+  },
+  "101": {
+    "location": "隔ての砂原、緋の森、油涌き谷",
+    "method": "採集ポイント「火薬草」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Fire_Herb"
+  },
+  "102": {
+    "location": "隔ての砂原、緋の森、油涌き谷、竜都の跡形",
+    "method": "採集ポイント「流水草」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Flowfern"
+  },
+  "103": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖",
+    "method": "採集ポイント「霜ふり草」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Snow_Herb"
+  },
+  "104": {
+    "location": "隔ての砂原、緋の森、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「龍殺しの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Dragonfell_Berry"
+  },
+  "110": {
+    "location": "緋の森、竜都の跡形",
+    "method": "採集ポイント「落陽草の花」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Gloamgrass_Bud"
+  },
+  "111": {
+    "location": "油涌き谷、竜都の跡形",
+    "method": "採集ポイント「怪力の種」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Might_Seed"
+  },
+  "112": {
+    "location": "隔ての砂原、緋の森、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「忍耐の種」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Adamant_Seed"
+  },
+  "113": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「ニトロダケ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Nitroshroom"
+  },
+  "114": {
+    "location": "油涌き谷、竜都の跡形",
+    "method": "採集ポイント「鬼ニトロダケ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Devil%27s_Blight"
+  },
+  "115": {
+    "location": "隔ての砂原、緋の森、油涌き谷",
+    "method": "採集ポイント「バクレツの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Blastnut"
+  },
+  "116": {
+    "location": "隔ての砂原、緋の森、氷霧の断崖、竜都の跡形",
+    "method": "採集ポイント「ザンレツの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Slashberry"
+  },
+  "257": {
+    "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖",
+    "method": "採集ポイント「リュウゲキの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Dragonstrike_Nut"
+  },
+  "258": {
+    "location": "緋の森、油涌き谷",
+    "method": "採集ポイント「カクサンの実」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Bomberry"
+  },
+  "438": {
+    "location": "油涌き谷",
+    "method": "採集ポイント「ヒンヤリダケ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Chillshroom"
+  },
+  "439": {
+    "location": "氷霧の断崖",
+    "method": "採集ポイント「トウガラシ」から採取。",
+    "source": "https://monsterhunterwilds.wiki.fextralife.com/Hot_Pepper"
+  }
+};
+
+// Game8 exchange tables. Rows contain given item ID, quantity, received item ID, quantity, and limit.
+window.wildsTradeSource = "https://game8.jp/mhwilds/650496";
+window.wildsTrades = {
+  "キラマ": [
+    [203, 3, 185, 3, 2],
+    [204, 1, 448, 3, 2],
+    [204, 1, 559, 1, 2],
+    [204, 1, 185, 3, 2],
+    [205, 1, 287, 1, 1],
+    [205, 1, 201, 1, 1],
+    [205, 1, 186, 2, 3],
+    [205, 1, 317, 1, 1],
+    [206, 2, 101, 12, 5],
+    [206, 2, 85, 1, 5],
+    [207, 1, 104, 7, 4],
+    [207, 1, 89, 2, 4],
+    [207, 1, 528, 1, 2],
+    [207, 1, 197, 3, 2],
+    [208, 2, 12, 2, 5],
+    [208, 2, 86, 1, 5],
+    [209, 1, 559, 1, 2],
+    [209, 1, 55, 7, 4],
+    [209, 1, 449, 2, 2],
+    [209, 1, 450, 2, 4],
+    [210, 1, 122, 1, 1],
+    [210, 1, 270, 1, 1],
+    [210, 1, 186, 1, 3],
+    [210, 1, 263, 1, 1],
+    [210, 1, 559, 1, 3],
+  ],
+  "キラメカン": [
+    [436, 3, 571, 3, 2],
+    [436, 5, 572, 2, 2],
+    [436, 10, 573, 2, 2],
+    [436, 10, 198, 5, 2],
+    [436, 10, 562, 1, 2],
+    [436, 10, 202, 1, 2],
+    [436, 10, 616, 1, 2],
+    [436, 10, 558, 1, 2],
+    [436, 10, 195, 5, 2],
+    [436, 10, 199, 5, 2],
+    [436, 10, 434, 1, 2],
+    [436, 10, 435, 1, 2],
+    [436, 10, 196, 5, 2],
+    [436, 10, 559, 1, 2],
+    [436, 10, 561, 1, 2],
+    [436, 10, 197, 5, 2],
+    [436, 10, 560, 1, 2],
+    [436, 10, 201, 1, 2],
+    [436, 30, 609, 1, 2],
+    [436, 30, 610, 1, 2],
+  ],
+  "メキキマシュ": [
+    [214, 1, 243, 1, 4],
+    [214, 1, 198, 3, 2],
+    [214, 1, 244, 1, 4],
+    [214, 1, 545, 1, 4],
+    [214, 1, 195, 3, 2],
+    [211, 2, 102, 12, 5],
+    [211, 2, 57, 2, 5],
+    [211, 2, 98, 9, 5],
+    [212, 1, 112, 7, 4],
+    [212, 1, 522, 2, 2],
+    [212, 1, 202, 1, 2],
+    [213, 1, 188, 1, 2],
+    [213, 1, 202, 2, 2],
+    [213, 1, 469, 2, 2],
+    [213, 1, 294, 1, 1],
+    [215, 3, 187, 3, 2],
+    [216, 1, 187, 3, 2],
+    [216, 1, 455, 2, 2],
+    [216, 1, 202, 1, 2],
+    [217, 1, 202, 1, 1],
+    [217, 1, 553, 1, 1],
+    [217, 1, 298, 1, 1],
+    [217, 1, 188, 2, 2],
+  ],
+  "アイダ": [
+    [234, 2, 189, 4, 2],
+    [234, 2, 28, 6, 2],
+    [235, 1, 189, 4, 2],
+    [235, 1, 531, 1, 2],
+    [235, 1, 551, 2, 2],
+    [235, 1, 197, 6, 2],
+    [235, 1, 493, 3, 2],
+    [56, 3, 115, 12, 5],
+    [56, 5, 113, 5, 5],
+    [58, 2, 111, 5, 5],
+    [58, 2, 257, 7, 5],
+    [59, 2, 257, 12, 4],
+    [59, 2, 114, 5, 4],
+    [57, 3, 258, 10, 5],
+    [57, 3, 114, 2, 5],
+    [539, 3, 114, 4, 4],
+    [539, 3, 258, 15, 4],
+    [539, 3, 115, 15, 4],
+    [233, 2, 113, 4, 5],
+    [233, 2, 52, 2, 5],
+    [233, 2, 116, 12, 5],
+  ],
+  "ドガード": [
+    [219, 3, 189, 3, 2],
+    [220, 1, 189, 3, 2],
+    [220, 1, 457, 2, 2],
+    [220, 1, 560, 1, 2],
+    [221, 1, 190, 2, 2],
+    [221, 1, 348, 1, 1],
+    [221, 1, 335, 1, 1],
+    [221, 1, 434, 1, 1],
+  ],
+  "ヤブラン": [
+    [230, 1, 111, 4, 5],
+    [231, 1, 530, 1, 4],
+    [231, 1, 199, 3, 2],
+    [231, 1, 550, 1, 4],
+    [231, 1, 560, 1, 2],
+    [232, 1, 340, 1, 1],
+    [232, 1, 560, 1, 2],
+    [232, 1, 190, 2, 2],
+    [232, 1, 310, 1, 1],
+    [232, 1, 354, 1, 1],
+    [218, 3, 189, 3, 2],
+    [218, 2, 53, 2, 3],
+    [218, 2, 28, 7, 3],
+    [218, 2, 456, 1, 3],
+  ],
+  "ルロウ": [
+    [236, 2, 527, 2, 2],
+    [236, 2, 585, 5, 4],
+    [236, 2, 436, 1, 4],
+    [236, 2, 458, 2, 4],
+    [237, 1, 243, 1, 2],
+    [237, 1, 527, 2, 2],
+    [237, 1, 436, 1, 2],
+    [237, 1, 459, 2, 2],
+    [237, 1, 200, 3, 2],
+    [237, 1, 451, 2, 2],
+  ],
+  "セッカ": [
+    [242, 1, 35, 1, 1],
+    [236, 1, 670, 1, 3],
+    [223, 3, 191, 3, 2],
+    [224, 1, 191, 3, 2],
+    [224, 1, 561, 1, 1],
+    [224, 1, 478, 1, 1],
+    [225, 1, 192, 2, 2],
+    [225, 1, 327, 1, 1],
+    [225, 1, 435, 1, 1],
+    [225, 1, 386, 1, 1],
+    [242, 1, 4, 5, 2],
+    [242, 1, 555, 2, 1],
+    [242, 1, 554, 4, 1],
+    [242, 1, 403, 3, 2],
+    [242, 1, 192, 2, 1],
+    [242, 1, 84, 1, 1],
+    [238, 1, 609, 1, 1],
+    [238, 1, 610, 1, 1],
+    [238, 1, 573, 3, 1],
+    [222, 2, 103, 15, 5],
+    [222, 2, 61, 5, 5],
+  ],
+  "レン": [
+    [239, 3, 523, 2, 5],
+    [239, 3, 100, 8, 5],
+    [239, 3, 6, 12, 5],
+    [240, 1, 99, 5, 2],
+    [240, 3, 558, 1, 2],
+    [240, 3, 196, 3, 2],
+    [240, 3, 524, 5, 2],
+    [240, 1, 562, 1, 2],
+    [241, 1, 194, 2, 1],
+    [241, 1, 562, 1, 1],
+    [241, 1, 645, 1, 1],
+    [241, 1, 395, 1, 1],
+    [241, 1, 409, 1, 1],
+    [226, 3, 193, 3, 2],
+    [227, 1, 417, 2, 1],
+    [227, 1, 556, 1, 1],
+    [227, 1, 611, 3, 1],
+    [227, 1, 461, 2, 2],
+    [227, 1, 193, 3, 2],
+    [227, 1, 562, 1, 2],
+    [229, 2, 460, 1, 4],
+    [229, 2, 110, 5, 4],
+    [228, 2, 525, 2, 5],
+    [228, 2, 29, 6, 5],
+  ],
+};
