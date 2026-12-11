@@ -1,0 +1,6 @@
+# Session context hand-off notes
+CONTEXT_*.md
+
+# Tool-generated files
+.codex-advice-usage.json
+.playwright-mcp/
