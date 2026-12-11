@@ -65,7 +65,7 @@ window.wildsJewelOcr = (() => {
   }
 
   function matchName(text, jewels) {
-    const candidate = normalize(text).match(/([\p{Script=Han}\p{Script=Katakana}ー・]+珠)[^\[]*\[([123])/u);
+    const candidate = normalize(text).replace(/[({]/g, '[').match(/([\p{Script=Han}\p{Script=Katakana}ー・]+珠)[^\[]*\[+([123])/u);
     if (!candidate) return;
     const [, stem, size] = candidate;
     const matches = jewels.filter(jewel => {
@@ -75,38 +75,58 @@ window.wildsJewelOcr = (() => {
     if (matches.length === 1) return matches[0].name;
   }
 
+  const portraitLayouts = [
+    {page: [187, 556, 42, 28], name: [127, 106, 92, 18], count: [270, 121, 24, 20], step: 37.55},
+    {page: [110, 508, 32, 18], name: [65, 134, 100, 16], count: [180, 149, 19, 15], step: 30.8},
+  ];
+
   async function recognizePortrait(image, jewels, namesWorker) {
     const {PSM, createWorker} = window.Tesseract;
     const numbersWorker = await createWorker('eng', 1);
     try {
       await numbersWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE, tessedit_char_whitelist: '0123456789/'});
       const recognize = async (worker, canvas) => (await worker.recognize(canvas)).data.text.trim();
-      const page = parse(await recognize(numbersWorker, isolateText(crop(image, 187, 556, 42, 28, 4), 190)), []).page;
-      // Apply this layout only when the page indicator appears at the expected position.
-      if (!page) return null;
+      let page;
+      let layout;
+      for (const candidate of portraitLayouts) {
+        page = parse(await recognize(numbersWorker,
+          isolateText(crop(image, ...candidate.page, 4), 190)), []).page;
+        if (page) {
+          layout = candidate;
+          break;
+        }
+      }
+      if (!layout) return null;
       await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE});
       await numbersWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_CHAR, tessedit_char_whitelist: '0123456789'});
       const rows = new Map();
       for (let row = 0; row < 12; row++) {
-        const offset = row * 37.55;
-        const nameCrop = crop(image, 127, 106 + offset, 92, 18);
-        const countCrop = crop(image, 270, 121 + offset, 24, 20);
-        const [firstName, count] = await Promise.all([
+        const offset = row * layout.step;
+        const [x, y, width, height] = layout.name;
+        const [countX, countY, countWidth, countHeight] = layout.count;
+        const nameCrop = crop(image, x, y + offset, width, height);
+        const countCrop = crop(image, countX, countY + offset, countWidth, countHeight);
+        let [firstName, count] = await Promise.all([
           recognize(namesWorker, isolateText(nameCrop, 190)),
           recognize(numbersWorker, isolateText(countCrop, 190)),
         ]);
+        for (const threshold of [155, 175, 210]) {
+          if (/^\d{1,2}$/.test(count)) break;
+          count = await recognize(numbersWorker, isolateText(countCrop, threshold));
+        }
         if (!/^\d{1,2}$/.test(count)) continue;
         let name = matchName(firstName, jewels);
         for (const threshold of [180, 200, 210, 'neutral']) {
           if (name) break;
           name = matchName(await recognize(namesWorker, isolateText(nameCrop, threshold)), jewels);
         }
+        if (!name) name = matchName(await recognize(namesWorker, nameCrop), jewels);
         if (!name) {
-          const alternate = crop(image, 127, 105 + offset, 92, 17, 2);
+          const alternate = crop(image, x, y - 1 + offset, width, height - 1, 2);
           name = matchName(await recognize(namesWorker, isolateText(alternate, 200)), jewels);
         }
         if (!name) {
-          const alternate = crop(image, 127, 104 + offset, 92, 22);
+          const alternate = crop(image, x, y - 2 + offset, width, height + 4);
           name = matchName(await recognize(namesWorker, isolateText(alternate, 200)), jewels);
         }
         if (name && !rows.has(name)) rows.set(name, Number(count));
@@ -177,7 +197,7 @@ window.wildsJewelOcr = (() => {
         await worker.setParameters({tessedit_pageseg_mode: window.Tesseract.PSM.SPARSE_TEXT});
         let result = parse((await worker.recognize(canvas)).data.text, jewels);
         const aspect = preview.naturalWidth / height;
-        if (result.count < 12 && aspect >= 0.70 && aspect <= 0.80) {
+        if ((result.count < 12 || !result.page) && aspect >= 0.70 && aspect <= 0.80) {
           const portrait = await recognizePortrait(preview, jewels, worker).catch(() => null);
           if (portrait) {
             result = portrait.count > result.count ? portrait : {...result, page: result.page || portrait.page};
