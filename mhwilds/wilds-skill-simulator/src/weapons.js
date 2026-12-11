@@ -98,11 +98,10 @@ function render() {
     return;
   }
 
-  const weapons = window.wildsWeapons.filter(weapon =>
-    eligibleWeapon(weapon) && weapon.name.normalize('NFKC').toLowerCase().includes(query)
-  ).sort((a, b) => expectedRaw(b) - expectedRaw(a) || a.id - b.id);
-
-  showWeaponChoices(weapons);
+  const choices = window.wildsWeapons.filter(eligibleWeapon)
+    .sort((a, b) => expectedRaw(b) - expectedRaw(a) || a.id - b.id);
+  showWeaponChoices(choices);
+  const weapons = choices.filter(weapon => weapon.name.normalize('NFKC').toLowerCase().includes(query));
   const scope = controls.confirmed.checked ? '解放確認済み' :
     document.getElementById('show-all-weapons').checked ? '全レア度' :
       `未確認の装備はレア${window.wildsUnlocks?.rarityAtHr(hr) ?? '—'}以下`;

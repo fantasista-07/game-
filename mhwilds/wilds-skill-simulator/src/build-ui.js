@@ -52,6 +52,10 @@
     select.replaceChildren(new Option('護石なし', ''), new Option('全護石を比較', 'all'));
     for (const charm of inventory.charms) select.add(new Option(charm.name, charm.id));
     select.value = selected;
+    const manager = byId('charm-manage');
+    manager.replaceChildren(new Option('選択してください', ''));
+    for (const charm of inventory.charms) manager.add(new Option(charm.name, charm.id));
+    manager.value = selected === 'all' ? '' : selected;
   }
 
   const readLevels = prefix => (prefix ? [1, 2, 3] : [1, 2]).flatMap(index => {
@@ -90,7 +94,7 @@
   }
 
   byId('charm-edit').addEventListener('click', () => {
-    const charm = inventory.charms.find(item => item.id === byId('charm').value);
+    const charm = inventory.charms.find(item => item.id === byId('charm-manage').value);
     if (charm) fillCharm(charm);
     else byId('charm-status').textContent = '編集する護石を1個選択してください。';
   });
@@ -115,11 +119,11 @@
     saveInventory('charm-status');
   });
   byId('charm-remove').addEventListener('click', () => {
-    const id = byId('charm').value;
+    const id = byId('charm-manage').value;
     if (!inventory.charms.some(item => item.id === id)) return;
     inventory.charms = inventory.charms.filter(charm => charm.id !== id);
     if (editingCharm === id) fillCharm(null);
-    showCharms();
+    showCharms(byId('charm').value === id ? '' : byId('charm').value);
     saveInventory('charm-status');
   });
   showCharms();
@@ -147,8 +151,27 @@
   function showJewelCount() {
     byId('jewel-count').value = inventory.jewels[jewelSelect.value] || 0;
   }
+
+  function showJewelRoster() {
+    const owned = jewels.filter(jewel => inventory.jewels[jewel.id] > 0)
+      .sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+    byId('jewel-roster-summary').textContent = `所持数の一覧（${owned.length}種類）`;
+    const list = byId('jewel-roster');
+    list.replaceChildren();
+    if (!owned.length) {
+      const entry = document.createElement('li');
+      entry.textContent = '所持数を登録した装飾品はありません。';
+      list.append(entry);
+    }
+    for (const jewel of owned) {
+      const entry = document.createElement('li');
+      entry.textContent = `${jewel.name} × ${inventory.jewels[jewel.id]}`;
+      list.append(entry);
+    }
+  }
   jewelSelect.addEventListener('change', showJewelCount);
   const showJewelPages = () => {
+    showJewelRoster();
     const pages = (inventory.jewelPages || []).toSorted((a, b) => a.localeCompare(b, 'ja', {numeric: true}));
     byId('jewel-registered-pages').textContent = pages.length ?
       `登録済みページ　${pages.join('、')}` : '登録済みページなし';
@@ -200,7 +223,7 @@
       return;
     }
     inventory.jewels[jewelSelect.value] = count;
-    saveInventory('jewel-status');
+    if (saveInventory('jewel-status')) showJewelRoster();
   });
   showJewelCount();
 

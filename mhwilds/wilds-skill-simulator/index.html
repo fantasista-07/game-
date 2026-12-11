@@ -58,33 +58,60 @@ thead { background: #e5eee7; }
 #skill-detail::backdrop { background: #19362e88; }
 #skill-detail dd { margin: 0 0 .55rem; }
 #skill-detail dt { font-weight: 650; }
+[hidden] { display: none !important; }
+.main-nav { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+.main-nav a { color: white; padding: .55rem .75rem; border-radius: .45rem; text-decoration: none; }
+.main-nav a:hover { background: #2b5043; }
+.main-nav a[aria-current="page"] { background: #edf1ec; color: #19362e; font-weight: 700; }
+.hint { color: #485b51; margin: .35rem 0 .7rem; }
+.equipment-options, .search-actions { margin-block: 1rem; }
+.primary { background: #215646; color: white; border: 1px solid #215646; border-radius: .35rem; font-weight: 650; }
+.primary:disabled { opacity: .55; cursor: default; }
+#jewel-image-paste { border: 1px dashed #638377; padding: .85rem; border-radius: .45rem; background: #f4f8f4; }
+.jewel-review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+#jewel-image-preview { width: 100%; max-height: 28rem; object-fit: contain; object-position: top; }
+#jewel-bulk { display: block; width: 100%; min-height: 10rem; font: inherit; padding: .55rem; margin-bottom: .7rem; }
+.inventory-nav { display: flex; gap: 1rem; padding-top: 1rem; }
+.inventory-list { padding-left: 1.3rem; columns: 2 14rem; }
+@media (max-width: 42rem) {
+  .jewel-review { grid-template-columns: minmax(0, 1fr); }
+  .filters > label { max-width: 100%; min-width: 0; }
+  .main-nav { display: grid; grid-template-columns: 1fr 1fr; }
+}
 </style>
 <script defer src="data/skills.js"></script>
 <script defer src="src/skill-details.js"></script>
 <script defer src="data/weapons.js"></script>
 <script defer src="data/weapon-recipes.js"></script>
 <script defer src="src/sharpness.js"></script>
-<script defer src="src/weapons.js"></script>
+<script defer src="src/weapons.js?v=2"></script>
 <script defer src="data/equipment.js"></script>
 <script defer src="data/jewel-melding.js"></script>
 <script defer src="data/monsters.js"></script>
 <script defer src="src/matchups.js"></script>
 <script defer src="src/build-search.js?v=2"></script>
 <script defer src="src/charm-ocr.js?v=2"></script>
-<script defer src="src/jewel-ocr.js?v=2"></script>
+<script defer src="src/jewel-ocr.js?v=3"></script>
 <script defer src="data/weapon-unlocks.js?v=2"></script>
 <script defer src="data/unlocks.js?v=6"></script>
 <script defer src="src/unlocks.js?v=4"></script>
 <script defer src="src/hr-recommendations.js?v=3"></script>
 <script defer src="src/current-equipment.js"></script>
-<script defer src="src/build-ui.js?v=4"></script>
+<script defer src="src/build-ui.js?v=6"></script>
+<script defer src="src/navigation.js"></script>
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター</h1></div></header>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター</h1>
+<nav class="main-nav" aria-label="シミュレーター">
+<a href="#build" data-page="search-view">装備検索</a>
+<a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
+<a href="#weapon-table" data-page="compare-view">武器比較</a>
+<a href="#inventory" data-page="inventory">所持品管理</a>
+</nav></div></header>
 <main class="wrap">
-<section>
-<h2>進行度と使用武器</h2>
+<section id="progress">
+<h2>進行度と武器種</h2>
 <div class="filters">
 <label>HR <input id="hr" type="number" min="1" max="999" step="1" value="1"></label>
 <label>最後にクリアしたチャプター
@@ -99,37 +126,19 @@ thead { background: #e5eee7; }
 <option value="61">6-1 繋がり以降</option>
 </select></label>
 <label>武器種 <select id="kind"></select></label>
-<label>武器名 <input id="query" type="search" placeholder="名前で絞る"></label>
-<label class="toggle"><input id="confirmed" type="checkbox"> 解放確認済みのみ</label>
-<label class="toggle"><input id="show-all-weapons" type="checkbox"> HRの目安外も表示</label>
-<label class="toggle"><input id="verified-gear-only" type="checkbox" checked> 現在の進行度で検索するときは解放確認済みだけ</label>
 </div>
-<p>HRと武器種で候補を絞ります。クリアしたチャプターは、対応するメインミッションの達成として解放判定に使います。武器名を選ぶと派生と必要素材を確認できます。</p>
+
+<details><summary>装備候補の表示範囲</summary><div class="filters">
+<label class="toggle"><input id="verified-gear-only" type="checkbox" checked> 現在の進行度で検索するときは解放確認済みだけ</label>
+<label class="toggle"><input id="show-all-weapons" type="checkbox"> HRの目安外も表示</label>
+<label class="toggle"><input id="confirmed" type="checkbox"> 解放確認済みのみ</label>
+</div></details>
 <p id="storage-status" role="status"></p>
 </section>
-<section>
-<h2>武器の比較</h2>
-<p id="count" aria-live="polite"></p>
-<p>会心込み物理は基礎攻撃力に会心率を反映した目安です。属性、斬れ味、弾・ビン、スキル補正は計算外です。</p>
-<div class="scroll"><table>
-<thead><tr><th scope="col">武器</th><th scope="col">レア</th><th scope="col">基礎攻撃力</th><th scope="col">属性・状態異常</th><th scope="col">会心率</th><th scope="col">会心込み物理</th><th scope="col">スロット</th><th scope="col">武器スキル</th><th scope="col">斬れ味</th><th scope="col">解放の目安</th><th scope="col">作成確認</th></tr></thead>
-<tbody id="results"></tbody>
-</table></div>
-</section>
+<div id="search-view" data-view>
 <section id="build">
 <h2>装備構成を検索</h2>
-<p>比較表の武器名を選ぶと固定できます。防具のランクはゲーム内の進行に合わせて選択してください。シリーズ・グループスキルは、指定Lvに必要な部位数を数えます。</p>
-<details><summary>検索条件の保存・呼び出し</summary>
-<div class="filters">
-<label>保存名 <input id="preset-name" maxlength="60" placeholder="例：操虫棍・普段用"></label>
-<button id="preset-add" type="button">新規保存</button>
-<label>保存した条件 <select id="preset-list"></select></label>
-<button id="preset-load" type="button">呼び出す</button>
-<button id="preset-update" type="button">上書き保存</button>
-<button id="preset-delete" type="button">削除</button>
-</div>
-<p id="preset-status" role="status"></p>
-</details>
+<p class="hint">武器を選んで検索できます。スキルを指定すると、その条件を満たす構成を探します。</p>
 <form id="build-form">
 <div class="filters">
 <label>固定する武器 <select id="build-weapon" required></select></label>
@@ -139,13 +148,18 @@ thead { background: #e5eee7; }
 <label>追加スキル <select id="skill-2"></select></label>
 <label>最低Lv <input id="level-2" type="number" min="1" max="7" value="1" required></label>
 </div>
+<div class="filters equipment-options">
+<label>検索で使う護石 <select id="charm"></select></label>
+<label class="toggle"><input id="allow-missing" type="checkbox"> 未所持・不足分の装飾品も含める</label>
+<a href="#inventory">所持品を管理</a>
+</div>
 <p id="selected-weapon-element" hidden></p>
-<div id="weapon-sharpness-preview" hidden>
+<details><summary>斬れ味のプレビュー</summary><div id="weapon-sharpness-preview" hidden>
 <label>斬れ味の比較 <select id="preview-handicraft">
 <option value="">武器の匠Lv</option><option value="1">匠 Lv1</option><option value="2">匠 Lv2</option><option value="3">匠 Lv3</option><option value="4">匠 Lv4</option><option value="5">匠 Lv5</option>
 </select></label>
 <div id="weapon-sharpness-chart"></div>
-</div>
+</div></details>
 <details><summary>対戦相手と耐性優先</summary>
 <div class="filters">
 <label>モンスター <select id="opponent"></select></label>
@@ -173,57 +187,19 @@ thead { background: #e5eee7; }
 <p>複数の相手を選んで相手ごとに狙う部位を選び、固定武器の1ヒットを試算できます。モーション値100%と属性補正1は入力の初期値です。弱点特効は肉質45以上を弱点とし、傷口のチェックは会心率の追加分に適用します。火力優先は相手ごとの物理＋属性の伸び率を使います。斬れ味を「研ぎ直すまでの平均」にすると、業物・達人芸・匠・剛刃研磨を試算します。匠は武器ごとの追加ゲージを使用し、剛刃研磨は研いだ直後から指定のペースで攻撃すると仮定します。耐性の指定は従来の並び順で優先されます。最適解の検証は火力優先で使えます。装飾品の組み合わせも探索し、上限に達した場合は暫定結果を表示します。</p>
 </details>
 <details><summary>防具を部位ごとに固定</summary><div id="armor-locks" class="filters"></div></details>
-<details id="owned-charms"><summary>手持ちの護石</summary>
-<p>手持ちの護石のスキルとスロットを登録できます。「全護石を比較」では護石なしも含め、各候補の最上位構成を表示します。</p>
-<div class="filters">
-<label>護石 <select id="charm"></select></label>
-<label>名前 <input id="charm-name" maxlength="60"></label>
-<label>スキル1 <select id="charm-skill-1"></select></label>
-<label>Lv <input id="charm-level-1" type="number" min="1" max="7" value="1"></label>
-<label>スキル2 <select id="charm-skill-2"></select></label>
-<label>Lv <input id="charm-level-2" type="number" min="1" max="7" value="1"></label>
-<label>スキル3 <select id="charm-skill-3"></select></label>
-<label>Lv <input id="charm-level-3" type="number" min="1" max="7" value="1"></label>
-<div id="charm-slots" class="filters"></div>
-<button id="charm-add" type="button">護石を登録</button>
-<button id="charm-edit" type="button">選択した護石を編集</button>
-<button id="charm-cancel" type="button" hidden>編集を取り消す</button>
-<button id="charm-remove" type="button">選択した護石を削除</button>
-</div><p id="charm-status" role="status"></p>
-<details><summary>写真から一括登録</summary>
-<p>護石の詳細画面を1枚につき1個撮影し、写真をまとめて選びます。スキル名とLvを読み取り、写真と見比べて名前やスロットを補ってください。</p>
-<div class="filters">
-<label>護石の写真 <input id="charm-photos" type="file" accept="image/*" multiple></label>
-<button id="charm-scan" type="button">写真を読み取る</button>
-</div>
-<p id="charm-scan-status" role="status"></p>
-<div id="charm-drafts"></div>
-<button id="charm-import" type="button" hidden>選択した候補を一括登録</button>
-</details>
-</details>
-<details id="owned-jewels"><summary>装飾品の所持数</summary>
-<p>所持数に登録した装飾品だけを使います。所持品だけで構成が見つからない場合は、不足分を含めて検索できます。</p>
-<div class="filters">
-<label>装飾品 <select id="jewel"></select></label>
-<label>所持数 <input id="jewel-count" type="number" min="0" max="99" value="0"></label>
-<button id="jewel-save" type="button">所持数を保存</button>
-<label class="toggle"><input id="allow-missing" type="checkbox"> 未所持・不足分も候補に含める</label>
-</div><p id="jewel-status" role="status"></p>
-<details><summary>装飾品の所持数を一括登録</summary>
-<p>装飾品BOXの画像をコピーし、下の欄を長押ししてペーストしてください。</p>
-<div id="jewel-image-paste" contenteditable="true" role="textbox" aria-label="装飾品BOXの画像を貼り付け" style="border:1px dashed #638377;padding:.8rem">ここに画像をペースト</div>
-<img id="jewel-image-preview" alt="貼り付けた装飾品BOX" hidden style="max-width:min(100%,28rem)">
-<p id="jewel-ocr-status" role="status"></p>
-<p id="jewel-registered-pages"></p>
-<label>装飾品名と所持数を1行ずつ入力
-<textarea id="jewel-bulk" rows="5" cols="36" placeholder="攻撃珠【1】 3"></textarea></label>
-<label>BOXのページ（任意） <input id="jewel-page" placeholder="1/7" maxlength="12"></label>
-<button id="jewel-bulk-save" type="button">入力した装飾品を保存</button>
-<p id="jewel-bulk-status" role="status"></p>
-</details>
-</details>
-<p><button id="recommend-fixed-weapon" type="button">この武器のおすすめ防具</button> <button type="submit">条件を指定して構成を検索</button></p>
+<div class="filters search-actions"><button class="primary" type="submit">構成を検索</button><button id="recommend-fixed-weapon" type="button">この武器のおすすめ防具</button></div>
 </form>
+<details><summary>検索条件の保存・呼び出し</summary>
+<div class="filters">
+<label>保存名 <input id="preset-name" maxlength="60" placeholder="例：操虫棍・普段用"></label>
+<button id="preset-add" type="button">新規保存</button>
+<label>保存した条件 <select id="preset-list"></select></label>
+<button id="preset-load" type="button">呼び出す</button>
+<button id="preset-update" type="button">上書き保存</button>
+<button id="preset-delete" type="button">削除</button>
+</div>
+<p id="preset-status" role="status"></p>
+</details>
 <p id="build-status" role="status"></p>
 <div id="baseline-panel" hidden>
 <p id="baseline-name" role="status"></p>
@@ -240,9 +216,11 @@ thead { background: #e5eee7; }
 <div id="matchup-summary"></div>
 <div id="build-results"></div>
 </section>
+</div>
+<div id="recommend-view" data-view hidden>
 <section id="hr-recommendation">
 <h2>HR・武器種から装備を提案</h2>
-<p><a id="current-equipment-link" href="#current-equipment">今の装備を登録して比較</a> ／ <a href="#owned-charms" data-open-details>手持ちの護石を登録</a> ／ <a href="#owned-jewels" data-open-details>装飾品の所持数を登録</a></p>
+<p><a id="current-equipment-link" href="#current-equipment">今の装備を登録して比較</a> ／ <a href="#inventory">所持品を管理</a></p>
 <p>上で指定したHRと武器種で、無属性・属性別・状態異常の候補を検索します。登録済みの解放条件を優先し、条件が未確認の装備はHRから推定したレア度を使います。</p>
 <details><summary>装備の解放条件・クリア済みクエスト</summary>
 <label>★ 波衣竜の狩猟証Ｓの入手状況（チャタロッドⅣ）
@@ -282,17 +260,17 @@ thead { background: #e5eee7; }
 <p id="hr-recommend-status" role="status"></p>
 <div id="hr-recommend-results"></div>
 </section>
-<section id="weapon-matchup">
-<h2>武器込みの構成比較</h2>
-<p>上で絞った武器から同じ武器種を2〜3本選びます。上で指定した相手（最大3体）、部位、技条件、防具・護石・装飾品の条件を使用します。</p>
-<div class="filters">
-<label>比較する武器 <select id="compare-weapon-picker"></select></label>
-<button id="compare-weapon-add" type="button">武器を追加</button>
-<div id="compare-weapon-list"></div>
 </div>
-<p><button id="compare-weapons-run" type="button">相手別と連戦用の構成を比較</button></p>
-<p id="compare-weapon-status" role="status"></p>
-<div id="compare-weapon-results"></div>
+<div id="compare-view" data-view hidden>
+<section id="weapon-table">
+<h2>武器の比較</h2>
+<label>武器名 <input id="query" type="search" placeholder="名前で絞る"></label>
+<p id="count" aria-live="polite"></p>
+<p>会心込み物理は基礎攻撃力に会心率を反映した目安です。属性、斬れ味、弾・ビン、スキル補正は計算外です。</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">武器</th><th scope="col">レア</th><th scope="col">基礎攻撃力</th><th scope="col">属性・状態異常</th><th scope="col">会心率</th><th scope="col">会心込み物理</th><th scope="col">スロット</th><th scope="col">武器スキル</th><th scope="col">斬れ味</th><th scope="col">解放の目安</th><th scope="col">作成確認</th></tr></thead>
+<tbody id="results"></tbody>
+</table></div>
 </section>
 <section id="weapon-recipes" hidden>
 <h2>武器の派生表・必要素材</h2>
@@ -304,6 +282,84 @@ thead { background: #e5eee7; }
 <tbody id="weapon-recipe-rows"></tbody>
 </table></div>
 </section>
+<section id="weapon-matchup">
+<h2>武器込みの構成比較</h2>
+<p><a href="#build">装備検索の条件を確認</a></p>
+<p>同じ武器種を2〜3本選びます。対戦相手や防具などは装備検索で指定した条件を使います。</p>
+<div class="filters">
+<label>比較する武器 <select id="compare-weapon-picker"></select></label>
+<button id="compare-weapon-add" type="button">武器を追加</button>
+<div id="compare-weapon-list"></div>
+</div>
+<p><button id="compare-weapons-run" type="button">相手別と連戦用の構成を比較</button></p>
+<p id="compare-weapon-status" role="status"></p>
+<div id="compare-weapon-results"></div>
+</section>
+</div>
+<div id="inventory" data-view hidden>
+<nav class="inventory-nav" aria-label="所持品"><a href="#owned-jewels">装飾品</a><a href="#owned-charms">護石</a></nav>
+<section id="owned-jewels">
+<h2>装飾品</h2>
+<h3>BOXの画像から登録</h3>
+<p>画像をコピーし、下の欄を長押しして「ペースト」を選びます。</p>
+<div id="jewel-image-paste" contenteditable="true" role="textbox" aria-label="装飾品BOXの画像を貼り付け">ここに画像をペースト</div>
+<p id="jewel-ocr-status" role="status"></p>
+<div class="jewel-review">
+<div>
+<label for="jewel-bulk">保存前の確認</label>
+<p class="hint" id="jewel-bulk-help">装飾品名と所持数を1行ずつ入力・修正できます（例：攻撃珠【1】 3）。</p>
+<textarea id="jewel-bulk" rows="6" aria-describedby="jewel-bulk-help"></textarea>
+<div class="filters">
+<label>BOXのページ（任意） <input id="jewel-page" maxlength="12" inputmode="text"></label>
+<button id="jewel-bulk-save" class="primary" type="button" disabled>装飾品を保存</button>
+</div>
+<p id="jewel-bulk-status" role="status"></p>
+</div>
+<img id="jewel-image-preview" alt="貼り付けた装飾品BOX" hidden>
+</div>
+<h3>保存済みの装飾品</h3>
+<p id="jewel-registered-pages"></p>
+<details><summary id="jewel-roster-summary">所持数の一覧</summary><ul id="jewel-roster" class="inventory-list"></ul></details>
+<details><summary>1種類ずつ登録・修正</summary>
+<div class="filters">
+<label>装飾品 <select id="jewel"></select></label>
+<label>所持数 <input id="jewel-count" type="number" min="0" max="99" value="0"></label>
+<button id="jewel-save" type="button">所持数を保存</button>
+</div><p id="jewel-status" role="status"></p>
+</details>
+</section>
+<section id="owned-charms"><h2>護石</h2>
+<div class="filters">
+<label>登録済みの護石 <select id="charm-manage"></select></label>
+<button id="charm-edit" type="button">編集</button>
+<button id="charm-remove" type="button">削除</button>
+</div>
+<h3>護石の登録・編集</h3>
+<div class="filters">
+
+<label>名前 <input id="charm-name" maxlength="60"></label>
+<label>スキル1 <select id="charm-skill-1"></select></label>
+<label>Lv <input id="charm-level-1" type="number" min="1" max="7" value="1"></label>
+<label>スキル2 <select id="charm-skill-2"></select></label>
+<label>Lv <input id="charm-level-2" type="number" min="1" max="7" value="1"></label>
+<label>スキル3 <select id="charm-skill-3"></select></label>
+<label>Lv <input id="charm-level-3" type="number" min="1" max="7" value="1"></label>
+<div id="charm-slots" class="filters"></div>
+<button id="charm-add" type="button">護石を登録</button>
+<button id="charm-cancel" type="button" hidden>編集を取り消す</button>
+</div><p id="charm-status" role="status"></p>
+<details><summary>写真から一括登録</summary>
+<p>護石の詳細画面を1枚につき1個撮影し、写真をまとめて選びます。スキル名とLvを読み取り、写真と見比べて名前やスロットを補ってください。</p>
+<div class="filters">
+<label>護石の写真 <input id="charm-photos" type="file" accept="image/*" multiple></label>
+<button id="charm-scan" type="button">写真を読み取る</button>
+</div>
+<p id="charm-scan-status" role="status"></p>
+<div id="charm-drafts"></div>
+<button id="charm-import" type="button" hidden>選択した候補を一括登録</button>
+</details>
+</section>
+</div>
 </main>
 <dialog id="skill-detail" aria-labelledby="skill-detail-title">
 <h2 id="skill-detail-title"></h2>

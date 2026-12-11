@@ -124,7 +124,24 @@ window.wildsJewelOcr = (() => {
     const preview = get('jewel-image-preview');
     const status = get('jewel-ocr-status');
     const save = get('jewel-bulk-save');
+    const rowsInput = get('jewel-bulk');
+    const pageInput = get('jewel-page');
+    const saveStatus = get('jewel-bulk-status');
     let busy = false;
+
+    function updateDraft() {
+      const count = rowsInput.value.split(/\r?\n/).filter(line => line.trim()).length;
+      save.disabled = busy || count === 0;
+      save.textContent = count ? `${count}件を保存` : '装飾品を保存';
+    }
+
+    for (const input of [rowsInput, pageInput]) {
+      input.addEventListener('input', () => {
+        saveStatus.textContent = '';
+        updateDraft();
+      });
+    }
+    updateDraft();
     let url;
     paste.addEventListener('beforeinput', event => event.preventDefault());
     paste.addEventListener('paste', async event => {
@@ -137,10 +154,9 @@ window.wildsJewelOcr = (() => {
         status.textContent = 'クリップボードから画像を受け取れませんでした。';
         return;
       }
-      busy = save.disabled = true;
-      const rowsInput = get('jewel-bulk');
-      const pageInput = get('jewel-page');
-      rowsInput.value = pageInput.value = '';
+      busy = true;
+      rowsInput.value = pageInput.value = saveStatus.textContent = '';
+      updateDraft();
       status.textContent = '装飾品とページ番号を読み取り中…';
       let worker;
       try {
@@ -175,7 +191,8 @@ window.wildsJewelOcr = (() => {
       } catch {
         status.textContent = '画像を解析できませんでした。表示された画像を見ながら入力できます。';
       } finally {
-        busy = save.disabled = false;
+        busy = false;
+        updateDraft();
         if (worker) await worker.terminate().catch(() => {});
       }
     });
