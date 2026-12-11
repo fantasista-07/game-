@@ -29,6 +29,95 @@ window.wildsJewelOcr = (() => {
       page: pages.length === 1 ? pages[0] : '', uncertain, count: rows.size};
   }
 
+  function crop(image, x, y, width, height, scale = 3) {
+    const canvas = document.createElement('canvas');
+    const padding = 12;
+    // Coordinates are relative to a 487 × 650 reference view of the photographed BOX.
+    canvas.width = width * scale + 2 * padding;
+    canvas.height = height * scale + 2 * padding;
+    const ctx = canvas.getContext('2d', {willReadFrequently: true});
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, x * image.naturalWidth / 487, y * image.naturalHeight / 650,
+      width * image.naturalWidth / 487, height * image.naturalHeight / 650,
+      padding, padding, width * scale, height * scale);
+    return canvas;
+  }
+
+  function isolateText(canvas, threshold) {
+    const output = document.createElement('canvas');
+    output.width = canvas.width;
+    output.height = canvas.height;
+    const ctx = output.getContext('2d');
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    for (let y = 12; y < canvas.height - 12; y++) {
+      for (let x = 12; x < canvas.width - 12; x++) {
+        const i = (y * canvas.width + x) * 4;
+        const [r, g, b] = [pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]];
+        const text = threshold === 'neutral' ?
+          Math.min(r, g, b) > 135 && Math.max(r, g, b) - Math.min(r, g, b) < 85 :
+          0.299 * r + 0.587 * g + 0.114 * b > threshold;
+        pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = text ? 0 : 255;
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+    return output;
+  }
+
+  function matchName(text, jewels) {
+    const candidate = normalize(text).match(/([\p{Script=Han}\p{Script=Katakana}ー・]+珠)[^\[]*\[([123])/u);
+    if (!candidate) return;
+    const [, stem, size] = candidate;
+    const matches = jewels.filter(jewel => {
+      const entry = normalize(jewel.name).match(/^(.*?珠)(?:I{1,3})?\[([123])\]$/);
+      return entry && entry[1] === stem && entry[2] === size;
+    });
+    if (matches.length === 1) return matches[0].name;
+  }
+
+  async function recognizePortrait(image, jewels, namesWorker) {
+    const {PSM, createWorker} = window.Tesseract;
+    const numbersWorker = await createWorker('eng', 1);
+    try {
+      await numbersWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE, tessedit_char_whitelist: '0123456789/'});
+      const recognize = async (worker, canvas) => (await worker.recognize(canvas)).data.text.trim();
+      const page = parse(await recognize(numbersWorker, isolateText(crop(image, 187, 556, 42, 28, 4), 190)), []).page;
+      // Apply this layout only when the page indicator appears at the expected position.
+      if (!page) return null;
+      await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE});
+      await numbersWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_CHAR, tessedit_char_whitelist: '0123456789'});
+      const rows = new Map();
+      for (let row = 0; row < 12; row++) {
+        const offset = row * 37.55;
+        const nameCrop = crop(image, 127, 106 + offset, 92, 18);
+        const countCrop = crop(image, 270, 121 + offset, 24, 20);
+        const [firstName, count] = await Promise.all([
+          recognize(namesWorker, isolateText(nameCrop, 190)),
+          recognize(numbersWorker, isolateText(countCrop, 190)),
+        ]);
+        if (!/^\d{1,2}$/.test(count)) continue;
+        let name = matchName(firstName, jewels);
+        for (const threshold of [180, 200, 210, 'neutral']) {
+          if (name) break;
+          name = matchName(await recognize(namesWorker, isolateText(nameCrop, threshold)), jewels);
+        }
+        if (!name) {
+          const alternate = crop(image, 127, 105 + offset, 92, 17, 2);
+          name = matchName(await recognize(namesWorker, isolateText(alternate, 200)), jewels);
+        }
+        if (!name) {
+          const alternate = crop(image, 127, 104 + offset, 92, 22);
+          name = matchName(await recognize(namesWorker, isolateText(alternate, 200)), jewels);
+        }
+        if (name && !rows.has(name)) rows.set(name, Number(count));
+      }
+      return {rows: [...rows].map(([name, count]) => `${name} ${count}`).join('\n'),
+        page, count: rows.size};
+    } finally {
+      await numbersWorker.terminate().catch(() => {});
+    }
+  }
+
   function mount(jewels) {
     const get = id => document.getElementById(id);
     const paste = get('jewel-image-paste');
@@ -70,10 +159,19 @@ window.wildsJewelOcr = (() => {
         await window.wildsCharmOcr.loadOcr();
         worker = await window.Tesseract.createWorker('jpn', 1);
         await worker.setParameters({tessedit_pageseg_mode: window.Tesseract.PSM.SPARSE_TEXT});
-        const result = parse((await worker.recognize(canvas)).data.text, jewels);
+        let result = parse((await worker.recognize(canvas)).data.text, jewels);
+        const aspect = preview.naturalWidth / height;
+        if (result.count < 12 && aspect >= 0.70 && aspect <= 0.80) {
+          const portrait = await recognizePortrait(preview, jewels, worker).catch(() => null);
+          if (portrait) {
+            result = portrait.count > result.count ? portrait : {...result, page: result.page || portrait.page};
+          }
+        }
         rowsInput.value = result.rows;
         pageInput.value = result.page;
-        status.textContent = `${result.count}種類を読み取りました。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}写真と照らし合わせ、抜け・誤読を修正してから保存してください。`;
+        status.textContent = result.count ?
+          `${result.count}種類を読み取りました。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}写真と照らし合わせ、抜け・誤読を修正してから保存してください。` :
+          `装飾品名と所持数の組を読み取れませんでした。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}画像を見ながら入力できます。`;
       } catch {
         status.textContent = '画像を解析できませんでした。表示された画像を見ながら入力できます。';
       } finally {
