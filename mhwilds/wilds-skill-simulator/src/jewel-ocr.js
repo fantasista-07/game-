@@ -190,22 +190,37 @@ window.wildsJewelOcr = (() => {
         preview.src = url;
         preview.hidden = false;
         await preview.decode();
-        const canvas = document.createElement('canvas');
-        const width = Math.round(preview.naturalWidth * 0.63);
         const height = preview.naturalHeight;
         const scale = Math.min(1, 2400 / height);
-        canvas.width = Math.round(width * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(preview.naturalWidth * scale);
         canvas.height = Math.round(height * scale);
-        canvas.getContext('2d').drawImage(preview, 0, 0, width, height, 0, 0, canvas.width, canvas.height);
+        canvas.getContext('2d').drawImage(preview, 0, 0, preview.naturalWidth, height, 0, 0, canvas.width, canvas.height);
         await window.wildsCharmOcr.loadOcr();
         worker = await window.Tesseract.createWorker('jpn', 1);
         await worker.setParameters({tessedit_pageseg_mode: window.Tesseract.PSM.SPARSE_TEXT});
         let result = parse((await worker.recognize(canvas)).data.text, jewels);
         const aspect = preview.naturalWidth / height;
-        if ((result.count < 12 || !result.page) && aspect >= 0.70 && aspect <= 0.80) {
+        if ((result.count < 12 || !result.page) && aspect >= 0.45 && aspect <= 0.90) {
           const portrait = await recognizePortrait(preview, jewels, worker).catch(() => null);
           if (portrait) {
             result = portrait.count > result.count ? portrait : {...result, page: result.page || portrait.page};
+          }
+        }
+        if ((result.count < 6 || !result.page) && aspect > 1.1) {
+          const rScale = Math.min(1, 2400 / preview.naturalWidth);
+          const rCanvas = document.createElement('canvas');
+          rCanvas.width = Math.round(height * rScale);
+          rCanvas.height = Math.round(preview.naturalWidth * rScale);
+          const rCtx = rCanvas.getContext('2d');
+          rCtx.translate(rCanvas.width, 0);
+          rCtx.rotate(Math.PI / 2);
+          rCtx.scale(rScale, rScale);
+          rCtx.drawImage(preview, 0, 0);
+          await worker.setParameters({tessedit_pageseg_mode: window.Tesseract.PSM.SPARSE_TEXT});
+          const rotated = parse((await worker.recognize(rCanvas)).data.text, jewels);
+          if (rotated.count > result.count || (!result.page && rotated.page)) {
+            result = rotated.count >= result.count ? rotated : {...result, page: result.page || rotated.page};
           }
         }
         rowsInput.value = result.rows;
