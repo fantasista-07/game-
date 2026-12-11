@@ -19,7 +19,9 @@ window.wildsFieldEntries = [
     ],
     "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/9/98/Virid-bowfin-aquatic-mhw-wiki-guide-min.png/80px-Virid-bowfin-aquatic-mhw-wiki-guide-min.png",
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Virid_Bowfin",
-    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。",
+    "locationDetail": "隔ての砂原 エリア13・14／緋の森 エリア1・2・10・12・13・15・17",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "サシミウオ",
@@ -35,7 +37,9 @@ window.wildsFieldEntries = [
       632
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Sushifish",
-    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。",
+    "locationDetail": "隔ての砂原 エリア13・14／緋の森 エリア1・2・10・12・13・15・17／油涌き谷 エリア12",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "キレアジ",
@@ -51,7 +55,9 @@ window.wildsFieldEntries = [
       631
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Fishing",
-    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。",
+    "locationDetail": "隔ての砂原 エリア13・14／緋の森 エリア1・2・10・12・15・17／油涌き谷 エリア12・14",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "黄金魚",
@@ -66,7 +72,9 @@ window.wildsFieldEntries = [
       591
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Goldenfish",
-    "method": "出現条件： いつでも 。有効な餌：、黄金バグヘッド。"
+    "method": "出現条件： いつでも 。有効な餌：、黄金バグヘッド。",
+    "locationDetail": "隔ての砂原 エリア14／緋の森 エリア6・8・12・16／油涌き谷 エリア14／氷霧の断崖 エリア1",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "白金魚",
@@ -81,7 +89,9 @@ window.wildsFieldEntries = [
       592
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Platinumfish",
-    "method": "出現条件： いつでも 。有効な餌：、黄金バグヘッド。"
+    "method": "出現条件： いつでも 。有効な餌：、黄金バグヘッド。",
+    "locationDetail": "隔ての砂原 エリア14／緋の森 エリア6・8・12・16／油涌き谷 エリア14／氷霧の断崖 エリア1",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "ハレツアロワナ",
@@ -96,7 +106,9 @@ window.wildsFieldEntries = [
       588
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Burst_Arowana",
-    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。",
+    "locationDetail": "緋の森 エリア1・8・10・15・17／油涌き谷 エリア12・14",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "バクレツアロワナ",
@@ -111,7 +123,9 @@ window.wildsFieldEntries = [
       589
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Bomb_Arowana",
-    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。",
+    "locationDetail": "緋の森 エリア1・8・10・15・17／油涌き谷 エリア12・14",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "小金魚",
@@ -126,7 +140,9 @@ window.wildsFieldEntries = [
       590
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Goldenfry",
-    "method": "出現条件： いつでも 。有効な餌：、黄金バグヘッド。"
+    "method": "出現条件： いつでも 。有効な餌：、黄金バグヘッド。",
+    "locationDetail": "緋の森 エリア1・6・12・16・17／氷霧の断崖 エリア1・20／竜都の跡形 エリア8・13",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "バクヤクデメキン",
@@ -141,7 +157,9 @@ window.wildsFieldEntries = [
       587
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Gunpowderfish",
-    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。",
+    "locationDetail": "緋の森 エリア6・16／氷霧の断崖 エリア1・20／竜都の跡形 エリア8・13",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "コモチアミア",
@@ -156,7 +174,9 @@ window.wildsFieldEntries = [
       198
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Fishing#Gravid_Bowfin",
-    "method": "出現条件： 豊穣期 。有効な餌：、エメラルドチャター。別資料では朝に見つかりやすいとされています。"
+    "method": "出現条件： 豊穣期 。有効な餌：、エメラルドチャター。別資料では朝に見つかりやすいとされています。",
+    "locationDetail": "隔ての砂原 エリア13（オアシス）／緋の森 エリア1・2・10・12・13・15・17／油涌き谷 エリア12／氷霧の断崖 エリア1・20／竜都の跡形 エリア8・13",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "エスカナイト",
@@ -168,7 +188,9 @@ window.wildsFieldEntries = [
     ],
     "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/6/6b/Escunite-aquatic-life-mhwilds-wiki-guide-200px.png/80px-Escunite-aquatic-life-mhwilds-wiki-guide-200px.png",
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Escunite",
-    "method": "出現条件： いつでも 。有効な餌：、テンタクルエギ。"
+    "method": "出現条件： いつでも 。有効な餌：、テンタクルエギ。",
+    "locationDetail": "緋の森 エリア8・12・17",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "グランドエスカナイト",
@@ -180,7 +202,9 @@ window.wildsFieldEntries = [
     ],
     "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/c/c6/Grand-escunite-aquatic-life-mhwilds-wiki-guide-200px.png/80px-Grand-escunite-aquatic-life-mhwilds-wiki-guide-200px.png",
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Grand_Escunite",
-    "method": "出現条件： いつでも 。有効な餌：、テンタクルエギ。"
+    "method": "出現条件： いつでも 。有効な餌：、テンタクルエギ。",
+    "locationDetail": "緋の森 エリア8・12・17",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "カセキカンス",
@@ -192,7 +216,9 @@ window.wildsFieldEntries = [
     ],
     "image": "https://img.game8.jp/11117377/46692bea36e955e273a322b6d89fa626.png/show",
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Petricanths",
-    "method": "出現条件： 豊穣期・異常気象・夜 。有効な餌：、イクチスリグ。"
+    "method": "出現条件： 豊穣期・異常気象・夜 。有効な餌：、イクチスリグ。",
+    "locationDetail": "緋の森 エリア16／油涌き谷 エリア14",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "グラスパレクス",
@@ -204,7 +230,9 @@ window.wildsFieldEntries = [
     ],
     "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/0/07/Glass-parexua-aquatic-mhw-wiki-guide-min.png/80px-Glass-parexua-aquatic-mhw-wiki-guide-min.png",
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Glass_Parexus",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "氷霧の断崖 エリア1・20／竜都の跡形 エリア8・13",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "ブラインドパーチ",
@@ -216,7 +244,9 @@ window.wildsFieldEntries = [
     ],
     "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/3/3c/Blind-perch-aquatic-mhw-wiki-guide-min.png/80px-Blind-perch-aquatic-mhw-wiki-guide-min.png",
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Blind_Perch",
-    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。"
+    "method": "出現条件： いつでも 。有効な餌：、エメラルドチャター。",
+    "locationDetail": "氷霧の断崖 エリア1・20／竜都の跡形 エリア8・13",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "ドストレバリーパーチ",
@@ -228,7 +258,9 @@ window.wildsFieldEntries = [
     ],
     "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/0/0e/Great-trevally-aquatic-life-monster-hunter-wilds-wiki-guide.png/80px-Great-trevally-aquatic-life-monster-hunter-wilds-wiki-guide.png",
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Great_Trevally",
-    "method": "出現条件： 豊穣期・昼 。有効な餌：、ジョイントドスベイト。"
+    "method": "出現条件： 豊穣期・昼 。有効な餌：、ジョイントドスベイト。",
+    "locationDetail": "緋の森 エリア10・13・17",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "ガライーバ",
@@ -243,7 +275,9 @@ window.wildsFieldEntries = [
       563
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Gajau",
-    "method": "出現条件： いつでも 。有効な餌：、ジョイントドスベイト、イクチスリグ。"
+    "method": "出現条件： いつでも 。有効な餌：、ジョイントドスベイト、イクチスリグ。",
+    "locationDetail": "緋の森 エリア12・13・17",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "ダイオウカジキ",
@@ -258,7 +292,9 @@ window.wildsFieldEntries = [
       564
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Speartuna",
-    "method": "出現条件： 荒廃期・朝 。有効な餌：、ジョイントドスベイト。釣り場の候補：緋の森 エリア17。"
+    "method": "出現条件： 荒廃期・朝 。有効な餌：、ジョイントドスベイト。釣り場の候補：緋の森 エリア17。",
+    "locationDetail": "緋の森 エリア12・13・17",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "大食いマグロ",
@@ -280,7 +316,9 @@ window.wildsFieldEntries = [
       200
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Gastronome_Tuna",
-    "method": "出現条件： 豊穣期 。有効な餌：、ジョイントドスベイト。釣り場の候補：緋の森 エリア17。"
+    "method": "出現条件： 豊穣期 。有効な餌：、ジョイントドスベイト。釣り場の候補：緋の森 エリア17。",
+    "locationDetail": "緋の森 エリア12・17",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "ニュウドウイカ",
@@ -292,7 +330,9 @@ window.wildsFieldEntries = [
     ],
     "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/b/bd/Goliath-squid-aquatic-life-mhwilds-wiki-guide-200px.png/80px-Goliath-squid-aquatic-life-mhwilds-wiki-guide-200px.png",
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Goliath_Squid",
-    "method": "出現条件： 豊穣期・夜 。有効な餌：、テンタクルエギ。"
+    "method": "出現条件： 豊穣期・夜 。有効な餌：、テンタクルエギ。",
+    "locationDetail": "緋の森 エリア17",
+    "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
     "name": "回復ミツムシ",
@@ -519,7 +559,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原",
     "source": "https://game8.jp/mhwilds/668396",
     "image": "https://img.game8.jp/11082763/ae3434bce34cda7f708a2da9b369f36e.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "隔ての砂原・エリア8・10。",
+    "locationSource": "https://gamewith.jp/mhwilds/485561"
   },
   {
     "name": "スナチリュウツツキ",
@@ -551,7 +593,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、緋の森",
     "source": "https://game8.jp/mhwilds/668436",
     "image": "https://img.game8.jp/11107510/42b3463459a2d27bcd1ca0057892bd08.jpeg/show",
-    "method": "出現条件： 豊穣期から荒廃期に変わる時。"
+    "method": "出現条件： 豊穣期から荒廃期に変わる時。",
+    "locationDetail": "隔ての砂原・エリア8。",
+    "locationSource": "https://gamewith.jp/mhwilds/485561"
   },
   {
     "name": "ツメコミエリトカゲ",
@@ -567,7 +611,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原",
     "source": "https://game8.jp/mhwilds/668403",
     "image": "https://img.game8.jp/11082674/d4dec18aefa4abe2e9ddcb10daa97ac5.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "隔ての砂原・エリア11・12・13・16。南東のオアシス周辺が目安。",
+    "locationSource": "https://gamewith.jp/mhwilds/471229"
   },
   {
     "name": "ノベムシ",
@@ -607,7 +653,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原",
     "source": "https://game8.jp/mhwilds/668417",
     "image": "https://img.game8.jp/11107323/bcf4604dd0c79d8eae0e21bd95c00a17.png/show",
-    "method": "出現条件： 豊穣期・荒廃期・夜。"
+    "method": "出現条件：豊穣期・荒廃期の夜に確認例あり。",
+    "locationDetail": "隔ての砂原・エリア11と16の間を移動。",
+    "locationSource": "https://gamewith.jp/mhwilds/471201"
   },
   {
     "name": "コノハコビアリ",
@@ -647,7 +695,9 @@ window.wildsFieldEntries = [
     "itemIds": [
       436
     ],
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "隔ての砂原・エリア6と17の間。",
+    "locationSource": "https://gamewith.jp/mhwilds/485561"
   },
   {
     "name": "クラマシゲッコー",
@@ -663,7 +713,9 @@ window.wildsFieldEntries = [
     "location": "緋の森",
     "source": "https://game8.jp/mhwilds/672144",
     "image": "https://img.game8.jp/11082677/dc43c986d0aaf5bc6136fa459f767755.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "緋の森・エリア12・15・17。エリア17の簡易キャンプ周辺が探しやすい。",
+    "locationSource": "https://gamewith.jp/mhwilds/486273"
   },
   {
     "name": "ケンランプテルス",
@@ -751,7 +803,9 @@ window.wildsFieldEntries = [
     "location": "緋の森",
     "source": "https://game8.jp/mhwilds/675084",
     "image": "https://img.game8.jp/11117374/c4760a8d4fab737a82e365d2f114df4e.png/show",
-    "method": "出現条件： 豊穣期・荒廃期・夜。"
+    "method": "出現条件： 豊穣期・荒廃期・夜。",
+    "locationDetail": "緋の森・エリア1・2。蜜が付着した木を確認。",
+    "locationSource": "https://gamewith.jp/mhwilds/485561"
   },
   {
     "name": "虹色ドスヘラクレス",
@@ -759,7 +813,9 @@ window.wildsFieldEntries = [
     "location": "竜都の跡形",
     "source": "https://game8.jp/mhwilds/675289",
     "image": "https://img.game8.jp/11131166/33068ed47d6bfd259f5a9e00b471a926.png/show",
-    "method": "出現条件： 深夜。"
+    "method": "出現条件： 深夜。",
+    "locationDetail": "竜都の跡形・エリア5の木。",
+    "locationSource": "https://gamewith.jp/mhwilds/485561"
   },
   {
     "name": "ウスベニホタルエビ",
@@ -783,7 +839,9 @@ window.wildsFieldEntries = [
     "location": "油涌き谷",
     "source": "https://game8.jp/mhwilds/676216",
     "image": "https://img.game8.jp/11082721/102087f9155135d5f3b4b2178730446d.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "油涌き谷・エリア8・9・15。",
+    "locationSource": "https://gamewith.jp/mhwilds/485561"
   },
   {
     "name": "クラヤミゲッコー",
@@ -823,7 +881,9 @@ window.wildsFieldEntries = [
     "location": "油涌き谷",
     "source": "https://game8.jp/mhwilds/675288",
     "image": "https://img.game8.jp/11117126/a7a917291e71117177a2ed2348012236.png/show",
-    "method": "出現条件： 豊穣期。"
+    "method": "出現条件： 豊穣期。",
+    "locationDetail": "油涌き谷・エリア13・14。",
+    "locationSource": "https://gamewith.jp/mhwilds/485561"
   },
   {
     "name": "ヌ・ヤヤ",
@@ -863,7 +923,9 @@ window.wildsFieldEntries = [
     "location": "竜都の跡形",
     "source": "https://game8.jp/mhwilds/672570",
     "image": "https://img.game8.jp/11095518/84557288c5d9607586285d3cfe9f07cb.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件：環境を問わず出現することがある。捕獲用ネットで捕獲。",
+    "locationDetail": "竜都の跡形・エリア1・7・8・9・14。まずエリア8「瓦礫の隙間」キャンプから道なりに進み、キョムトンのいる壁や岩を確認。見つからなければ別マップを経由して探し直す。",
+    "locationSource": "https://gamewith.jp/mhwilds/487649"
   },
   {
     "name": "フワフワクイナ",
@@ -1183,7 +1245,9 @@ window.wildsItemAcquisition = {
   "528": {
     "source": "https://game8.jp/mhwilds/672428",
     "location": "竜都の跡形 （チャプター3-1解放）",
-    "method": "下位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+    "method": "下位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。",
+    "locationDetail": "上位の隔ての砂原ではエリア2・3・4・6・8・13・14・15・17の鉱脈。",
+    "locationSource": "https://game8.jp/mhwilds/672428"
   },
   "530": {
     "source": "https://game8.jp/mhwilds/672159",
@@ -1218,7 +1282,9 @@ window.wildsItemAcquisition = {
   "637": {
     "source": "https://game8.jp/mhwilds/672495",
     "location": "氷霧の断崖 （ 限定 ）",
-    "method": "上位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。"
+    "method": "上位の鉱脈から採掘。Game8の一覧は初めて入手できるフィールドを示します。",
+    "locationDetail": "上位の氷霧の断崖。エリア6「北部」のキャンプ付近に鉱脈。エリア7「見張り台」、18「陥没孔」、20「遺構の室」の周辺も採掘できる。",
+    "locationSource": "https://gamewith.jp/mhwilds/487484"
   },
   "56": {
     "source": "https://game8.jp/mhwilds/651265",
@@ -1259,7 +1325,9 @@ window.wildsItemAcquisition = {
     "location": "隔ての砂原。エリア8南東部やエリア13オアシスの周辺。",
     "method": "フィールドで採取。豊穣期は採取量が増えます。素材採取依頼でも入手できます。",
     "source": "https://game8.jp/mhwilds/650952",
-    "additionalSource": "https://game8.jp/mhwilds/672502"
+    "additionalSource": "https://game8.jp/mhwilds/672502",
+    "locationDetail": "竜都の跡形「エリア2 崩れた遺構」キャンプ周辺に採集ポイントが複数ある。",
+    "locationSource": "https://gamewith.jp/mhwilds/470108"
   },
   "6": {
     "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",

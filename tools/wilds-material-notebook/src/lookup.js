@@ -254,6 +254,10 @@ function renderItem(item, parent) {
     if (acquisition) {
         if (acquisition.location) node('p', `場所：${acquisition.location}`, parent);
         node('p', acquisition.method, parent);
+        if (acquisition.locationDetail) {
+            const route = node('p', `採集の目安：${acquisition.locationDetail} `, parent);
+            node('a', '場所の出典', route).href = acquisition.locationSource;
+        }
         const references = node('p', '', parent);
         node('a', '入手情報の出典', references).href = acquisition.source;
         if (acquisition.additionalSource) {
@@ -308,6 +312,10 @@ function renderFieldEntry(entry, card) {
     renderThumbnail(card, entry.image, entry.name, 80);
     node('small', entry.category, card);
     if (entry.location) node('p', `場所：${entry.location}`, card);
+    if (entry.locationDetail) {
+        const route = node('p', `エリア・目印：${entry.locationDetail} `, card);
+        node('a', '場所の出典', route).href = entry.locationSource;
+    }
     const rewards = fieldItems(entry);
     if (rewards.length) {
         const list = detail(card, '入手できるアイテム');

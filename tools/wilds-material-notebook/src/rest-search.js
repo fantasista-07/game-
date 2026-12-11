@@ -78,6 +78,16 @@ if (!restCatalog) {
       } else {
         details.textContent = "休憩条件は未登録です。";
       }
+      const location = entry.category ? entry : acquisition;
+      if (location?.locationDetail) {
+        const route = document.createElement("div");
+        route.textContent = `エリア・目印：${location.locationDetail} `;
+        const source = document.createElement("a");
+        source.href = location.locationSource;
+        source.textContent = "場所の出典";
+        route.append(source);
+        details.append(route);
+      }
       row.append(title, details);
       const trades = Object.entries(window.wildsTrades || {}).flatMap(([partner, entries]) =>
         entries.filter(([given, , received]) => given === id || received === id)
