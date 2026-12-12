@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 24;
+  const VERSION = 25;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -170,7 +170,7 @@ window.wildsJewelOcr = (() => {
     return p98;
   }
 
-  async function recognizeLandscape(image, jewels, namesWorker, alreadyRegistered = []) {
+  async function recognizeLandscape(image, jewels, namesWorker, getRegistered = () => []) {
     const {PSM} = window.Tesseract;
     const sc = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
 
@@ -251,16 +251,16 @@ window.wildsJewelOcr = (() => {
     }
     // Process of elimination: if exactly 1 unregistered-elsewhere item remains, auto-identify it.
     // Works when alreadyRegistered covers all items except this page, and 11/12 were detected.
-    {
+    // Process of elimination: lazily fetch registered names (after OCR delay, Supabase may now be ready).
+    // Only check OCR-matchable jewels (those with 珠[N] name) to exclude irrelevant equipment entries.
+    if (allRows.size < 12) {
+      const alreadyRegistered = getRegistered();
       const detectedNames = new Set(allRows.keys());
       const alreadySet = new Set(alreadyRegistered);
-      const remaining = jewels.filter(j => !detectedNames.has(j.name) && !alreadySet.has(j.name));
-      const firstName = [...detectedNames][0] ?? '';
-      const inList = jewels.some(j => j.name === firstName);
-      const matchCount = jewels.filter(j => detectedNames.has(j.name)).length;
-      const reg0 = alreadyRegistered[0]?.slice(0, 4) ?? '-';
-      thrLog.push(`消去法診断:登録${alreadyRegistered.length}件(${reg0})/残${remaining.length}件/det${detectedNames.size}/先頭=${firstName.replace(/【.*】/,'[]')}inList:${inList}/match:${matchCount}`);
-      if (allRows.size < 12 && alreadyRegistered.length > 0 && remaining.length === 1) {
+      const ocrJewels = jewels.filter(j => /^.*?珠(?:I{1,3})?\[[123]\]$/.test(normalize(j.name)));
+      const remaining = ocrJewels.filter(j => !detectedNames.has(j.name) && !alreadySet.has(j.name));
+      thrLog.push(`消去法診断:登録${alreadyRegistered.length}/残${remaining.length}/${ocrJewels.length}件`);
+      if (alreadyRegistered.length > 0 && remaining.length === 1) {
         allRows.set(remaining[0].name, 1);
         thrLog.push(`消去法:${remaining[0].name.replace(/【.*】/, '')}(要確認)`);
       }
@@ -455,8 +455,7 @@ window.wildsJewelOcr = (() => {
           }
         }
         if ((result.count < 12 || !result.page) && aspect > 1.4) {
-          const alreadyRegistered = getRegistered?.() ?? [];
-          const landscape = await recognizeLandscape(preview, jewels, worker, alreadyRegistered).catch(() => null);
+          const landscape = await recognizeLandscape(preview, jewels, worker, getRegistered ?? (() => [])).catch(() => null);
           if (landscape) {
             diagSteps.push(`Switch2モード: ${landscape.count}件${landscape.diag ? `（${landscape.diag}）` : ''}`);
             // Prefer landscape when count>=10: it's purpose-built for SW2 BOX UI;
