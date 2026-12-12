@@ -146,31 +146,31 @@ window.wildsJewelOcr = (() => {
     // threshold values (e.g. 環境珠 only appears at 140, 耐爆珠 best at 150).
     const allRows = new Map();
     let page = '';
-    let diagText = '';
+    const thrLog = [];
     for (const psm of [PSM.SINGLE_COLUMN, PSM.SPARSE_TEXT]) {
       await namesWorker.setParameters({tessedit_pageseg_mode: psm});
       for (const thr of [150, 140, 130]) {
         const src = isolateText(panelCanvas, thr);
         const text = (await namesWorker.recognize(src)).data.text.trim();
-        if (!text) continue;
-        if (!diagText) diagText = text;
+        if (!text) { thrLog.push(`${psm === PSM.SINGLE_COLUMN ? 'C' : 'S'}${thr}:空`); continue; }
+        const before = allRows.size;
         const r = parse(text, jewels);
         for (const [name, count] of r.rowsMap) {
           if (!allRows.has(name)) allRows.set(name, count);
         }
         if (!page && r.page) page = r.page;
+        thrLog.push(`${psm === PSM.SINGLE_COLUMN ? 'C' : 'S'}${thr}:+${allRows.size - before}`);
         if (allRows.size >= 12 && page) break;
       }
       if (allRows.size >= 12 && page) break;
     }
     const count = allRows.size;
     const rows = [...allRows].map(([name, c]) => `${name} ${c}`).join('\n');
-    const sample = (diagText || '(なし)').replace(/\s+/g, ' ').slice(0, 80);
     const diagParts = [];
     if (!page) diagParts.push('ページ番号未検出');
     diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight} 輝度:${dbgLum}`);
-    diagParts.push(`OCR: "${sample}"`);
-    return {rows, page, count, diag: diagParts.join(' / ')};
+    diagParts.push(thrLog.join(' / '));
+    return {rows, page, count, diag: diagParts.join(' | ')};
   }
 
   async function recognizePortrait(image, jewels, namesWorker) {
@@ -324,9 +324,9 @@ window.wildsJewelOcr = (() => {
         }
         rowsInput.value = result.rows;
         pageInput.value = result.page;
-        const diagInfo = result.count === 0 ? ` ［診断: ${diagSteps.join(' / ')}］` : '';
+        const diagInfo = diagSteps.length ? ` ［診断: ${diagSteps.join(' / ')}］` : '';
         status.textContent = result.count ?
-          `${result.count}種類を読み取りました。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}写真と照らし合わせ、抜け・誤読を修正してから保存してください。` :
+          `${result.count}種類を読み取りました。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}写真と照らし合わせ、抜け・誤読を修正してから保存してください。${result.count < 12 ? diagInfo : ''}` :
           `装飾品名と所持数の組を読み取れませんでした。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}${diagInfo}画像を見ながら入力できます。`;
       } catch {
         status.textContent = '画像を解析できませんでした。表示された画像を見ながら入力できます。';
