@@ -115,38 +115,43 @@ window.wildsJewelOcr = (() => {
     return canvas;
   }
 
+  function invertCanvas(src) {
+    // Invert colors via drawImage + CSS filter (avoids putImageData quirks on iOS).
+    const out = document.createElement('canvas');
+    out.width = src.width;
+    out.height = src.height;
+    const ctx = out.getContext('2d');
+    ctx.filter = 'invert(1) contrast(2)';
+    ctx.drawImage(src, 0, 0);
+    return out;
+  }
+
   async function recognizeLandscape(image, jewels, namesWorker) {
     const {PSM} = window.Tesseract;
     // Left panel: x=15–270, y=120–790 in 1920×1080 coords
     const panelCanvas = cropLandscape(image, 15, 120, 255, 670, 2);
     // Diagnostic: sample a pixel that should be bright (item text area)
     const dbgCtx = panelCanvas.getContext('2d');
-    const dbgPx = dbgCtx.getImageData(222, 202, 1, 1).data; // bright text pixel
+    const dbgPx = dbgCtx.getImageData(222, 202, 1, 1).data;
     const dbgLum = Math.round(0.299*dbgPx[0] + 0.587*dbgPx[1] + 0.114*dbgPx[2]);
     let best = {count: 0, rows: '', page: '', text: ''};
-    // Try different PSM modes and preprocessing combinations.
-    for (const psm of [PSM.SPARSE_TEXT, PSM.AUTO]) {
+    for (const psm of [PSM.SINGLE_COLUMN, PSM.AUTO, PSM.SPARSE_TEXT]) {
       await namesWorker.setParameters({tessedit_pageseg_mode: psm});
-      for (const pre of [150, 165, 130, 180, null]) {
-        const canvas = pre !== null ? isolateText(panelCanvas, pre) : panelCanvas;
-        const text = (await namesWorker.recognize(canvas)).data.text.trim();
-        if (!text && pre === null) {
-          // Raw canvas with auto-invert
-          await namesWorker.setParameters({tessedit_pageseg_mode: psm, tessedit_do_invert: '1'});
-          const invText = (await namesWorker.recognize(panelCanvas)).data.text.trim();
-          await namesWorker.setParameters({tessedit_pageseg_mode: psm, tessedit_do_invert: '0'});
-          if (invText) {
-            const r = parse(invText, jewels);
-            if (r.count > best.count || (!best.page && r.page)) best = {...r, text: invText};
-          }
-          continue;
-        }
+      // Try: CSS-filter inversion, isolateText thresholds, raw canvas
+      for (const getCanvas of [
+        () => invertCanvas(panelCanvas),
+        () => isolateText(panelCanvas, 150),
+        () => isolateText(panelCanvas, 165),
+        () => isolateText(panelCanvas, 130),
+        () => panelCanvas,
+      ]) {
+        const text = (await namesWorker.recognize(getCanvas())).data.text.trim();
         if (!text) continue;
         const r = parse(text, jewels);
         if (r.count > best.count || (!best.page && r.page)) best = {...r, text};
-        if (best.count >= 12 && best.page) break;
+        if (best.count >= 10 && best.page) break;
       }
-      if (best.count >= 12 && best.page) break;
+      if (best.count >= 10 && best.page) break;
     }
     const sample = (best.text || '(なし)').replace(/\s+/g, ' ').slice(0, 80);
     const diagParts = [];
