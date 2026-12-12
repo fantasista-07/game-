@@ -121,6 +121,16 @@ window.wildsInventorySync = (() => {
         });
         return true;
       },
+      async resetJewels() {
+        if (!user) return false;
+        await run(async () => {
+          const {error} = await client.from('wilds_inventory').delete().eq('owner_id', user.id);
+          if (error) throw error;
+          apply({}, []);
+          status.textContent = '装飾品データを全て削除しました。';
+        });
+        return true;
+      },
     };
   }
   return {mount, entriesFor};

@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 35;
+  const VERSION = 36;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -521,7 +521,7 @@ window.wildsJewelOcr = (() => {
       save.textContent = count ? `${count}件を保存` : '装飾品を保存';
     }
 
-    for (const input of [rowsInput, pageInput]) {
+    for (const input of [rowsInput, pageInput].filter(Boolean)) {
       input.addEventListener('input', () => {
         saveStatus.textContent = '';
         updateDraft();

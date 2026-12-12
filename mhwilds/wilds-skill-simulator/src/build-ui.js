@@ -173,9 +173,6 @@
   jewelSelect.addEventListener('change', showJewelCount);
   const showJewelPages = () => {
     showJewelRoster();
-    const pages = (inventory.jewelPages || []).toSorted((a, b) => a.localeCompare(b, 'ja', {numeric: true}));
-    byId('jewel-registered-pages').textContent = pages.length ?
-      `登録済みページ　${pages.join('、')}` : '登録済みページなし';
   };
   let localJewels = {...inventory.jewels};
   let localPages = [...(inventory.jewelPages || [])];
@@ -276,6 +273,25 @@
     }
     else if (previous === undefined) delete inventory.jewels[id];
     else inventory.jewels[id] = previous;
+  });
+  byId('jewel-data-reset')?.addEventListener('click', async () => {
+    if (!confirm('保存済みの装飾品データを全て削除しますか？\n\nこの操作は元に戻せません。削除後、全ページを再スキャンして保存してください。')) return;
+    localJewels = {};
+    localPages = [];
+    inventory = {...inventory, jewels: {}, jewelPages: []};
+    try { localStorage.setItem(storageKey, JSON.stringify({...inventory})); } catch {}
+    showJewelCount();
+    showJewelPages();
+    const status = byId('jewel-bulk-status');
+    try {
+      if (await sync.resetJewels()) {
+        status.textContent = 'クラウドとローカルの装飾品データを全削除しました。全ページを再スキャンして保存してください。';
+      } else {
+        status.textContent = 'ローカルの装飾品データを全削除しました。全ページを再スキャンして保存してください。';
+      }
+    } catch {
+      status.textContent = 'ローカルは削除しました。クラウドの削除に失敗しました。もう一度お試しください。';
+    }
   });
   showJewelCount();
 
