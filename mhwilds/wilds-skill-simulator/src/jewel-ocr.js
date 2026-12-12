@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 29;
+  const VERSION = 30;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -380,17 +380,9 @@ window.wildsJewelOcr = (() => {
       }
       thrLog.push(`det:+${detAdded}(${detMatch || detRaw || '空'})`);
     }
-    // Reconcile: items detected outside per-row scan (full-panel/det:) → assign to first
-    // unmatched rowData slot (usually the cursor-highlighted row which per-row can't read).
-    if (rowData.length > 0) {
-      const rowNames = new Set(rowData.flatMap(r => r?.name ? [r.name] : []));
-      for (const [name, c] of allRows) {
-        if (!rowNames.has(name)) {
-          const idx = rowData.findIndex(r => !r?.name);
-          if (idx >= 0) rowData[idx] = {name, count: c, fromOther: true};
-        }
-      }
-    }
+    // Collect items that were detected but could not be positioned to a specific row.
+    const positioned = new Set(rowData.flatMap(r => r?.name ? [r.name] : []));
+    const unpositioned = [...allRows.entries()].filter(([name]) => !positioned.has(name));
     const count = allRows.size;
     const rows = [...allRows].map(([name, c]) => `${name} ${c}`).join('\n');
     const diagParts = [];
@@ -398,7 +390,7 @@ window.wildsJewelOcr = (() => {
     diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight} 輝度:${panelP98}${panelP98 < 150 ? '(補正済)' : ''}`);
     diagParts.push(thrLog.join(' / '));
     if (count < 12) diagParts.push(`検出済:[${[...allRows.keys()].map(n => n.replace(/(?:Ⅱ|Ⅲ|II|III)?【.*/, '')).join(',')}]`);
-    return {rows, page, count, diag: diagParts.join(' | '), rowData};
+    return {rows, page, count, diag: diagParts.join(' | '), rowData, unpositioned};
   }
 
   async function recognizePortrait(image, jewels, namesWorker) {
@@ -561,11 +553,15 @@ window.wildsJewelOcr = (() => {
           if (result.rowData?.length > 0) {
             rowConfirm.textContent = result.rowData.map((r, i) => {
               const pre = `行${String(i + 1).padStart(2, ' ')}`;
-              if (r?.name) return `${pre} ✓ ${r.name}${r.count > 1 ? ' ×' + r.count : ''}${r.fromOther ? '（選択中）' : ''}`;
+              if (r?.name) return `${pre} ✓ ${r.name}${r.count > 1 ? ' ×' + r.count : ''}`;
               const c = r?.candidates;
               if (c?.length) return `${pre} ？ ${c.map(n => n.replace(/【.*】/, '')).slice(0, 4).join(' or ')}`;
               return `${pre} ✗ ???`;
             }).join('\n');
+            if (result.unpositioned?.length > 0) {
+              const names = result.unpositioned.map(([n, c]) => `${n.replace(/【.*】/, '')}${c > 1 ? '×' + c : ''}`).join(' / ');
+              rowConfirm.textContent += `\n＜位置不明: ${names}＞`;
+            }
             rowConfirm.hidden = false;
           } else {
             rowConfirm.textContent = '';
