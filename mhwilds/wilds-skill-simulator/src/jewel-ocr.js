@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 33;
+  const VERSION = 34;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -200,7 +200,7 @@ window.wildsJewelOcr = (() => {
       const jewel = jewels.find(j => j.name === item.name) ??
         jewels.find(j => normalize(j.name) === normalize(item.name));
       const name = jewel?.name ?? matchName(item.name, jewels);
-      if (name && !rows.has(name)) rows.set(name, Math.max(1, item.count | 0));
+      if (name) rows.set(name, (rows.get(name) || 0) + Math.max(1, item.count | 0));
     }
     return {
       rows: [...rows].map(([n, cnt]) => `${n} ${cnt}`).join('\n'),
