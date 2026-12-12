@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 31;
+  const VERSION = 32;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -168,7 +168,7 @@ window.wildsJewelOcr = (() => {
     const base64 = c.toDataURL('image/jpeg', 0.92).split(',')[1];
     const prompt = 'この画像はモンスターハンターワイルズ（Switch 2）の装飾品BOX画面です。左側のリストに表示されている装飾品を全て読み取ってください。装飾品名は「研磨珠【１】」「匠珠Ⅱ【２】」「研鑽珠【１】」「閃光珠【１】」などの形式で、【】内の数字はスロットサイズ、Ⅱ/Ⅲは強化段階を示します。各行右端の数字が所持数です。リストの全項目を返してください。';
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
       {method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
           contents: [{parts: [
