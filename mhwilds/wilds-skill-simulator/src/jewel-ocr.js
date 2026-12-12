@@ -89,7 +89,7 @@ window.wildsJewelOcr = (() => {
     });
     const exact = entries.filter(e => e.stem === stem);
     if (exact.length === 1) return exact[0].name;
-    if (stem.length >= 4) {
+    if (stem.length >= 3) {
       const fuzzy = entries.filter(e => levenshtein(e.stem, stem) <= 1);
       if (fuzzy.length === 1) return fuzzy[0].name;
     }
@@ -132,10 +132,11 @@ window.wildsJewelOcr = (() => {
       Math.round(120 * sc), Math.round(215 * sc), 1, 1).data;
     const dbgLum = Math.round(0.299*dbgPx[0] + 0.587*dbgPx[1] + 0.114*dbgPx[2]);
 
-    // Pre-crop to the left panel (x=15–270, y=120–790 in 1920×1080 coords).
+    // Pre-crop to the left panel (x=15–270, y=120–940 in 1920×1080 coords).
+    // Height 820 covers all 12 item rows (items 11–12 sit near y=820–880).
     // Avoids the {rectangle} parameter, which appears unreliable on iOS Safari.
     const panelX = Math.round(15 * sc), panelY = Math.round(120 * sc);
-    const panelW = Math.round(255 * sc), panelH = Math.round(670 * sc);
+    const panelW = Math.round(255 * sc), panelH = Math.round(820 * sc);
     const panelCanvas = document.createElement('canvas');
     panelCanvas.width = panelW;
     panelCanvas.height = panelH;
