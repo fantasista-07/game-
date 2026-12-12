@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 12;
+  const VERSION = 13;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -151,9 +151,9 @@ window.wildsJewelOcr = (() => {
     const panelX = Math.round(15 * sc), panelY = Math.round(120 * sc);
     const panelW = Math.round(255 * sc), panelH = Math.round(820 * sc);
     const panelCanvas = document.createElement('canvas');
-    panelCanvas.width = panelW;
-    panelCanvas.height = panelH;
-    panelCanvas.getContext('2d').drawImage(fullCanvas, panelX, panelY, panelW, panelH, 0, 0, panelW, panelH);
+    panelCanvas.width = panelW * 2;
+    panelCanvas.height = panelH * 2;
+    panelCanvas.getContext('2d').drawImage(fullCanvas, panelX, panelY, panelW, panelH, 0, 0, panelW * 2, panelH * 2);
 
     // Accumulate items from multiple thresholds — different rows show up at different
     // threshold values (e.g. 環境珠 only appears at 140, 耐爆珠 best at 150).
