@@ -140,6 +140,8 @@ window.wildsJewelOcr = (() => {
       await numbersWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_CHAR, tessedit_char_whitelist: '0123456789'});
       const rows = new Map();
       let countFail = 0;
+      let nameFail = 0;
+      const rawSamples = [];
       for (let row = 0; row < layout.rows; row++) {
         const nameY = layout.name[1] + row * layout.step;
         const countY = layout.count[1] + row * layout.step;
@@ -149,6 +151,7 @@ window.wildsJewelOcr = (() => {
           recognize(namesWorker, isolateText(nameCrop, 165)),
           recognize(numbersWorker, isolateText(countCrop, 160)),
         ]);
+        if (rawSamples.length < 2) rawSamples.push(`[${row}]名="${firstName}"数="${count}"`);
         for (const threshold of [145, 175, 185]) {
           if (/^\d{1,2}$/.test(count)) break;
           count = await recognize(numbersWorker, isolateText(countCrop, threshold));
@@ -161,10 +164,13 @@ window.wildsJewelOcr = (() => {
         }
         if (!name) name = matchName(await recognize(namesWorker, nameCrop), jewels);
         if (name && !rows.has(name)) rows.set(name, Number(count));
+        else if (!name) nameFail++;
       }
       const diagParts = [];
       if (!page) diagParts.push('ページ番号未検出');
-      if (countFail) diagParts.push(`数量読取失敗 ${countFail}行`);
+      if (countFail) diagParts.push(`数量失敗 ${countFail}行`);
+      if (nameFail && !countFail) diagParts.push(`名前不一致 ${nameFail}行`);
+      if (rawSamples.length) diagParts.push(`OCR: ${rawSamples.join(' ')}`);
       diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight}`);
       return {rows: [...rows].map(([name, count]) => `${name} ${count}`).join('\n'),
         page, count: rows.size, diag: diagParts.join(' / ')};
