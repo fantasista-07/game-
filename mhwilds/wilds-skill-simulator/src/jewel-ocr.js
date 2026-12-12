@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 7;
+  const VERSION = 8;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -177,13 +177,14 @@ window.wildsJewelOcr = (() => {
       }
       if (allRows.size >= 12 && page) break;
     }
-    // Fallback: read selected item name from the detail panel (center screen).
+    // Fallback: read selected item name from the center+right panel area.
     // The list row for the cursor-highlighted item is unreadable (near-zero contrast),
-    // but its name appears large in the center panel at x≈630-990, y≈100-150 (1920×1080).
+    // but its name appears in the center panel (x≈270-990, y≈90-150 in 1920×1080).
+    // The name position varies by page, so we scan the full width.
     // Count is unknown from this region so we default to 1.
     if (allRows.size < 12) {
-      const detX = Math.round(630 * sc), detY = Math.round(100 * sc);
-      const detW = Math.round(360 * sc), detH = Math.round(50 * sc);
+      const detX = Math.round(270 * sc), detY = Math.round(90 * sc);
+      const detW = Math.round(720 * sc), detH = Math.round(60 * sc);
       const detCanvas = document.createElement('canvas');
       detCanvas.width = detW * 2;
       detCanvas.height = detH * 2;
