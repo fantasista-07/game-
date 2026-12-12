@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 14;
+  const VERSION = 15;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -178,8 +178,8 @@ window.wildsJewelOcr = (() => {
       if (allRows.size >= 12 && page) break;
     }
     // Dedicated page-number pass: scan «○○ N/M » strip at the bottom of the left panel
-    // (y≈700-800 in 1920×1080). The header strip (y=10-120) was wrong — the indicator
-    // is at the bottom, not the top.
+    // (y≈700-800 in 1920×1080). Try multiple thresholds; also match N/M directly
+    // rather than relying on parse() alone (parse() returns '' when >1 match found).
     if (!page) {
       const pgX = 0, pgY = Math.round(690 * sc);
       const pgW = Math.round(280 * sc), pgH = Math.round(100 * sc);
@@ -187,9 +187,16 @@ window.wildsJewelOcr = (() => {
       pgCanvas.width = pgW * 2; pgCanvas.height = pgH * 2;
       pgCanvas.getContext('2d').drawImage(fullCanvas, pgX, pgY, pgW, pgH, 0, 0, pgW * 2, pgH * 2);
       await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SPARSE_TEXT});
-      const pgText = (await namesWorker.recognize(pgCanvas)).data.text;
-      const pgPage = parse(pgText, jewels).page;
-      if (pgPage) page = pgPage;
+      for (const pgSrc of [pgCanvas, isolateText(pgCanvas, 150), isolateText(pgCanvas, 130)]) {
+        const pgText = (await namesWorker.recognize(pgSrc)).data.text;
+        const direct = pgText.normalize('NFKC').match(/(\d{1,2})\s*[/／]\s*(\d{1,2})/);
+        if (direct) {
+          const n = Number(direct[1]), tot = Number(direct[2]);
+          if (n > 0 && n <= tot && tot <= 20) { page = `${n}/${tot}`; break; }
+        }
+        const pgPage = parse(pgText, jewels).page;
+        if (pgPage) { page = pgPage; break; }
+      }
     }
     // Fallback: read selected item name from the center+right panel area.
     // The list row for the cursor-highlighted item is unreadable (near-zero contrast),
