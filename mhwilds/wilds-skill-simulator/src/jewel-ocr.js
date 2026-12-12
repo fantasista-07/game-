@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 11;
+  const VERSION = 12;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -229,6 +229,7 @@ window.wildsJewelOcr = (() => {
     if (!page) diagParts.push('ページ番号未検出');
     diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight} 輝度:${dbgLum}`);
     diagParts.push(thrLog.join(' / '));
+    if (count < 12) diagParts.push(`検出済:[${[...allRows.keys()].map(n => n.replace(/(?:Ⅱ|Ⅲ|II|III)?【.*/, '')).join(',')}]`);
     return {rows, page, count, diag: diagParts.join(' | ')};
   }
 
