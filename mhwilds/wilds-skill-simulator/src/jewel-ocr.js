@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 16;
+  const VERSION = 17;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -168,9 +168,9 @@ window.wildsJewelOcr = (() => {
     const panelX = Math.round(15 * sc), panelY = Math.round(120 * sc);
     const panelW = Math.round(255 * sc), panelH = Math.round(820 * sc);
     const panelCanvas = document.createElement('canvas');
-    panelCanvas.width = panelW * 2;
-    panelCanvas.height = panelH * 2;
-    panelCanvas.getContext('2d').drawImage(fullCanvas, panelX, panelY, panelW, panelH, 0, 0, panelW * 2, panelH * 2);
+    panelCanvas.width = panelW * 3;
+    panelCanvas.height = panelH * 3;
+    panelCanvas.getContext('2d').drawImage(fullCanvas, panelX, panelY, panelW, panelH, 0, 0, panelW * 3, panelH * 3);
 
     // Accumulate items from multiple thresholds — different rows show up at different
     // threshold values (e.g. 環境珠 only appears at 140, 耐爆珠 best at 150).
@@ -387,7 +387,10 @@ window.wildsJewelOcr = (() => {
           const landscape = await recognizeLandscape(preview, jewels, worker).catch(() => null);
           if (landscape) {
             diagSteps.push(`Switch2モード: ${landscape.count}件${landscape.diag ? `（${landscape.diag}）` : ''}`);
-            result = landscape.count > result.count ? {...landscape, page: landscape.page || result.page} : {...result, page: result.page || landscape.page};
+            // Prefer landscape when count>=10: it's purpose-built for SW2 BOX UI;
+            // the full-image SPARSE_TEXT scan can include false positives from skill text.
+            const preferLandscape = landscape.count >= 10 || landscape.count > result.count;
+            result = preferLandscape ? {...landscape, page: landscape.page || result.page} : {...result, page: result.page || landscape.page};
           }
         }
         if ((result.count < 6 || !result.page) && aspect > 1.1) {
