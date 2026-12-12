@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 38;
+  const VERSION = 39;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -755,6 +755,7 @@ window.wildsJewelOcr = (() => {
 
     async function fileToImages(file) {
       const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+
       if (isPdf) {
         await loadPdfJs();
         const arrayBuffer = await file.arrayBuffer();
@@ -783,9 +784,16 @@ window.wildsJewelOcr = (() => {
     }
 
     fileInput?.addEventListener('change', async () => {
-      const files = [...(fileInput.files || [])].filter(f =>
-        f.type.startsWith('image/') || f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
-      if (!files.length || busy) return;
+      const files = [...(fileInput.files || [])].filter(f => {
+        if (f.type.startsWith('image/') || f.type === 'application/pdf') return true;
+        const name = f.name.toLowerCase();
+        return /\.(png|jpg|jpeg|gif|webp|heic|heif|bmp|pdf)$/.test(name);
+      });
+      if (busy) return;
+      if (!files.length) {
+        status.textContent = '対応形式のファイルが選択されませんでした（PNG/JPG/PDF）。';
+        return;
+      }
       busy = true;
       saveStatus.textContent = '';
       if (rowConfirm) { rowConfirm.textContent = ''; rowConfirm.hidden = true; }

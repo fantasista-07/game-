@@ -269,22 +269,25 @@
     else inventory.jewels[id] = previous;
   });
   byId('jewel-data-reset')?.addEventListener('click', async () => {
-    if (!confirm('保存済みの装飾品データを全て削除しますか？\n\nこの操作は元に戻せません。削除後、全ページを再スキャンして保存してください。')) return;
-    localJewels = {};
-    localPages = [];
-    inventory = {...inventory, jewels: {}, jewelPages: []};
-    try { localStorage.setItem(storageKey, JSON.stringify({...inventory})); } catch {}
-    showJewelCount();
-    showJewelPages();
-    const status = byId('jewel-bulk-status');
-    try {
-      if (await sync.resetJewels()) {
-        status.textContent = 'クラウドとローカルの装飾品データを全削除しました。全ページを再スキャンして保存してください。';
-      } else {
-        status.textContent = 'ローカルの装飾品データを全削除しました。全ページを再スキャンして保存してください。';
+    if (!confirm('保存済みの装飾品データを全て削除しますか？\n\n※護石・スキル設定は影響なし。装飾品の所持数のみ削除されます。\nこの操作は元に戻せません。')) return;
+    const statusEl = byId('jewel-bulk-status');
+    if (sync.active()) {
+      statusEl.textContent = 'クラウドのデータを削除中…';
+      try {
+        await sync.resetJewels();
+        try { localStorage.setItem(storageKey, JSON.stringify({...inventory})); } catch {}
+        statusEl.textContent = 'クラウドとローカルの装飾品データを全削除しました。全ページを再スキャンして保存してください。';
+      } catch {
+        statusEl.textContent = 'クラウドの削除に失敗しました。同期が終わってから再度お試しください。';
       }
-    } catch {
-      status.textContent = 'ローカルは削除しました。クラウドの削除に失敗しました。もう一度お試しください。';
+    } else {
+      localJewels = {};
+      localPages = [];
+      inventory = {...inventory, jewels: {}, jewelPages: []};
+      try { localStorage.setItem(storageKey, JSON.stringify({...inventory})); } catch {}
+      showJewelCount();
+      showJewelPages();
+      statusEl.textContent = 'ローカルの装飾品データを全削除しました。全ページを再スキャンして保存してください。';
     }
   });
   showJewelCount();
