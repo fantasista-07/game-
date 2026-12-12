@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 9;
+  const VERSION = 10;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -189,7 +189,7 @@ window.wildsJewelOcr = (() => {
       detCanvas.width = detW * 2;
       detCanvas.height = detH * 2;
       detCanvas.getContext('2d').drawImage(fullCanvas, detX, detY, detW, detH, 0, 0, detW * 2, detH * 2);
-      let detAdded = 0, detRaw = '';
+      let detAdded = 0, detRaw = '', detMatch = '';
       for (const [detPsm, detThr] of [[PSM.SINGLE_LINE, 130], [PSM.SPARSE_TEXT, 130], [PSM.SINGLE_LINE, 150], [PSM.SINGLE_LINE, 110]]) {
         await namesWorker.setParameters({tessedit_pageseg_mode: detPsm});
         const detText = (await namesWorker.recognize(isolateText(detCanvas, detThr))).data.text.trim();
@@ -201,13 +201,14 @@ window.wildsJewelOcr = (() => {
           }
           if (allRows.size === before) {
             const direct = matchName(detText, jewels);
+            if (!detMatch) detMatch = direct ? `✓${direct}` : `✗${detText.replace(/\s+/g, '').slice(0, 10)}`;
             if (direct && !allRows.has(direct)) allRows.set(direct, 1);
           }
           detAdded = allRows.size - before;
           if (detAdded > 0) break;
         }
       }
-      thrLog.push(`det:+${detAdded}(${detRaw || '空'})`);
+      thrLog.push(`det:+${detAdded}(${detMatch || detRaw || '空'})`);
     }
     const count = allRows.size;
     const rows = [...allRows].map(([name, c]) => `${name} ${c}`).join('\n');
