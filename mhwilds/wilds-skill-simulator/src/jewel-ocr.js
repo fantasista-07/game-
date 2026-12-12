@@ -255,7 +255,9 @@ window.wildsJewelOcr = (() => {
       const detectedNames = new Set(allRows.keys());
       const alreadySet = new Set(alreadyRegistered);
       const remaining = jewels.filter(j => !detectedNames.has(j.name) && !alreadySet.has(j.name));
-      thrLog.push(`消去法診断:登録${alreadyRegistered.length}件/残${remaining.length}件`);
+      const firstName = [...detectedNames][0] ?? '';
+      const inList = jewels.some(j => j.name === firstName);
+      thrLog.push(`消去法診断:登録${alreadyRegistered.length}件/残${remaining.length}件/先頭=${firstName.replace(/【.*】/,'[]')}inList:${inList}`);
       if (allRows.size < 12 && alreadyRegistered.length > 0 && remaining.length === 1) {
         allRows.set(remaining[0].name, 1);
         thrLog.push(`消去法:${remaining[0].name.replace(/【.*】/, '')}(要確認)`);

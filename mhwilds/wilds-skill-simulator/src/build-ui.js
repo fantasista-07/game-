@@ -192,7 +192,7 @@
   showJewelPages();
   const jewelNameById = new Map(jewels.map(j => [j.id, j.name]));
   window.wildsJewelOcr.mount(jewels, () =>
-    Object.keys(localJewels ?? {}).map(id => jewelNameById.get(id)).filter(Boolean)
+    Object.keys(inventory.jewels ?? {}).map(id => jewelNameById.get(id)).filter(Boolean)
   );
   byId('jewel-bulk-save').addEventListener('click', async () => {
     const status = byId('jewel-bulk-status');
