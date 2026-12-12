@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 26;
+  const VERSION = 27;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -235,36 +235,26 @@ window.wildsJewelOcr = (() => {
         rowCanvas.width = panelCanvas.width - iconW;
         rowCanvas.height = rowH;
         rowCanvas.getContext('2d').drawImage(panelCanvas, iconW, rowY, rowCanvas.width, rowH, 0, 0, rowCanvas.width, rowCanvas.height);
-        for (const thr of [150, 130]) {
+        let rowRaw = '';
+        let rowMatched = false;
+        for (const thr of [150, 130, 110]) {
           const src = isolateText(rowCanvas, thr);
           const text = (await namesWorker.recognize(src)).data.text.trim();
+          if (!rowRaw && text) rowRaw = text.replace(/\s+/g, '').slice(0, 12);
           // Strict parse: no no-bracket fallback to avoid false positives from noise
           const r = parse(text, jewels, {allowNoBracket: false});
           const name = [...r.rowsMap.keys()][0];
           if (name && !allRows.has(name)) {
             allRows.set(name, [...r.rowsMap.values()][0] ?? 1);
             thrLog.push(`行${row}@${thr}:${name.replace(/【.*】/, '')}`);
+            rowMatched = true;
             break;
           }
         }
+        if (!rowMatched) thrLog.push(`行${row}未:「${rowRaw || '空'}」`);
       }
     }
-    // Process of elimination: if exactly 1 unregistered-elsewhere item remains, auto-identify it.
-    // Works when alreadyRegistered covers all items except this page, and 11/12 were detected.
-    // Process of elimination: lazily fetch registered names (after OCR delay, Supabase may now be ready).
-    // Only check OCR-matchable jewels (those with 珠[N] name) to exclude irrelevant equipment entries.
-    if (allRows.size < 12) {
-      const alreadyRegistered = getRegistered();
-      const detectedNames = new Set(allRows.keys());
-      const alreadySet = new Set(alreadyRegistered);
-      const ocrJewels = jewels.filter(j => /^.*?珠(?:I{1,3})?\[[123]\]$/.test(normalize(j.name)));
-      const remaining = ocrJewels.filter(j => !detectedNames.has(j.name) && !alreadySet.has(j.name));
-      thrLog.push(`消去法診断:登録${alreadyRegistered.length}/残${remaining.length}/${ocrJewels.length}件`);
-      if (alreadyRegistered.length > 0 && remaining.length === 1) {
-        allRows.set(remaining[0].name, 1);
-        thrLog.push(`消去法:${remaining[0].name.replace(/【.*】/, '')}(要確認)`);
-      }
-    }
+
     // Dedicated page-number pass: scan «○○ N/M » strip at the bottom of the left panel
     // (y≈700-800 in 1920×1080). Try multiple thresholds; also match N/M directly
     // rather than relying on parse() alone (parse() returns '' when >1 match found).

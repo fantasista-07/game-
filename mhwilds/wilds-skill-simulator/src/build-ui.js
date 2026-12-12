@@ -184,6 +184,7 @@
     apply(jewels, pages) {
       const merged = [...new Set([...(localPages || []), ...pages])];
       localPages = merged;
+      localJewels = {...jewels, ...localJewels};
       inventory = {...inventory, jewels, jewelPages: merged};
       showJewelCount();
       showJewelPages();
