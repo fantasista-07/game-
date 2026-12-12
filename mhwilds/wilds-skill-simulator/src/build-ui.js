@@ -220,6 +220,11 @@
     const pages = match ? [`${Number(match[1])}/${Number(match[2])}`] : [];
     try {
       if (await sync.save(updated, pages)) {
+        const jewelPages = new Set(localPages || inventory.jewelPages || []);
+        for (const pageNumber of pages) jewelPages.add(pageNumber);
+        localPages = [...jewelPages];
+        inventory = {...inventory, jewelPages: localPages};
+        showJewelPages();
         status.textContent = `${counts.size}種類の所持数を同期しました。`;
         return;
       }
