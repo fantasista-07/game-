@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 19;
+  const VERSION = 20;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -102,9 +102,7 @@ window.wildsJewelOcr = (() => {
     const value = normalize(text).replace(/[({「]/g, '[').replace(/[•·]/g, '・').replace(/球/g, '珠');
     const stemClass = '[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}ー・]+珠';
     const candidate = value.match(new RegExp(`(${stemClass})[^\\[]*\\[+([123上])`, 'u')) ??
-      value.match(new RegExp(`^(${stemClass})[^0-9]{0,2}([123上])[^0-9]{0,2}$`, 'u')) ??
-      // 【 misread as digit '1': name + '1' + tier + optional rest (e.g. 閃光珠113 = 閃光珠【１】3)
-      value.match(new RegExp(`^(${stemClass})1([123])`, 'u'));
+      value.match(new RegExp(`^(${stemClass})[^0-9]{0,2}([123上])[^0-9]{0,2}$`, 'u'));
     if (!candidate) return;
     const [, stem, rawSize] = candidate;
     const size = rawSize === '上' ? '1' : rawSize;
