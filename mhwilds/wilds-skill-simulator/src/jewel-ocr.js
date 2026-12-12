@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 27;
+  const VERSION = 28;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -97,7 +97,7 @@ window.wildsJewelOcr = (() => {
     return dp[a.length][b.length];
   }
 
-  function matchName(text, jewels) {
+  function matchName(text, jewels, {registeredSet, detectedSet} = {}) {
     // 「 is iOS misread of 【; 上 is iOS misread of 1 in size position
     const value = normalize(text).replace(/[({「]/g, '[').replace(/[•·]/g, '・').replace(/球/g, '珠');
     const stemClass = '[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}ー・]+珠';
@@ -112,14 +112,25 @@ window.wildsJewelOcr = (() => {
     });
     const exact = entries.filter(e => e.stem === stem);
     if (exact.length === 1) return exact[0].name;
+    const ctx = (registeredSet || detectedSet) ?
+      (e => !registeredSet?.has(e.name) && !detectedSet?.has(e.name)) : null;
     if (stem.length >= 3) {
       const fuzzy = entries.filter(e => levenshtein(e.stem, stem) <= 1);
       if (fuzzy.length === 1) return fuzzy[0].name;
+      // Disambiguation: if ambiguous, exclude already-registered or already-detected items
+      if (fuzzy.length > 1 && ctx) {
+        const unaccounted = fuzzy.filter(ctx);
+        if (unaccounted.length === 1) return unaccounted[0].name;
+      }
     }
     // Longer OCR stems (4+ chars) allow one extra edit — iOS garbles kanji into 2 chars
     if (stem.length >= 4) {
       const fuzzy2 = entries.filter(e => levenshtein(e.stem, stem) <= 2);
       if (fuzzy2.length === 1) return fuzzy2[0].name;
+      if (fuzzy2.length > 1 && ctx) {
+        const unaccounted = fuzzy2.filter(ctx);
+        if (unaccounted.length === 1) return unaccounted[0].name;
+      }
     }
   }
 
@@ -237,21 +248,43 @@ window.wildsJewelOcr = (() => {
         rowCanvas.getContext('2d').drawImage(panelCanvas, iconW, rowY, rowCanvas.width, rowH, 0, 0, rowCanvas.width, rowCanvas.height);
         let rowRaw = '';
         let rowMatched = false;
+        const rowTexts = [];
         for (const thr of [150, 130, 110]) {
           const src = isolateText(rowCanvas, thr);
           const text = (await namesWorker.recognize(src)).data.text.trim();
+          rowTexts.push(text);
           if (!rowRaw && text) rowRaw = text.replace(/\s+/g, '').slice(0, 12);
           // Strict parse: no no-bracket fallback to avoid false positives from noise
           const r = parse(text, jewels, {allowNoBracket: false});
           const name = [...r.rowsMap.keys()][0];
-          if (name && !allRows.has(name)) {
-            allRows.set(name, [...r.rowsMap.values()][0] ?? 1);
-            thrLog.push(`行${row}@${thr}:${name.replace(/【.*】/, '')}`);
+          if (name) {
+            if (!allRows.has(name)) {
+              allRows.set(name, [...r.rowsMap.values()][0] ?? 1);
+              thrLog.push(`行${row}@${thr}:${name.replace(/【.*】/, '')}`);
+            }
             rowMatched = true;
             break;
           }
         }
-        if (!rowMatched) thrLog.push(`行${row}未:「${rowRaw || '空'}」`);
+        if (!rowMatched) {
+          // Disambiguation pass: when fuzzy matching is ambiguous, use registration context
+          // to exclude items already registered (on other pages) and narrow to 1 candidate.
+          const registered = getRegistered();
+          if (registered.length > 0) {
+            const registeredSet = new Set(registered);
+            const detectedSet = new Set(allRows.keys());
+            for (const text of rowTexts) {
+              const name = matchName(text, jewels, {registeredSet, detectedSet});
+              if (name && !allRows.has(name)) {
+                allRows.set(name, 1);
+                thrLog.push(`行${row}@曖昧:${name.replace(/【.*】/, '')}`);
+                rowMatched = true;
+                break;
+              }
+            }
+          }
+          if (!rowMatched) thrLog.push(`行${row}未:「${rowRaw || '空'}」`);
+        }
       }
     }
 
