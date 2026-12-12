@@ -154,7 +154,7 @@ window.wildsJewelOcr = (() => {
     const thrLog = [];
     for (const psm of [PSM.SINGLE_COLUMN, PSM.SPARSE_TEXT]) {
       await namesWorker.setParameters({tessedit_pageseg_mode: psm});
-      for (const thr of [150, 140, 130]) {
+      for (const thr of [150, 145, 130, 120]) {
         const src = isolateText(panelCanvas, thr);
         const text = (await namesWorker.recognize(src)).data.text.trim();
         if (!text) { thrLog.push(`${psm === PSM.SINGLE_COLUMN ? 'C' : 'S'}${thr}:空`); continue; }
