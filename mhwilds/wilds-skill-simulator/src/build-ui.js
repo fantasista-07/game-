@@ -182,7 +182,9 @@
   const sync = window.wildsInventorySync.mount({
     getLocal: () => ({jewels: localJewels, pages: localPages}),
     apply(jewels, pages) {
-      inventory = {...inventory, jewels, jewelPages: pages};
+      const merged = [...new Set([...(localPages || []), ...pages])];
+      localPages = merged;
+      inventory = {...inventory, jewels, jewelPages: merged};
       showJewelCount();
       showJewelPages();
     },
@@ -225,6 +227,7 @@
         localPages = [...jewelPages];
         inventory = {...inventory, jewelPages: localPages};
         showJewelPages();
+        try { localStorage.setItem(storageKey, JSON.stringify({...inventory, jewels: localJewels, jewelPages: localPages})); } catch {}
         status.textContent = `${counts.size}種類の所持数を同期しました。`;
         return;
       }
