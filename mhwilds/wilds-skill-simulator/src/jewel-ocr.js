@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 30;
+  const VERSION = 31;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -156,6 +156,57 @@ window.wildsJewelOcr = (() => {
       if (fuzzy2.length > 0) return fuzzy2.map(e => e.name);
     }
     return [];
+  }
+
+
+  async function recognizeWithGemini(image, jewels, apiKey) {
+    const sc = Math.min(1, 1920 / Math.max(image.naturalWidth, image.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(image.naturalWidth * sc);
+    c.height = Math.round(image.naturalHeight * sc);
+    c.getContext('2d').drawImage(image, 0, 0, c.width, c.height);
+    const base64 = c.toDataURL('image/jpeg', 0.92).split(',')[1];
+    const prompt = 'この画像はモンスターハンターワイルズ（Switch 2）の装飾品BOX画面です。左側のリストに表示されている装飾品を全て読み取ってください。装飾品名は「研磨珠【１】」「匠珠Ⅱ【２】」「研鑽珠【１】」「閃光珠【１】」などの形式で、【】内の数字はスロットサイズ、Ⅱ/Ⅲは強化段階を示します。各行右端の数字が所持数です。リストの全項目を返してください。';
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+      {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          contents: [{parts: [
+            {inlineData: {mimeType: 'image/jpeg', data: base64}},
+            {text: prompt}
+          ]}],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {type: 'ARRAY', items: {
+              type: 'OBJECT',
+              properties: {name: {type: 'STRING'}, count: {type: 'INTEGER'}},
+              required: ['name', 'count']
+            }}
+          }
+        })
+      }
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(`Gemini ${res.status}: ${err?.error?.message ?? res.statusText}`);
+    }
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) throw new Error('Gemini: レスポンスが空です');
+    const items = JSON.parse(text);
+    const rows = new Map();
+    for (const item of items) {
+      if (!item?.name) continue;
+      const jewel = jewels.find(j => j.name === item.name) ??
+        jewels.find(j => normalize(j.name) === normalize(item.name));
+      const name = jewel?.name ?? matchName(item.name, jewels);
+      if (name && !rows.has(name)) rows.set(name, Math.max(1, item.count | 0));
+    }
+    return {
+      rows: [...rows].map(([n, cnt]) => `${n} ${cnt}`).join('\n'),
+      rowsMap: rows, count: rows.size, page: '',
+      rowData: null, unpositioned: null, source: 'gemini'
+    };
   }
 
   const portraitLayouts = [
@@ -477,6 +528,26 @@ window.wildsJewelOcr = (() => {
       });
     }
     updateDraft();
+
+    // Gemini API key management
+    const geminiInput = get('gemini-key-input');
+    const geminiSave = get('gemini-key-save');
+    const geminiClear = get('gemini-key-clear');
+    const geminiKeyStatus = get('gemini-key-status');
+    if (geminiInput) {
+      const saved = localStorage.getItem('geminiApiKey');
+      if (saved) { geminiInput.value = saved; if (geminiKeyStatus) geminiKeyStatus.textContent = 'APIキー設定済 ✓'; }
+    }
+    geminiSave?.addEventListener('click', () => {
+      const key = geminiInput?.value.trim();
+      if (key) { localStorage.setItem('geminiApiKey', key); if (geminiKeyStatus) geminiKeyStatus.textContent = 'APIキー保存済 ✓'; }
+    });
+    geminiClear?.addEventListener('click', () => {
+      localStorage.removeItem('geminiApiKey');
+      if (geminiInput) geminiInput.value = '';
+      if (geminiKeyStatus) geminiKeyStatus.textContent = 'APIキー削除済';
+    });
+
     let url;
     paste.addEventListener('beforeinput', event => event.preventDefault());
     paste.addEventListener('paste', async event => {
@@ -493,7 +564,7 @@ window.wildsJewelOcr = (() => {
       rowsInput.value = pageInput.value = saveStatus.textContent = '';
       if (rowConfirm) { rowConfirm.textContent = ''; rowConfirm.hidden = true; }
       updateDraft();
-      status.textContent = '装飾品とページ番号を読み取り中…';
+      status.textContent = '解析中…';
       let worker;
       try {
         if (url) URL.revokeObjectURL(url);
@@ -502,55 +573,83 @@ window.wildsJewelOcr = (() => {
         preview.hidden = false;
         await preview.decode();
         const height = preview.naturalHeight;
-        const scale = Math.min(1, 2400 / height);
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(preview.naturalWidth * scale);
-        canvas.height = Math.round(height * scale);
-        canvas.getContext('2d').drawImage(preview, 0, 0, preview.naturalWidth, height, 0, 0, canvas.width, canvas.height);
-        await window.wildsCharmOcr.loadOcr();
-        worker = await window.Tesseract.createWorker('jpn', 1);
-        await worker.setParameters({tessedit_pageseg_mode: window.Tesseract.PSM.SPARSE_TEXT});
-        let result = parse((await worker.recognize(canvas)).data.text, jewels);
         const aspect = preview.naturalWidth / height;
-        const diagSteps = [`SPARSE_TEXT: ${result.count}件`];
-        if ((result.count < 12 || !result.page) && aspect >= 0.45 && aspect <= 0.90) {
-          const portrait = await recognizePortrait(preview, jewels, worker).catch(() => null);
-          if (portrait) {
-            diagSteps.push(`縦モード: ${portrait.count}件`);
-            result = portrait.count > result.count ? portrait : {...result, page: result.page || portrait.page};
+        const diagSteps = [];
+        let result = {rows: '', rowsMap: new Map(), count: 0, page: ''};
+        let geminiDone = false;
+
+        // Try Gemini Vision first if API key is configured
+        const geminiApiKey = localStorage.getItem('geminiApiKey');
+        if (geminiApiKey) {
+          status.textContent = 'Gemini AIで解析中…';
+          try {
+            const gr = await recognizeWithGemini(preview, jewels, geminiApiKey);
+            if (gr.count >= 1) {
+              result = gr;
+              diagSteps.push(`Gemini: ${gr.count}件`);
+              geminiDone = true;
+            } else {
+              diagSteps.push('Gemini: 0件（フォールバック）');
+            }
+          } catch (e) {
+            diagSteps.push(`Gemini失敗: ${e.message.slice(0, 50)}`);
           }
+          if (!geminiDone) status.textContent = 'Tesseractで再試行中…';
         }
-        if ((result.count < 12 || !result.page) && aspect > 1.4) {
-          const landscape = await recognizeLandscape(preview, jewels, worker, getRegistered ?? (() => [])).catch(() => null);
-          if (landscape) {
-            diagSteps.push(`Switch2モード: ${landscape.count}件${landscape.diag ? `（${landscape.diag}）` : ''}`);
-            // Prefer landscape when count>=10: it's purpose-built for SW2 BOX UI;
-            // the full-image SPARSE_TEXT scan can include false positives from skill text.
-            const preferLandscape = landscape.count >= 10 || landscape.count > result.count;
-            result = preferLandscape ? {...landscape, page: landscape.page || result.page} : {...result, page: result.page || landscape.page};
-          }
-        }
-        if ((result.count < 6 || !result.page) && aspect > 1.1) {
-          const rScale = Math.min(1, 2400 / preview.naturalWidth);
-          const rCanvas = document.createElement('canvas');
-          rCanvas.width = Math.round(height * rScale);
-          rCanvas.height = Math.round(preview.naturalWidth * rScale);
-          const rCtx = rCanvas.getContext('2d');
-          rCtx.translate(rCanvas.width, 0);
-          rCtx.rotate(Math.PI / 2);
-          rCtx.scale(rScale, rScale);
-          rCtx.drawImage(preview, 0, 0);
+
+        if (!geminiDone) {
+          status.textContent = '装飾品とページ番号を読み取り中…';
+          const scale = Math.min(1, 2400 / height);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(preview.naturalWidth * scale);
+          canvas.height = Math.round(height * scale);
+          canvas.getContext('2d').drawImage(preview, 0, 0, preview.naturalWidth, height, 0, 0, canvas.width, canvas.height);
+          await window.wildsCharmOcr.loadOcr();
+          worker = await window.Tesseract.createWorker('jpn', 1);
           await worker.setParameters({tessedit_pageseg_mode: window.Tesseract.PSM.SPARSE_TEXT});
-          const rotated = parse((await worker.recognize(rCanvas)).data.text, jewels);
-          if (rotated.count > result.count || (!result.page && rotated.page)) {
-            diagSteps.push(`回転: ${rotated.count}件`);
-            result = rotated.count >= result.count ? rotated : {...result, page: result.page || rotated.page};
+          result = parse((await worker.recognize(canvas)).data.text, jewels);
+          diagSteps.push(`SPARSE_TEXT: ${result.count}件`);
+          if ((result.count < 12 || !result.page) && aspect >= 0.45 && aspect <= 0.90) {
+            const portrait = await recognizePortrait(preview, jewels, worker).catch(() => null);
+            if (portrait) {
+              diagSteps.push(`縦モード: ${portrait.count}件`);
+              result = portrait.count > result.count ? portrait : {...result, page: result.page || portrait.page};
+            }
+          }
+          if ((result.count < 12 || !result.page) && aspect > 1.4) {
+            const landscape = await recognizeLandscape(preview, jewels, worker, getRegistered ?? (() => [])).catch(() => null);
+            if (landscape) {
+              diagSteps.push(`Switch2モード: ${landscape.count}件${landscape.diag ? `（${landscape.diag}）` : ''}`);
+              const preferLandscape = landscape.count >= 10 || landscape.count > result.count;
+              result = preferLandscape ? {...landscape, page: landscape.page || result.page} : {...result, page: result.page || landscape.page};
+            }
+          }
+          if ((result.count < 6 || !result.page) && aspect > 1.1) {
+            const rScale = Math.min(1, 2400 / preview.naturalWidth);
+            const rCanvas = document.createElement('canvas');
+            rCanvas.width = Math.round(height * rScale);
+            rCanvas.height = Math.round(preview.naturalWidth * rScale);
+            const rCtx = rCanvas.getContext('2d');
+            rCtx.translate(rCanvas.width, 0);
+            rCtx.rotate(Math.PI / 2);
+            rCtx.scale(rScale, rScale);
+            rCtx.drawImage(preview, 0, 0);
+            await worker.setParameters({tessedit_pageseg_mode: window.Tesseract.PSM.SPARSE_TEXT});
+            const rotated = parse((await worker.recognize(rCanvas)).data.text, jewels);
+            if (rotated.count > result.count || (!result.page && rotated.page)) {
+              diagSteps.push(`回転: ${rotated.count}件`);
+              result = rotated.count >= result.count ? rotated : {...result, page: result.page || rotated.page};
+            }
           }
         }
         rowsInput.value = result.rows;
-        pageInput.value = result.page;
+        pageInput.value = geminiDone ? '' : result.page;
         if (rowConfirm) {
-          if (result.rowData?.length > 0) {
+          if (result.source === 'gemini' && result.rowsMap?.size > 0) {
+            rowConfirm.textContent = '【Gemini AI検出】\n' +
+              [...result.rowsMap.entries()].map(([n, cnt]) => `✓ ${n}${cnt > 1 ? ' ×' + cnt : ''}`).join('\n');
+            rowConfirm.hidden = false;
+          } else if (result.rowData?.length > 0) {
             rowConfirm.textContent = result.rowData.map((r, i) => {
               const pre = `行${String(i + 1).padStart(2, ' ')}`;
               if (r?.name) return `${pre} ✓ ${r.name}${r.count > 1 ? ' ×' + r.count : ''}`;
@@ -569,9 +668,10 @@ window.wildsJewelOcr = (() => {
           }
         }
         const diagInfo = diagSteps.length ? ` ［診断: ${diagSteps.join(' / ')}］` : '';
+        const pageInfo = !geminiDone && result.page ? `ページ ${result.page}。` : '';
         status.textContent = result.count ?
-          `${result.count}種類を読み取りました。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}写真と照らし合わせ、抜け・誤読を修正してから保存してください。${result.count < 12 ? diagInfo : ''} [v${VERSION}]` :
-          `装飾品名と所持数の組を読み取れませんでした。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}${diagInfo}画像を見ながら入力できます。 [v${VERSION}]`;
+          `${result.count}種類を読み取りました。${pageInfo}写真と照らし合わせ、抜け・誤読を修正してから保存してください。${result.count < 12 ? diagInfo : ''} [v${VERSION}]` :
+          `装飾品名と所持数の組を読み取れませんでした。${diagInfo}画像を見ながら入力できます。 [v${VERSION}]`;
       } catch {
         status.textContent = '画像を解析できませんでした。表示された画像を見ながら入力できます。';
       } finally {

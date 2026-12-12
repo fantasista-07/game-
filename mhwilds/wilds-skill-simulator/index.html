@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v30]</title>
+<title>ワイルズ 装備シミュレーター [OCR v31]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -89,7 +89,7 @@ thead { background: #e5eee7; }
 <script defer src="src/matchups.js"></script>
 <script defer src="src/build-search.js?v=2"></script>
 <script defer src="src/charm-ocr.js?v=2"></script>
-<script defer src="src/jewel-ocr.js?v=35"></script>
+<script defer src="src/jewel-ocr.js?v=36"></script>
 <script defer src="data/weapon-unlocks.js?v=2"></script>
 <script defer src="data/unlocks.js?v=6"></script>
 <script defer src="src/unlocks.js?v=4"></script>
@@ -102,7 +102,7 @@ thead { background: #e5eee7; }
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v30]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v31]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -308,6 +308,19 @@ thead { background: #e5eee7; }
 <h3>BOXの画像から登録</h3>
 <p>画像をコピーし、下の欄を長押しして「ペースト」を選びます。</p>
 <div id="jewel-image-paste" contenteditable="true" role="textbox" aria-label="装飾品BOXの画像を貼り付け">ここに画像をペースト</div>
+<details id="gemini-settings" style="margin:.5rem 0;font-size:.85rem">
+  <summary style="cursor:pointer;user-select:none;color:#3a6a5a">⚙ Gemini OCR設定（高精度・無料）</summary>
+  <div style="margin:.5rem 0;padding:.6rem .8rem;background:#f0f4ff;border-radius:.4rem;border:1px solid #c8d4f0">
+    <p style="margin:0 0 .4rem 0"><a href="https://aistudio.google.com" target="_blank" rel="noopener">Google AI Studio</a> でAPIキーを無料取得（Googleアカウントのみ・クレカ不要）</p>
+    <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">
+      <input type="password" id="gemini-key-input" placeholder="AIzaSy..." autocomplete="off"
+        style="flex:1;min-width:16rem;padding:.3rem .5rem;border:1px solid #aab;border-radius:.3rem;font-size:.9rem">
+      <button type="button" id="gemini-key-save" style="padding:.3rem .7rem">保存</button>
+      <button type="button" id="gemini-key-clear" style="padding:.3rem .7rem">削除</button>
+    </div>
+    <p id="gemini-key-status" style="margin:.3rem 0 0;font-size:.8rem;color:#555"></p>
+  </div>
+</details>
 <p id="jewel-ocr-status" role="status"></p>
 <pre id="jewel-ocr-rows" hidden style="font:0.78rem/1.5 monospace;background:#f4f8f4;border:1px solid #d0ddd0;border-radius:.4rem;padding:.6rem .8rem;margin:.4rem 0;white-space:pre;overflow-x:auto"></pre>
 <div class="jewel-review">
