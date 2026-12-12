@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v40]</title>
+<title>ワイルズ 装備シミュレーター [OCR v41]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -89,7 +89,7 @@ thead { background: #e5eee7; }
 <script defer src="src/matchups.js"></script>
 <script defer src="src/build-search.js?v=2"></script>
 <script defer src="src/charm-ocr.js?v=2"></script>
-<script defer src="src/jewel-ocr.js?v=45"></script>
+<script defer src="src/jewel-ocr.js?v=46"></script>
 <script defer src="data/weapon-unlocks.js?v=2"></script>
 <script defer src="data/unlocks.js?v=6"></script>
 <script defer src="src/unlocks.js?v=4"></script>
@@ -97,12 +97,12 @@ thead { background: #e5eee7; }
 <script defer src="src/current-equipment.js"></script>
 <script defer src="data/sync-config.js"></script>
 <script defer src="src/inventory-sync.js?v=2"></script>
-<script defer src="src/build-ui.js?v=15"></script>
+<script defer src="src/build-ui.js?v=16"></script>
 <script defer src="src/navigation.js"></script>
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v40]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v41]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -356,7 +356,7 @@ thead { background: #e5eee7; }
 <button type="button" id="jewel-reset-cancel" style="margin-left:.5rem;padding:.35rem .8rem;font:inherit;cursor:pointer;border:1px solid #aaa;background:white;border-radius:.3rem">キャンセル</button>
 <p id="jewel-reset-status" style="margin:.4rem 0 0;font-size:.85rem" role="status"></p>
 </div>
-<details><summary id="jewel-roster-summary">所持数の一覧</summary><ul id="jewel-roster" class="inventory-list"></ul></details>
+<details><summary id="jewel-roster-summary">所持数の一覧</summary><ul id="jewel-roster" class="inventory-list"></ul><p id="jewel-roster-status" role="status" style="font-size:.85rem;margin:.3rem 0 0"></p></details>
 <details><summary>1種類ずつ登録・修正</summary>
 <div class="filters">
 <label>装飾品 <select id="jewel"></select></label>

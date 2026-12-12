@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 40;
+  const VERSION = 41;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -520,12 +520,10 @@ window.wildsJewelOcr = (() => {
       save.textContent = count ? `${count}件を保存` : '装飾品を保存';
     }
 
-    for (const input of [rowsInput, pageInput].filter(Boolean)) {
-      input.addEventListener('input', () => {
-        saveStatus.textContent = '';
-        updateDraft();
-      });
-    }
+    rowsInput.addEventListener('input', () => {
+      saveStatus.textContent = '';
+      updateDraft();
+    });
     updateDraft();
 
     // Merge new OCR rows into existing textarea content (accumulate across pages)

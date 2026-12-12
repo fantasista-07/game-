@@ -158,7 +158,9 @@
       .sort((a, b) => a.name.localeCompare(b.name, 'ja'));
     byId('jewel-roster-summary').textContent = `所持数の一覧（${owned.length}種類）`;
     const list = byId('jewel-roster');
+    const rosterStatus = byId('jewel-roster-status');
     list.replaceChildren();
+    if (rosterStatus) rosterStatus.textContent = '';
     if (!owned.length) {
       const entry = document.createElement('li');
       entry.textContent = '所持数を登録した装飾品はありません。';
@@ -166,7 +168,38 @@
     }
     for (const jewel of owned) {
       const entry = document.createElement('li');
-      entry.textContent = `${jewel.name} × ${inventory.jewels[jewel.id]}`;
+      const count = inventory.jewels[jewel.id];
+      entry.append(`${jewel.name} × ${count} `);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '削除';
+      btn.style.cssText = 'font-size:.72rem;padding:.05rem .35rem;cursor:pointer;vertical-align:middle';
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        const id = jewel.id;
+        if (sync.active()) {
+          localJewels[id] = 0;
+          try {
+            await sync.save({[id]: 0}, []);
+            delete localJewels[id];
+            if (rosterStatus) rosterStatus.textContent = `${jewel.name} を削除しました。`;
+          } catch {
+            delete localJewels[id];
+            if (rosterStatus) rosterStatus.textContent = '削除できませんでした。再試行してください。';
+            btn.disabled = false;
+            return;
+          }
+        } else {
+          delete inventory.jewels[id];
+          delete localJewels[id];
+          inventory = {...inventory, jewels: {...inventory.jewels}};
+          try { localStorage.setItem(storageKey, JSON.stringify({...inventory})); } catch {}
+          if (rosterStatus) rosterStatus.textContent = `${jewel.name} を削除しました。`;
+        }
+        showJewelCount();
+        showJewelRoster();
+      });
+      entry.append(btn);
       list.append(entry);
     }
   }
