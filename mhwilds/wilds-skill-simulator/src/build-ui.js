@@ -212,15 +212,9 @@
       }
       counts.set(id, count);
     }
-    const page = byId('jewel-page').value.normalize('NFKC').trim();
-    const match = page.match(/^(\d{1,3})\s*\/\s*(\d{1,3})$/);
-    if (page && (!match || Number(match[1]) < 1 || Number(match[1]) > Number(match[2]))) {
-      status.textContent = 'ページ番号を「1/7」の形式で確認してください。';
-      return;
-    }
     const previous = inventory;
     const updated = Object.fromEntries(counts);
-    const pages = match ? [`${Number(match[1])}/${Number(match[2])}`] : [];
+    const pages = [];
     try {
       if (await sync.save(updated, pages)) {
         const jewelPages = new Set(localPages || inventory.jewelPages || []);
