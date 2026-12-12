@@ -10,11 +10,13 @@ window.wildsJewelOcr = (() => {
     const rows = new Map();
     let uncertain = 0;
     for (const [index, line] of lines.entries()) {
-      const entry = line.match(/^(.*?\[\s*[123]\s*\])\s*(\d{1,2})?$/);
+      // \]? — OCR often reads 】 as 1, so 耐爆珠[1] becomes 耐爆珠[11;
+      // making the bracket optional turns that extra 1 into the count digit.
+      const entry = line.match(/^(.*?\[\s*[123]\s*\]?)\s*(\d{1,2})?$/);
       if (!entry) continue;
       const name = names.get(normalize(entry[1])) ?? matchName(entry[1], jewels);
-      const count = entry[2] ?? lines[index + 1]?.match(/^\d{1,2}$/)?.[0];
-      if (!name || count === undefined || rows.has(name)) {
+      const count = entry[2] ?? lines[index + 1]?.match(/^\d{1,2}$/)?.[0] ?? '1';
+      if (!name || rows.has(name)) {
         uncertain++;
         continue;
       }
@@ -115,43 +117,36 @@ window.wildsJewelOcr = (() => {
     return canvas;
   }
 
-  // Direct crop+invert without intermediate willReadFrequently canvas.
-  // charm-ocr works without willReadFrequently; this mirrors that pattern.
-  function cropInvert(image, x, y, width, height, scale = 2, filter = 'invert(1) contrast(2)') {
-    const canvas = document.createElement('canvas');
-    const padding = 12;
-    canvas.width = width * scale + 2 * padding;
-    canvas.height = height * scale + 2 * padding;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.filter = filter;
-    ctx.drawImage(image,
-      x * image.naturalWidth / 1920, y * image.naturalHeight / 1080,
-      width * image.naturalWidth / 1920, height * image.naturalHeight / 1080,
-      padding, padding, width * scale, height * scale);
-    ctx.filter = 'none';
-    return canvas;
-  }
-
   async function recognizeLandscape(image, jewels, namesWorker) {
     const {PSM} = window.Tesseract;
-    // Diagnostic: check panel canvas pixel brightness
-    const dbgCanvas = cropLandscape(image, 15, 120, 255, 670, 2);
-    const dbgPx = dbgCanvas.getContext('2d').getImageData(222, 202, 1, 1).data;
+    const sc = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
+
+    // Full-image plain canvas (no willReadFrequently), same as charm-ocr.
+    const fullCanvas = document.createElement('canvas');
+    fullCanvas.width = Math.round(image.naturalWidth * sc);
+    fullCanvas.height = Math.round(image.naturalHeight * sc);
+    fullCanvas.getContext('2d').drawImage(image, 0, 0, fullCanvas.width, fullCanvas.height);
+
+    // Diagnostic: brightness of a known item-name pixel
+    const dbgPx = fullCanvas.getContext('2d').getImageData(
+      Math.round(120 * sc), Math.round(215 * sc), 1, 1).data;
     const dbgLum = Math.round(0.299*dbgPx[0] + 0.587*dbgPx[1] + 0.114*dbgPx[2]);
 
-    // Left panel x=15–270, y=120–790 in 1920×1080 coords
+    // Pre-crop to the left panel (x=15–270, y=120–790 in 1920×1080 coords).
+    // Avoids the {rectangle} parameter, which appears unreliable on iOS Safari.
+    const panelX = Math.round(15 * sc), panelY = Math.round(120 * sc);
+    const panelW = Math.round(255 * sc), panelH = Math.round(670 * sc);
+    const panelCanvas = document.createElement('canvas');
+    panelCanvas.width = panelW;
+    panelCanvas.height = panelH;
+    panelCanvas.getContext('2d').drawImage(fullCanvas, panelX, panelY, panelW, panelH, 0, 0, panelW, panelH);
+
     let best = {count: 0, rows: '', page: '', text: ''};
-    for (const psm of [PSM.SINGLE_COLUMN, PSM.AUTO, PSM.SPARSE_TEXT]) {
+    for (const psm of [PSM.SPARSE_TEXT, PSM.SINGLE_COLUMN, PSM.AUTO]) {
       await namesWorker.setParameters({tessedit_pageseg_mode: psm});
-      for (const filter of [
-        'invert(1) contrast(2)',          // direct: no intermediate canvas
-        'invert(1) contrast(1.5)',
-        'invert(1) contrast(3) brightness(1.1)',
-      ]) {
-        const canvas = cropInvert(image, 15, 120, 255, 670, 2, filter);
-        const text = (await namesWorker.recognize(canvas)).data.text.trim();
+      for (const thr of [150, 165, 130]) {
+        const src = isolateText(panelCanvas, thr);
+        const text = (await namesWorker.recognize(src)).data.text.trim();
         if (!text) continue;
         const r = parse(text, jewels);
         if (r.count > best.count || (!best.page && r.page)) best = {...r, text};
