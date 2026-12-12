@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 20;
+  const VERSION = 21;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -213,6 +213,36 @@ window.wildsJewelOcr = (() => {
         if (allRows.size >= 12 && page) break;
       }
       if (allRows.size >= 12 && page) break;
+    }
+    // Per-row fallback: if main scan still missed items, isolate each of the 12 rows and
+    // re-scan with SINGLE_LINE mode. This eliminates inter-row noise and lets Tesseract
+    // focus on one line — critical for high-stroke kanji like 鑽 (23 strokes) in 研鑽珠.
+    if (allRows.size < 12) {
+      await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE});
+      const ROW_H = 47;  // row height in 1920×1080 coords
+      const ROW_Y0 = 25; // first row top in panel 1× coords (y=145-120)
+      const iconW = Math.round(65 * sc * 2); // skip item icon area (x=15–80 in full image)
+      for (let row = 0; row < 12; row++) {
+        if (allRows.size >= 12) break;
+        const rowY = Math.round((ROW_Y0 + row * ROW_H) * sc * 2);
+        const rowH = Math.round(ROW_H * sc * 2);
+        if (rowY + rowH > panelCanvas.height) break;
+        const rowCanvas = document.createElement('canvas');
+        rowCanvas.width = panelCanvas.width - iconW;
+        rowCanvas.height = rowH;
+        rowCanvas.getContext('2d').drawImage(panelCanvas, iconW, rowY, rowCanvas.width, rowH, 0, 0, rowCanvas.width, rowCanvas.height);
+        for (const thr of [150, 130, 110]) {
+          const src = isolateText(rowCanvas, thr);
+          const text = (await namesWorker.recognize(src)).data.text.trim();
+          const name = matchName(text, jewels);
+          if (name && !allRows.has(name)) {
+            const countMatch = text.match(/(\d{1,2})\s*$/);
+            allRows.set(name, Number(countMatch?.[1]) || 1);
+            thrLog.push(`行${row}@${thr}:${name.replace(/【.*】/, '')}`);
+            break;
+          }
+        }
+      }
     }
     // Dedicated page-number pass: scan «○○ N/M » strip at the bottom of the left panel
     // (y≈700-800 in 1920×1080). Try multiple thresholds; also match N/M directly
