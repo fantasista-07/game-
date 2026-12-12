@@ -117,25 +117,43 @@ window.wildsJewelOcr = (() => {
 
   async function recognizeLandscape(image, jewels, namesWorker) {
     const {PSM} = window.Tesseract;
-    // Crop the entire left panel (item list + page number) as one image.
-    // Coordinates measured from actual 1920×1080 Switch 2 screenshot.
-    // x=15–270 covers item icons, names, counts; y=120–790 covers all 12 rows + page number.
-    const panelCanvas = cropLandscape(image, 15, 120, 255, 670, 3);
-    await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SPARSE_TEXT});
-    // Try multiple thresholds; pick the result with the most matched jewels.
+    // Left panel: x=15–270, y=120–790 in 1920×1080 coords
+    const panelCanvas = cropLandscape(image, 15, 120, 255, 670, 2);
+    // Diagnostic: sample a pixel that should be bright (item text area)
+    const dbgCtx = panelCanvas.getContext('2d');
+    const dbgPx = dbgCtx.getImageData(222, 202, 1, 1).data; // bright text pixel
+    const dbgLum = Math.round(0.299*dbgPx[0] + 0.587*dbgPx[1] + 0.114*dbgPx[2]);
     let best = {count: 0, rows: '', page: '', text: ''};
-    for (const thr of [130, 150, 165]) {
-      const text = (await namesWorker.recognize(isolateText(panelCanvas, thr))).data.text.trim();
-      const r = parse(text, jewels);
-      if (r.count > best.count || (!best.page && r.page)) { best = {...r, text}; }
+    // Try different PSM modes and preprocessing combinations.
+    for (const psm of [PSM.SPARSE_TEXT, PSM.AUTO]) {
+      await namesWorker.setParameters({tessedit_pageseg_mode: psm});
+      for (const pre of [150, 165, 130, 180, null]) {
+        const canvas = pre !== null ? isolateText(panelCanvas, pre) : panelCanvas;
+        const text = (await namesWorker.recognize(canvas)).data.text.trim();
+        if (!text && pre === null) {
+          // Raw canvas with auto-invert
+          await namesWorker.setParameters({tessedit_pageseg_mode: psm, tessedit_do_invert: '1'});
+          const invText = (await namesWorker.recognize(panelCanvas)).data.text.trim();
+          await namesWorker.setParameters({tessedit_pageseg_mode: psm, tessedit_do_invert: '0'});
+          if (invText) {
+            const r = parse(invText, jewels);
+            if (r.count > best.count || (!best.page && r.page)) best = {...r, text: invText};
+          }
+          continue;
+        }
+        if (!text) continue;
+        const r = parse(text, jewels);
+        if (r.count > best.count || (!best.page && r.page)) best = {...r, text};
+        if (best.count >= 12 && best.page) break;
+      }
+      if (best.count >= 12 && best.page) break;
     }
-    const result = best;
-    const sample = best.text.replace(/\s+/g, ' ').slice(0, 60);
+    const sample = (best.text || '(なし)').replace(/\s+/g, ' ').slice(0, 80);
     const diagParts = [];
-    if (!result.page) diagParts.push('ページ番号未検出');
-    diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight}`);
+    if (!best.page) diagParts.push('ページ番号未検出');
+    diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight} 輝度:${dbgLum}`);
     diagParts.push(`OCR: "${sample}"`);
-    return {rows: result.rows, page: result.page, count: result.count,
+    return {rows: best.rows, page: best.page, count: best.count,
       diag: diagParts.join(' / ')};
   }
 
