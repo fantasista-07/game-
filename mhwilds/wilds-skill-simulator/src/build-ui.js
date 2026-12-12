@@ -190,7 +190,10 @@
     },
   });
   showJewelPages();
-  window.wildsJewelOcr.mount(jewels, () => Object.keys(localJewels ?? {}));
+  const jewelNameById = new Map(jewels.map(j => [j.id, j.name]));
+  window.wildsJewelOcr.mount(jewels, () =>
+    Object.keys(localJewels ?? {}).map(id => jewelNameById.get(id)).filter(Boolean)
+  );
   byId('jewel-bulk-save').addEventListener('click', async () => {
     const status = byId('jewel-bulk-status');
     const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
