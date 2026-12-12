@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 17;
+  const VERSION = 18;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -147,6 +147,31 @@ window.wildsJewelOcr = (() => {
     return canvas;
   }
 
+  function normalizePanel(canvas) {
+    // Scale up panel brightness when in-game scene is unusually dark (e.g. dim backgrounds).
+    // Finds 98th-percentile brightness; if < 150, scales all pixels so that value maps to 200.
+    // Returns original p98 for diagnostic.
+    const ctx = canvas.getContext('2d', {willReadFrequently: true});
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data = img.data;
+    const hist = new Uint32Array(256);
+    for (let i = 0; i < data.length; i += 4)
+      hist[Math.round((data[i] + data[i+1] + data[i+2]) / 3)]++;
+    const total = data.length / 4;
+    let cum = 0, p98 = 255;
+    for (let v = 255; v >= 0; v--) { cum += hist[v]; if (cum >= total * 0.02) { p98 = v; break; } }
+    if (p98 >= 20 && p98 < 150) {
+      const scale = 200 / p98;
+      for (let i = 0; i < data.length; i += 4) {
+        data[i]   = Math.min(255, data[i]   * scale | 0);
+        data[i+1] = Math.min(255, data[i+1] * scale | 0);
+        data[i+2] = Math.min(255, data[i+2] * scale | 0);
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    return p98;
+  }
+
   async function recognizeLandscape(image, jewels, namesWorker) {
     const {PSM} = window.Tesseract;
     const sc = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
@@ -157,11 +182,6 @@ window.wildsJewelOcr = (() => {
     fullCanvas.height = Math.round(image.naturalHeight * sc);
     fullCanvas.getContext('2d').drawImage(image, 0, 0, fullCanvas.width, fullCanvas.height);
 
-    // Diagnostic: brightness of a known item-name pixel
-    const dbgPx = fullCanvas.getContext('2d').getImageData(
-      Math.round(120 * sc), Math.round(215 * sc), 1, 1).data;
-    const dbgLum = Math.round(0.299*dbgPx[0] + 0.587*dbgPx[1] + 0.114*dbgPx[2]);
-
     // Pre-crop to the left panel (x=15–270, y=120–940 in 1920×1080 coords).
     // Height 820 covers all 12 item rows (items 11–12 sit near y=820–880).
     // Avoids the {rectangle} parameter, which appears unreliable on iOS Safari.
@@ -171,6 +191,8 @@ window.wildsJewelOcr = (() => {
     panelCanvas.width = panelW * 3;
     panelCanvas.height = panelH * 3;
     panelCanvas.getContext('2d').drawImage(fullCanvas, panelX, panelY, panelW, panelH, 0, 0, panelW * 3, panelH * 3);
+    // Normalize brightness if panel is dark (e.g. dim in-game scene background).
+    const panelP98 = normalizePanel(panelCanvas);
 
     // Accumulate items from multiple thresholds — different rows show up at different
     // threshold values (e.g. 環境珠 only appears at 140, 耐爆珠 best at 150).
@@ -252,7 +274,7 @@ window.wildsJewelOcr = (() => {
     const rows = [...allRows].map(([name, c]) => `${name} ${c}`).join('\n');
     const diagParts = [];
     if (!page) diagParts.push('ページ番号未検出');
-    diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight} 輝度:${dbgLum}`);
+    diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight} 輝度:${panelP98}${panelP98 < 150 ? '(補正済)' : ''}`);
     diagParts.push(thrLog.join(' / '));
     if (count < 12) diagParts.push(`検出済:[${[...allRows.keys()].map(n => n.replace(/(?:Ⅱ|Ⅲ|II|III)?【.*/, '')).join(',')}]`);
     return {rows, page, count, diag: diagParts.join(' | ')};
