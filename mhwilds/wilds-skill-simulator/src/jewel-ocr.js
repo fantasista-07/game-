@@ -28,7 +28,7 @@ window.wildsJewelOcr = (() => {
         [`${Number(match[1])}/${Number(match[2])}`] : [];
     }))];
     return {rows: [...rows].map(([name, count]) => `${name} ${count}`).join('\n'),
-      page: pages.length === 1 ? pages[0] : '', uncertain, count: rows.size};
+      rowsMap: rows, page: pages.length === 1 ? pages[0] : '', uncertain, count: rows.size};
   }
 
   function crop(image, x, y, width, height, scale = 3) {
@@ -77,7 +77,7 @@ window.wildsJewelOcr = (() => {
   }
 
   function matchName(text, jewels) {
-    const value = normalize(text).replace(/[({]/g, '[').replace(/[•·]/g, '・');
+    const value = normalize(text).replace(/[({]/g, '[').replace(/[•·]/g, '・').replace(/球/g, '珠');
     const stemClass = '[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}ー・]+珠';
     const candidate = value.match(new RegExp(`(${stemClass})[^\\[]*\\[+([123])`, 'u')) ??
       value.match(new RegExp(`^(${stemClass})[^0-9]{0,2}([123])[^0-9]{0,2}$`, 'u'));
@@ -142,26 +142,35 @@ window.wildsJewelOcr = (() => {
     panelCanvas.height = panelH;
     panelCanvas.getContext('2d').drawImage(fullCanvas, panelX, panelY, panelW, panelH, 0, 0, panelW, panelH);
 
-    let best = {count: 0, rows: '', page: '', text: ''};
-    for (const psm of [PSM.SPARSE_TEXT, PSM.SINGLE_COLUMN, PSM.AUTO]) {
+    // Accumulate items from multiple thresholds — different rows show up at different
+    // threshold values (e.g. 環境珠 only appears at 140, 耐爆珠 best at 150).
+    const allRows = new Map();
+    let page = '';
+    let diagText = '';
+    for (const psm of [PSM.SINGLE_COLUMN, PSM.SPARSE_TEXT]) {
       await namesWorker.setParameters({tessedit_pageseg_mode: psm});
-      for (const thr of [150, 165, 130]) {
+      for (const thr of [150, 140, 130]) {
         const src = isolateText(panelCanvas, thr);
         const text = (await namesWorker.recognize(src)).data.text.trim();
         if (!text) continue;
+        if (!diagText) diagText = text;
         const r = parse(text, jewels);
-        if (r.count > best.count || (!best.page && r.page)) best = {...r, text};
-        if (best.count >= 10 && best.page) break;
+        for (const [name, count] of r.rowsMap) {
+          if (!allRows.has(name)) allRows.set(name, count);
+        }
+        if (!page && r.page) page = r.page;
+        if (allRows.size >= 12 && page) break;
       }
-      if (best.count >= 10 && best.page) break;
+      if (allRows.size >= 12 && page) break;
     }
-    const sample = (best.text || '(なし)').replace(/\s+/g, ' ').slice(0, 80);
+    const count = allRows.size;
+    const rows = [...allRows].map(([name, c]) => `${name} ${c}`).join('\n');
+    const sample = (diagText || '(なし)').replace(/\s+/g, ' ').slice(0, 80);
     const diagParts = [];
-    if (!best.page) diagParts.push('ページ番号未検出');
+    if (!page) diagParts.push('ページ番号未検出');
     diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight} 輝度:${dbgLum}`);
     diagParts.push(`OCR: "${sample}"`);
-    return {rows: best.rows, page: best.page, count: best.count,
-      diag: diagParts.join(' / ')};
+    return {rows, page, count, diag: diagParts.join(' / ')};
   }
 
   async function recognizePortrait(image, jewels, namesWorker) {
