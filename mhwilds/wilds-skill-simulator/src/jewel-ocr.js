@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 23;
+  const VERSION = 24;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -259,7 +259,7 @@ window.wildsJewelOcr = (() => {
       const inList = jewels.some(j => j.name === firstName);
       const matchCount = jewels.filter(j => detectedNames.has(j.name)).length;
       const reg0 = alreadyRegistered[0]?.slice(0, 4) ?? '-';
-      thrLog.push(`消去法診断:登録${alreadyRegistered.length}件(${reg0})/残${remaining.length}件/先頭=${firstName.replace(/【.*】/,'[]')}inList:${inList}/match:${matchCount}`);
+      thrLog.push(`消去法診断:登録${alreadyRegistered.length}件(${reg0})/残${remaining.length}件/det${detectedNames.size}/先頭=${firstName.replace(/【.*】/,'[]')}inList:${inList}/match:${matchCount}`);
       if (allRows.size < 12 && alreadyRegistered.length > 0 && remaining.length === 1) {
         allRows.set(remaining[0].name, 1);
         thrLog.push(`消去法:${remaining[0].name.replace(/【.*】/, '')}(要確認)`);
