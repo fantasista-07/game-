@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 18;
+  const VERSION = 19;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -188,9 +188,9 @@ window.wildsJewelOcr = (() => {
     const panelX = Math.round(15 * sc), panelY = Math.round(120 * sc);
     const panelW = Math.round(255 * sc), panelH = Math.round(820 * sc);
     const panelCanvas = document.createElement('canvas');
-    panelCanvas.width = panelW * 3;
-    panelCanvas.height = panelH * 3;
-    panelCanvas.getContext('2d').drawImage(fullCanvas, panelX, panelY, panelW, panelH, 0, 0, panelW * 3, panelH * 3);
+    panelCanvas.width = panelW * 2;
+    panelCanvas.height = panelH * 2;
+    panelCanvas.getContext('2d').drawImage(fullCanvas, panelX, panelY, panelW, panelH, 0, 0, panelW * 2, panelH * 2);
     // Normalize brightness if panel is dark (e.g. dim in-game scene background).
     const panelP98 = normalizePanel(panelCanvas);
 
