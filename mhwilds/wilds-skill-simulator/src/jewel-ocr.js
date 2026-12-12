@@ -1,6 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
+  const VERSION = 6;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -180,15 +181,21 @@ window.wildsJewelOcr = (() => {
       detCanvas.width = detW;
       detCanvas.height = detH;
       detCanvas.getContext('2d').drawImage(fullCanvas, detX, detY, detW, detH, 0, 0, detW, detH);
-      await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE});
-      const detText = (await namesWorker.recognize(isolateText(detCanvas, 130))).data.text.trim();
-      if (detText) {
-        const before = allRows.size;
-        for (const [name] of parse(detText, jewels).rowsMap) {
-          if (!allRows.has(name)) allRows.set(name, 1);
+      let detAdded = 0, detRaw = '';
+      for (const [detPsm, detThr] of [[PSM.SINGLE_LINE, 130], [PSM.SPARSE_TEXT, 130], [PSM.SINGLE_LINE, 150], [PSM.SINGLE_LINE, 110]]) {
+        await namesWorker.setParameters({tessedit_pageseg_mode: detPsm});
+        const detText = (await namesWorker.recognize(isolateText(detCanvas, detThr))).data.text.trim();
+        if (!detRaw && detText) detRaw = detText.replace(/\s+/g, '').slice(0, 15);
+        if (detText) {
+          const before = allRows.size;
+          for (const [name] of parse(detText, jewels).rowsMap) {
+            if (!allRows.has(name)) allRows.set(name, 1);
+          }
+          detAdded = allRows.size - before;
+          if (detAdded > 0) break;
         }
-        thrLog.push(`det:+${allRows.size - before}`);
       }
+      thrLog.push(`det:+${detAdded}(${detRaw || '空'})`);
     }
     const count = allRows.size;
     const rows = [...allRows].map(([name, c]) => `${name} ${c}`).join('\n');
@@ -352,8 +359,8 @@ window.wildsJewelOcr = (() => {
         pageInput.value = result.page;
         const diagInfo = diagSteps.length ? ` ［診断: ${diagSteps.join(' / ')}］` : '';
         status.textContent = result.count ?
-          `${result.count}種類を読み取りました。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}写真と照らし合わせ、抜け・誤読を修正してから保存してください。${result.count < 12 ? diagInfo : ''}` :
-          `装飾品名と所持数の組を読み取れませんでした。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}${diagInfo}画像を見ながら入力できます。`;
+          `${result.count}種類を読み取りました。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}写真と照らし合わせ、抜け・誤読を修正してから保存してください。${result.count < 12 ? diagInfo : ''} [v${VERSION}]` :
+          `装飾品名と所持数の組を読み取れませんでした。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}${diagInfo}画像を見ながら入力できます。 [v${VERSION}]`;
       } catch {
         status.textContent = '画像を解析できませんでした。表示された画像を見ながら入力できます。';
       } finally {
