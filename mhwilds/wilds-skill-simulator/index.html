@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v37]</title>
+<title>ワイルズ 装備シミュレーター [OCR v38]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -89,7 +89,7 @@ thead { background: #e5eee7; }
 <script defer src="src/matchups.js"></script>
 <script defer src="src/build-search.js?v=2"></script>
 <script defer src="src/charm-ocr.js?v=2"></script>
-<script defer src="src/jewel-ocr.js?v=42"></script>
+<script defer src="src/jewel-ocr.js?v=43"></script>
 <script defer src="data/weapon-unlocks.js?v=2"></script>
 <script defer src="data/unlocks.js?v=6"></script>
 <script defer src="src/unlocks.js?v=4"></script>
@@ -102,7 +102,7 @@ thead { background: #e5eee7; }
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v37]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v38]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -309,9 +309,9 @@ thead { background: #e5eee7; }
 <p>画像をコピーし、下の欄を長押しして「ペースト」を選びます。または複数の画像ファイルをまとめてアップロードして一括OCRできます。</p>
 <div id="jewel-image-paste" contenteditable="true" role="textbox" aria-label="装飾品BOXの画像を貼り付け">ここに画像をペースト</div>
 <div style="margin:.5rem 0">
-  <input type="file" id="jewel-file-input" multiple accept="image/*" hidden>
-  <button type="button" id="jewel-file-btn" onclick="document.getElementById('jewel-file-input').click()" style="padding:.4rem .9rem">複数画像を一括OCR</button>
-  <span style="font-size:.8rem;color:#666;margin-left:.5rem">複数ページのスクリーンショットを一度に選択できます</span>
+  <input type="file" id="jewel-file-input" multiple accept="image/*,application/pdf" hidden>
+  <button type="button" id="jewel-file-btn" onclick="document.getElementById('jewel-file-input').click()" style="padding:.4rem .9rem">複数画像・PDFを一括OCR</button>
+  <span style="font-size:.8rem;color:#666;margin-left:.5rem">PNG/JPG/PDF対応。PDFは全ページを自動展開して処理します</span>
 </div>
 <details id="gemini-settings" style="margin:.5rem 0;font-size:.85rem">
   <summary style="cursor:pointer;user-select:none;color:#3a6a5a">⚙ Gemini OCR設定（高精度・無料）</summary>

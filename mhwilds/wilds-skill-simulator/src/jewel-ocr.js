@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 37;
+  const VERSION = 38;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -740,44 +740,99 @@ window.wildsJewelOcr = (() => {
     });
 
     const fileInput = get('jewel-file-input');
+
+    async function loadPdfJs() {
+      if (window.pdfjsLib) return;
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        script.onload = resolve; script.onerror = reject;
+        document.head.append(script);
+      });
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    async function fileToImages(file) {
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      if (isPdf) {
+        await loadPdfJs();
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({data: arrayBuffer}).promise;
+        const imgs = [];
+        for (let n = 1; n <= pdf.numPages; n++) {
+          const page = await pdf.getPage(n);
+          const viewport = page.getViewport({scale: 2.0});
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({canvasContext: canvas.getContext('2d'), viewport}).promise;
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          const imgUrl = URL.createObjectURL(blob);
+          const img = new Image();
+          await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = imgUrl; });
+          imgs.push({img, url: imgUrl});
+        }
+        return imgs;
+      } else {
+        const imgUrl = URL.createObjectURL(file);
+        const img = new Image();
+        await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = imgUrl; });
+        return [{img, url: imgUrl}];
+      }
+    }
+
     fileInput?.addEventListener('change', async () => {
-      const files = [...(fileInput.files || [])].filter(f => f.type.startsWith('image/'));
+      const files = [...(fileInput.files || [])].filter(f =>
+        f.type.startsWith('image/') || f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
       if (!files.length || busy) return;
       busy = true;
       saveStatus.textContent = '';
       if (rowConfirm) { rowConfirm.textContent = ''; rowConfirm.hidden = true; }
       updateDraft();
-      let succeeded = 0;
+      status.textContent = 'ファイルを読み込み中…';
+      const allImages = [];
       let failed = 0;
-      for (let i = 0; i < files.length; i++) {
-        status.textContent = `${i + 1}/${files.length}枚処理中…`;
-        const fileUrl = URL.createObjectURL(files[i]);
+      for (const file of files) {
         try {
-          const img = new Image();
-          await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = fileUrl; });
+          const imgs = await fileToImages(file);
+          allImages.push(...imgs);
+        } catch {
+          failed++;
+        }
+      }
+      if (!allImages.length) {
+        status.textContent = 'ファイルを読み込めませんでした。';
+        busy = false;
+        updateDraft();
+        fileInput.value = '';
+        return;
+      }
+      for (let i = 0; i < allImages.length; i++) {
+        status.textContent = `${i + 1}/${allImages.length}枚処理中…`;
+        const {img, url: imgUrl} = allImages[i];
+        try {
           if (url) URL.revokeObjectURL(url);
-          url = fileUrl;
+          url = imgUrl;
           preview.src = url;
           preview.hidden = false;
           const {result} = await runOcrOnImage(img);
           if (result.count > 0) {
             rowsInput.value = mergeRows(rowsInput.value, result.rows);
-            succeeded++;
           } else {
             failed++;
           }
           updateDraft();
         } catch {
           failed++;
-          URL.revokeObjectURL(fileUrl);
         }
       }
       const totalCount = rowsInput.value.split(/\r?\n/).filter(l => l.trim()).length;
       if (rowConfirm) {
-        rowConfirm.textContent = `【一括OCR完了】${files.length}枚処理 / 累計${totalCount}種類${failed ? `（${failed}枚は読み取り失敗）` : ''}`;
+        rowConfirm.textContent = `【一括OCR完了】${allImages.length}枚処理 / 累計${totalCount}種類${failed ? `（${failed}枚は読み取り失敗）` : ''}`;
         rowConfirm.hidden = false;
       }
-      status.textContent = `${files.length}枚の処理が完了しました。${failed ? `${failed}枚は読み取れませんでした。` : ''}累計 ${totalCount}種類。確認・修正してから保存してください。 [v${VERSION}]`;
+      status.textContent = `${allImages.length}枚の処理が完了しました。${failed ? `${failed}枚は読み取れませんでした。` : ''}累計 ${totalCount}種類。確認・修正してから保存してください。 [v${VERSION}]`;
       busy = false;
       updateDraft();
       fileInput.value = '';
