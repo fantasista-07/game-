@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 32;
+  const VERSION = 33;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -159,7 +159,7 @@ window.wildsJewelOcr = (() => {
   }
 
 
-  async function recognizeWithGemini(image, jewels, apiKey) {
+  async function recognizeWithGemini(image, jewels, apiKey, modelName = 'gemini-2.0-flash') {
     const sc = Math.min(1, 1920 / Math.max(image.naturalWidth, image.naturalHeight));
     const c = document.createElement('canvas');
     c.width = Math.round(image.naturalWidth * sc);
@@ -168,7 +168,7 @@ window.wildsJewelOcr = (() => {
     const base64 = c.toDataURL('image/jpeg', 0.92).split(',')[1];
     const prompt = 'この画像はモンスターハンターワイルズ（Switch 2）の装飾品BOX画面です。左側のリストに表示されている装飾品を全て読み取ってください。装飾品名は「研磨珠【１】」「匠珠Ⅱ【２】」「研鑽珠【１】」「閃光珠【１】」などの形式で、【】内の数字はスロットサイズ、Ⅱ/Ⅲは強化段階を示します。各行右端の数字が所持数です。リストの全項目を返してください。';
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
       {method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
           contents: [{parts: [
@@ -548,6 +548,33 @@ window.wildsJewelOcr = (() => {
       if (geminiKeyStatus) geminiKeyStatus.textContent = 'APIキー削除済';
     });
 
+    // Model name management
+    const geminiModelInput = get('gemini-model-input');
+    const geminiModelList = get('gemini-model-list');
+    if (geminiModelInput) {
+      geminiModelInput.value = localStorage.getItem('geminiModel') || 'gemini-2.0-flash';
+      geminiModelInput.addEventListener('change', () => {
+        const m = geminiModelInput.value.trim();
+        if (m) localStorage.setItem('geminiModel', m);
+      });
+    }
+    geminiModelList?.addEventListener('click', async () => {
+      const key = localStorage.getItem('geminiApiKey');
+      if (!key) { if (geminiKeyStatus) geminiKeyStatus.textContent = 'APIキーを先に保存してください'; return; }
+      if (geminiKeyStatus) geminiKeyStatus.textContent = '取得中…';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+        const data = await res.json();
+        const names = (data.models || [])
+          .filter(m => m.supportedGenerationMethods?.includes('generateContent'))
+          .map(m => m.name.replace('models/', ''))
+          .filter(n => n.includes('flash') || n.includes('gemini'));
+        if (geminiKeyStatus) geminiKeyStatus.textContent = '利用可能: ' + names.join(', ');
+      } catch(e) {
+        if (geminiKeyStatus) geminiKeyStatus.textContent = '取得失敗: ' + e.message;
+      }
+    });
+
     let url;
     paste.addEventListener('beforeinput', event => event.preventDefault());
     paste.addEventListener('paste', async event => {
@@ -583,7 +610,8 @@ window.wildsJewelOcr = (() => {
         if (geminiApiKey) {
           status.textContent = 'Gemini AIで解析中…';
           try {
-            const gr = await recognizeWithGemini(preview, jewels, geminiApiKey);
+            const geminiModel = localStorage.getItem('geminiModel') || 'gemini-2.0-flash';
+            const gr = await recognizeWithGemini(preview, jewels, geminiApiKey, geminiModel);
             if (gr.count >= 1) {
               result = gr;
               diagSteps.push(`Gemini: ${gr.count}件`);

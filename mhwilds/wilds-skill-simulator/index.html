@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v32]</title>
+<title>ワイルズ 装備シミュレーター [OCR v33]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -89,7 +89,7 @@ thead { background: #e5eee7; }
 <script defer src="src/matchups.js"></script>
 <script defer src="src/build-search.js?v=2"></script>
 <script defer src="src/charm-ocr.js?v=2"></script>
-<script defer src="src/jewel-ocr.js?v=37"></script>
+<script defer src="src/jewel-ocr.js?v=38"></script>
 <script defer src="data/weapon-unlocks.js?v=2"></script>
 <script defer src="data/unlocks.js?v=6"></script>
 <script defer src="src/unlocks.js?v=4"></script>
@@ -102,7 +102,7 @@ thead { background: #e5eee7; }
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v32]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v33]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -317,6 +317,12 @@ thead { background: #e5eee7; }
         style="flex:1;min-width:16rem;padding:.3rem .5rem;border:1px solid #aab;border-radius:.3rem;font-size:.9rem">
       <button type="button" id="gemini-key-save" style="padding:.3rem .7rem">保存</button>
       <button type="button" id="gemini-key-clear" style="padding:.3rem .7rem">削除</button>
+    </div>
+    <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-top:.4rem">
+      <label style="white-space:nowrap">モデル名:</label>
+      <input type="text" id="gemini-model-input" placeholder="例: gemini-2.0-flash" autocomplete="off"
+        style="flex:1;min-width:14rem;padding:.3rem .5rem;border:1px solid #aab;border-radius:.3rem;font-size:.9rem">
+      <button type="button" id="gemini-model-list" style="padding:.3rem .7rem">一覧を取得</button>
     </div>
     <p id="gemini-key-status" style="margin:.3rem 0 0;font-size:.8rem;color:#555"></p>
   </div>
