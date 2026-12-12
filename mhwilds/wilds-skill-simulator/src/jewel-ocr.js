@@ -115,37 +115,43 @@ window.wildsJewelOcr = (() => {
     return canvas;
   }
 
-  function invertCanvas(src) {
-    // Invert colors via drawImage + CSS filter (avoids putImageData quirks on iOS).
-    const out = document.createElement('canvas');
-    out.width = src.width;
-    out.height = src.height;
-    const ctx = out.getContext('2d');
-    ctx.filter = 'invert(1) contrast(2)';
-    ctx.drawImage(src, 0, 0);
-    return out;
+  // Direct crop+invert without intermediate willReadFrequently canvas.
+  // charm-ocr works without willReadFrequently; this mirrors that pattern.
+  function cropInvert(image, x, y, width, height, scale = 2, filter = 'invert(1) contrast(2)') {
+    const canvas = document.createElement('canvas');
+    const padding = 12;
+    canvas.width = width * scale + 2 * padding;
+    canvas.height = height * scale + 2 * padding;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.filter = filter;
+    ctx.drawImage(image,
+      x * image.naturalWidth / 1920, y * image.naturalHeight / 1080,
+      width * image.naturalWidth / 1920, height * image.naturalHeight / 1080,
+      padding, padding, width * scale, height * scale);
+    ctx.filter = 'none';
+    return canvas;
   }
 
   async function recognizeLandscape(image, jewels, namesWorker) {
     const {PSM} = window.Tesseract;
-    // Left panel: x=15–270, y=120–790 in 1920×1080 coords
-    const panelCanvas = cropLandscape(image, 15, 120, 255, 670, 2);
-    // Diagnostic: sample a pixel that should be bright (item text area)
-    const dbgCtx = panelCanvas.getContext('2d');
-    const dbgPx = dbgCtx.getImageData(222, 202, 1, 1).data;
+    // Diagnostic: check panel canvas pixel brightness
+    const dbgCanvas = cropLandscape(image, 15, 120, 255, 670, 2);
+    const dbgPx = dbgCanvas.getContext('2d').getImageData(222, 202, 1, 1).data;
     const dbgLum = Math.round(0.299*dbgPx[0] + 0.587*dbgPx[1] + 0.114*dbgPx[2]);
+
+    // Left panel x=15–270, y=120–790 in 1920×1080 coords
     let best = {count: 0, rows: '', page: '', text: ''};
     for (const psm of [PSM.SINGLE_COLUMN, PSM.AUTO, PSM.SPARSE_TEXT]) {
       await namesWorker.setParameters({tessedit_pageseg_mode: psm});
-      // Try: CSS-filter inversion, isolateText thresholds, raw canvas
-      for (const getCanvas of [
-        () => invertCanvas(panelCanvas),
-        () => isolateText(panelCanvas, 150),
-        () => isolateText(panelCanvas, 165),
-        () => isolateText(panelCanvas, 130),
-        () => panelCanvas,
+      for (const filter of [
+        'invert(1) contrast(2)',          // direct: no intermediate canvas
+        'invert(1) contrast(1.5)',
+        'invert(1) contrast(3) brightness(1.1)',
       ]) {
-        const text = (await namesWorker.recognize(getCanvas())).data.text.trim();
+        const canvas = cropInvert(image, 15, 120, 255, 670, 2, filter);
+        const text = (await namesWorker.recognize(canvas)).data.text.trim();
         if (!text) continue;
         const r = parse(text, jewels);
         if (r.count > best.count || (!best.page && r.page)) best = {...r, text};
