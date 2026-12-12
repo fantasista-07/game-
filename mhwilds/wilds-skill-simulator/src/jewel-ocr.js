@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 34;
+  const VERSION = 35;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -529,6 +529,18 @@ window.wildsJewelOcr = (() => {
     }
     updateDraft();
 
+    // Merge new OCR rows into existing textarea content (accumulate across pages)
+    function mergeRows(existing, newText) {
+      const totals = new Map();
+      for (const src of [existing, newText]) {
+        for (const line of src.split('\n').map(l => l.trim()).filter(Boolean)) {
+          const m = line.normalize('NFKC').match(/^(.+?)\s+(\d+)$/);
+          if (m) totals.set(m[1], (totals.get(m[1]) || 0) + Number(m[2]));
+        }
+      }
+      return [...totals.entries()].map(([n, c]) => `${n} ${c}`).join('\n');
+    }
+
     // Gemini API key management
     const geminiInput = get('gemini-key-input');
     const geminiSave = get('gemini-key-save');
@@ -558,6 +570,14 @@ window.wildsJewelOcr = (() => {
         if (m) localStorage.setItem('geminiModel', m);
       });
     }
+    // Bulk textarea clear button (reset before new scan session)
+    get('jewel-bulk-clear')?.addEventListener('click', () => {
+      rowsInput.value = '';
+      if (rowConfirm) { rowConfirm.textContent = ''; rowConfirm.hidden = true; }
+      status.textContent = '';
+      updateDraft();
+    });
+
     geminiModelList?.addEventListener('click', async () => {
       const key = localStorage.getItem('geminiApiKey');
       if (!key) { if (geminiKeyStatus) geminiKeyStatus.textContent = 'APIキーを先に保存してください'; return; }
@@ -670,7 +690,7 @@ window.wildsJewelOcr = (() => {
             }
           }
         }
-        rowsInput.value = result.rows;
+        rowsInput.value = mergeRows(rowsInput.value, result.rows);
         pageInput.value = geminiDone ? '' : result.page;
         if (rowConfirm) {
           if (result.source === 'gemini' && result.rowsMap?.size > 0) {
@@ -697,8 +717,10 @@ window.wildsJewelOcr = (() => {
         }
         const diagInfo = diagSteps.length ? ` ［診断: ${diagSteps.join(' / ')}］` : '';
         const pageInfo = !geminiDone && result.page ? `ページ ${result.page}。` : '';
+        const totalCount = rowsInput.value.split(/\r?\n/).filter(l => l.trim()).length;
+        const totalInfo = totalCount > result.count ? `（累計 ${totalCount}種類）` : '';
         status.textContent = result.count ?
-          `${result.count}種類を読み取りました。${pageInfo}写真と照らし合わせ、抜け・誤読を修正してから保存してください。${result.count < 12 ? diagInfo : ''} [v${VERSION}]` :
+          `${result.count}種類を検出${totalInfo}。${pageInfo}確認・修正してから保存してください。${result.count < 12 ? diagInfo : ''} [v${VERSION}]` :
           `装飾品名と所持数の組を読み取れませんでした。${diagInfo}画像を見ながら入力できます。 [v${VERSION}]`;
       } catch {
         status.textContent = '画像を解析できませんでした。表示された画像を見ながら入力できます。';
