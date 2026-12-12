@@ -100,6 +100,74 @@ window.wildsJewelOcr = (() => {
     {page: [118, 546, 35, 22], name: [61, 118, 89, 19], count: [196, 135, 20, 18], step: 35.5, nameDrift: 0.6, countThreshold: 175},
   ];
 
+  // Switch 2 screenshot (1920×1080), 装飾品BOX left panel
+  const landscapeLayouts = [
+    {page: [160, 935, 140, 40], name: [90, 215, 230, 28], count: [325, 238, 35, 15], step: 60, rows: 12},
+  ];
+
+  function cropLandscape(image, x, y, width, height, scale = 3) {
+    const canvas = document.createElement('canvas');
+    const padding = 12;
+    // Coordinates are relative to a 1920×1080 reference (Switch 2 screenshot).
+    canvas.width = width * scale + 2 * padding;
+    canvas.height = height * scale + 2 * padding;
+    const ctx = canvas.getContext('2d', {willReadFrequently: true});
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, x * image.naturalWidth / 1920, y * image.naturalHeight / 1080,
+      width * image.naturalWidth / 1920, height * image.naturalHeight / 1080,
+      padding, padding, width * scale, height * scale);
+    return canvas;
+  }
+
+  async function recognizeLandscape(image, jewels, namesWorker) {
+    const {PSM, createWorker} = window.Tesseract;
+    const numbersWorker = await createWorker('eng', 1);
+    try {
+      await numbersWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE, tessedit_char_whitelist: '0123456789/'});
+      const recognize = async (worker, canvas) => (await worker.recognize(canvas)).data.text.trim();
+      let page;
+      let layout;
+      for (const candidate of landscapeLayouts) {
+        page = parse(await recognize(numbersWorker,
+          isolateText(cropLandscape(image, ...candidate.page, 4), 160)), []).page;
+        if (page) { layout = candidate; break; }
+      }
+      if (!layout) return {count: 0, page: '', rows: '', diag: 'ページ番号未検出'};
+      await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE});
+      await numbersWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_CHAR, tessedit_char_whitelist: '0123456789'});
+      const rows = new Map();
+      let countFail = 0;
+      for (let row = 0; row < layout.rows; row++) {
+        const nameY = layout.name[1] + row * layout.step;
+        const countY = layout.count[1] + row * layout.step;
+        const nameCrop = cropLandscape(image, layout.name[0], nameY, layout.name[2], layout.name[3]);
+        const countCrop = cropLandscape(image, layout.count[0], countY, layout.count[2], layout.count[3]);
+        let [firstName, count] = await Promise.all([
+          recognize(namesWorker, isolateText(nameCrop, 165)),
+          recognize(numbersWorker, isolateText(countCrop, 160)),
+        ]);
+        for (const threshold of [145, 175, 185]) {
+          if (/^\d{1,2}$/.test(count)) break;
+          count = await recognize(numbersWorker, isolateText(countCrop, threshold));
+        }
+        if (!/^\d{1,2}$/.test(count)) { countFail++; continue; }
+        let name = matchName(firstName, jewels);
+        for (const threshold of [155, 175, 185, 'neutral']) {
+          if (name) break;
+          name = matchName(await recognize(namesWorker, isolateText(nameCrop, threshold)), jewels);
+        }
+        if (!name) name = matchName(await recognize(namesWorker, nameCrop), jewels);
+        if (name && !rows.has(name)) rows.set(name, Number(count));
+      }
+      const diag = countFail ? `数量読取失敗 ${countFail}行` : '';
+      return {rows: [...rows].map(([name, count]) => `${name} ${count}`).join('\n'),
+        page, count: rows.size, diag};
+    } finally {
+      await numbersWorker.terminate().catch(() => {});
+    }
+  }
+
   async function recognizePortrait(image, jewels, namesWorker) {
     const {PSM, createWorker} = window.Tesseract;
     const numbersWorker = await createWorker('eng', 1);
@@ -217,10 +285,19 @@ window.wildsJewelOcr = (() => {
         await worker.setParameters({tessedit_pageseg_mode: window.Tesseract.PSM.SPARSE_TEXT});
         let result = parse((await worker.recognize(canvas)).data.text, jewels);
         const aspect = preview.naturalWidth / height;
+        const diagSteps = [`SPARSE_TEXT: ${result.count}件`];
         if ((result.count < 12 || !result.page) && aspect >= 0.45 && aspect <= 0.90) {
           const portrait = await recognizePortrait(preview, jewels, worker).catch(() => null);
           if (portrait) {
+            diagSteps.push(`縦モード: ${portrait.count}件`);
             result = portrait.count > result.count ? portrait : {...result, page: result.page || portrait.page};
+          }
+        }
+        if ((result.count < 12 || !result.page) && aspect > 1.4) {
+          const landscape = await recognizeLandscape(preview, jewels, worker).catch(() => null);
+          if (landscape) {
+            diagSteps.push(`Switch2モード: ${landscape.count}件${landscape.diag ? `（${landscape.diag}）` : ''}`);
+            result = landscape.count > result.count ? landscape : {...result, page: result.page || landscape.page};
           }
         }
         if ((result.count < 6 || !result.page) && aspect > 1.1) {
@@ -236,14 +313,16 @@ window.wildsJewelOcr = (() => {
           await worker.setParameters({tessedit_pageseg_mode: window.Tesseract.PSM.SPARSE_TEXT});
           const rotated = parse((await worker.recognize(rCanvas)).data.text, jewels);
           if (rotated.count > result.count || (!result.page && rotated.page)) {
+            diagSteps.push(`回転: ${rotated.count}件`);
             result = rotated.count >= result.count ? rotated : {...result, page: result.page || rotated.page};
           }
         }
         rowsInput.value = result.rows;
         pageInput.value = result.page;
+        const diagInfo = result.count === 0 ? ` ［診断: ${diagSteps.join(' / ')}］` : '';
         status.textContent = result.count ?
           `${result.count}種類を読み取りました。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}写真と照らし合わせ、抜け・誤読を修正してから保存してください。` :
-          `装飾品名と所持数の組を読み取れませんでした。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}画像を見ながら入力できます。`;
+          `装飾品名と所持数の組を読み取れませんでした。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}${diagInfo}画像を見ながら入力できます。`;
       } catch {
         status.textContent = '画像を解析できませんでした。表示された画像を見ながら入力できます。';
       } finally {
