@@ -169,6 +169,27 @@ window.wildsJewelOcr = (() => {
       }
       if (allRows.size >= 12 && page) break;
     }
+    // Fallback: read selected item name from the detail panel (center screen).
+    // The list row for the cursor-highlighted item is unreadable (near-zero contrast),
+    // but its name appears large in the center panel at x≈630-990, y≈100-150 (1920×1080).
+    // Count is unknown from this region so we default to 1.
+    if (allRows.size < 12) {
+      const detX = Math.round(630 * sc), detY = Math.round(100 * sc);
+      const detW = Math.round(360 * sc), detH = Math.round(50 * sc);
+      const detCanvas = document.createElement('canvas');
+      detCanvas.width = detW;
+      detCanvas.height = detH;
+      detCanvas.getContext('2d').drawImage(fullCanvas, detX, detY, detW, detH, 0, 0, detW, detH);
+      await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE});
+      const detText = (await namesWorker.recognize(isolateText(detCanvas, 130))).data.text.trim();
+      if (detText) {
+        const before = allRows.size;
+        for (const [name] of parse(detText, jewels).rowsMap) {
+          if (!allRows.has(name)) allRows.set(name, 1);
+        }
+        thrLog.push(`det:+${allRows.size - before}`);
+      }
+    }
     const count = allRows.size;
     const rows = [...allRows].map(([name, c]) => `${name} ${c}`).join('\n');
     const diagParts = [];
