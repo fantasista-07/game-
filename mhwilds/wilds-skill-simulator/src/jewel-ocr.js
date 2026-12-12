@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 13;
+  const VERSION = 14;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -177,18 +177,19 @@ window.wildsJewelOcr = (() => {
       }
       if (allRows.size >= 12 && page) break;
     }
-    // Dedicated page-number pass: scan the header strip (y=10-120) which is above the
-    // item list crop and contains the "N/7" page indicator in Switch 2 BOX UI.
+    // Dedicated page-number pass: scan «○○ N/M » strip at the bottom of the left panel
+    // (y≈700-800 in 1920×1080). The header strip (y=10-120) was wrong — the indicator
+    // is at the bottom, not the top.
     if (!page) {
-      const hdrX = 0, hdrY = Math.round(10 * sc);
-      const hdrW = Math.round(500 * sc), hdrH = Math.round(110 * sc);
-      const hdrCanvas = document.createElement('canvas');
-      hdrCanvas.width = hdrW * 2; hdrCanvas.height = hdrH * 2;
-      hdrCanvas.getContext('2d').drawImage(fullCanvas, hdrX, hdrY, hdrW, hdrH, 0, 0, hdrW * 2, hdrH * 2);
+      const pgX = 0, pgY = Math.round(690 * sc);
+      const pgW = Math.round(280 * sc), pgH = Math.round(100 * sc);
+      const pgCanvas = document.createElement('canvas');
+      pgCanvas.width = pgW * 2; pgCanvas.height = pgH * 2;
+      pgCanvas.getContext('2d').drawImage(fullCanvas, pgX, pgY, pgW, pgH, 0, 0, pgW * 2, pgH * 2);
       await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SPARSE_TEXT});
-      const hdrText = (await namesWorker.recognize(hdrCanvas)).data.text;
-      const hdrPage = parse(hdrText, jewels).page;
-      if (hdrPage) page = hdrPage;
+      const pgText = (await namesWorker.recognize(pgCanvas)).data.text;
+      const pgPage = parse(pgText, jewels).page;
+      if (pgPage) page = pgPage;
     }
     // Fallback: read selected item name from the center+right panel area.
     // The list row for the cursor-highlighted item is unreadable (near-zero contrast),
