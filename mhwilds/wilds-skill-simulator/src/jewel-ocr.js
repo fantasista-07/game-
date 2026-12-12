@@ -1,10 +1,10 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 21;
+  const VERSION = 22;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
-  function parse(text, jewels) {
+  function parse(text, jewels, {allowNoBracket = true} = {}) {
     const names = new Map(jewels.map(jewel => [normalize(jewel.name), jewel.name]));
     const lines = text.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/}/g, ']')
       .split(/\r?\n/).map(line => line.trim()).filter(Boolean);
@@ -21,7 +21,7 @@ window.wildsJewelOcr = (() => {
       const entry = combined.match(/^(.*?\[\s*[123]\s*\]?)\s*(\d{1,2})?$/);
       // No '[' found — 【 may have been OCR'd as '1'. Try matchName directly.
       // Also try stripping trailing digits so '閃光珠1 3' → '閃光珠1' → matchName finds tier.
-      if (!entry && !/\[/.test(combined)) {
+      if (!entry && !/\[/.test(combined) && allowNoBracket) {
         const stripped = combined.replace(/\s*\d{1,2}\s*$/, '');
         const direct = matchName(combined, jewels) ?? (stripped !== combined ? matchName(stripped, jewels) : undefined);
         if (direct && !rows.has(direct)) {
@@ -199,17 +199,21 @@ window.wildsJewelOcr = (() => {
     const thrLog = [];
     for (const psm of [PSM.SINGLE_COLUMN, PSM.SPARSE_TEXT]) {
       await namesWorker.setParameters({tessedit_pageseg_mode: psm});
-      for (const thr of [150, 145, 130, 120]) {
+      // SPARSE_TEXT at lower thresholds produces too much noise — restrict to 150 only.
+      // Also disable no-bracket fallback for SPARSE_TEXT to prevent false positives
+      // from noise matching valid jewel names.
+      const isSparse = psm === PSM.SPARSE_TEXT;
+      for (const thr of isSparse ? [150] : [150, 145, 130, 120]) {
         const src = isolateText(panelCanvas, thr);
         const text = (await namesWorker.recognize(src)).data.text.trim();
-        if (!text) { thrLog.push(`${psm === PSM.SINGLE_COLUMN ? 'C' : 'S'}${thr}:空`); continue; }
+        if (!text) { thrLog.push(`${isSparse ? 'S' : 'C'}${thr}:空`); continue; }
         const before = allRows.size;
-        const r = parse(text, jewels);
+        const r = parse(text, jewels, {allowNoBracket: !isSparse});
         for (const [name, count] of r.rowsMap) {
           if (!allRows.has(name)) allRows.set(name, count);
         }
         if (!page && r.page) page = r.page;
-        thrLog.push(`${psm === PSM.SINGLE_COLUMN ? 'C' : 'S'}${thr}:+${allRows.size - before}`);
+        thrLog.push(`${isSparse ? 'S' : 'C'}${thr}:+${allRows.size - before}`);
         if (allRows.size >= 12 && page) break;
       }
       if (allRows.size >= 12 && page) break;
@@ -231,13 +235,14 @@ window.wildsJewelOcr = (() => {
         rowCanvas.width = panelCanvas.width - iconW;
         rowCanvas.height = rowH;
         rowCanvas.getContext('2d').drawImage(panelCanvas, iconW, rowY, rowCanvas.width, rowH, 0, 0, rowCanvas.width, rowCanvas.height);
-        for (const thr of [150, 130, 110]) {
+        for (const thr of [150, 130]) {
           const src = isolateText(rowCanvas, thr);
           const text = (await namesWorker.recognize(src)).data.text.trim();
-          const name = matchName(text, jewels);
+          // Strict parse: no no-bracket fallback to avoid false positives from noise
+          const r = parse(text, jewels, {allowNoBracket: false});
+          const name = [...r.rowsMap.keys()][0];
           if (name && !allRows.has(name)) {
-            const countMatch = text.match(/(\d{1,2})\s*$/);
-            allRows.set(name, Number(countMatch?.[1]) || 1);
+            allRows.set(name, [...r.rowsMap.values()][0] ?? 1);
             thrLog.push(`行${row}@${thr}:${name.replace(/【.*】/, '')}`);
             break;
           }
