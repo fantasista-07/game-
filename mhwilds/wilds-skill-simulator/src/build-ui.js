@@ -190,7 +190,7 @@
     },
   });
   showJewelPages();
-  const jewelNameById = new Map(jewels.map(j => [j.id, j.name]));
+  const jewelNameById = new Map(jewels.map(j => [String(j.id), j.name]));
   window.wildsJewelOcr.mount(jewels, () =>
     Object.keys(inventory.jewels ?? {}).map(id => jewelNameById.get(id)).filter(Boolean)
   );
