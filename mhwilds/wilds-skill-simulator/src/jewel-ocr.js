@@ -100,11 +100,6 @@ window.wildsJewelOcr = (() => {
     {page: [118, 546, 35, 22], name: [61, 118, 89, 19], count: [196, 135, 20, 18], step: 35.5, nameDrift: 0.6, countThreshold: 175},
   ];
 
-  // Switch 2 screenshot (1920×1080), 装飾品BOX left panel
-  const landscapeLayouts = [
-    {page: [160, 935, 140, 40], name: [90, 215, 230, 28], count: [325, 238, 35, 15], step: 60, rows: 12},
-  ];
-
   function cropLandscape(image, x, y, width, height, scale = 3) {
     const canvas = document.createElement('canvas');
     const padding = 12;
@@ -121,62 +116,27 @@ window.wildsJewelOcr = (() => {
   }
 
   async function recognizeLandscape(image, jewels, namesWorker) {
-    const {PSM, createWorker} = window.Tesseract;
-    const numbersWorker = await createWorker('eng', 1);
-    try {
-      await numbersWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE, tessedit_char_whitelist: '0123456789/'});
-      const recognize = async (worker, canvas) => (await worker.recognize(canvas)).data.text.trim();
-      let page = '';
-      let layout = landscapeLayouts[0];
-      for (const candidate of landscapeLayouts) {
-        for (const thr of [160, 140, 175]) {
-          page = parse(await recognize(numbersWorker,
-            isolateText(cropLandscape(image, ...candidate.page, 4), thr)), []).page;
-          if (page) break;
-        }
-        if (page) { layout = candidate; break; }
-      }
-      await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE});
-      await numbersWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_CHAR, tessedit_char_whitelist: '0123456789'});
-      const rows = new Map();
-      let countFail = 0;
-      let nameFail = 0;
-      const rawSamples = [];
-      for (let row = 0; row < layout.rows; row++) {
-        const nameY = layout.name[1] + row * layout.step;
-        const countY = layout.count[1] + row * layout.step;
-        const nameCrop = cropLandscape(image, layout.name[0], nameY, layout.name[2], layout.name[3]);
-        const countCrop = cropLandscape(image, layout.count[0], countY, layout.count[2], layout.count[3]);
-        let [firstName, count] = await Promise.all([
-          recognize(namesWorker, isolateText(nameCrop, 165)),
-          recognize(numbersWorker, isolateText(countCrop, 160)),
-        ]);
-        if (rawSamples.length < 2) rawSamples.push(`[${row}]名="${firstName}"数="${count}"`);
-        for (const threshold of [145, 175, 185]) {
-          if (/^\d{1,2}$/.test(count)) break;
-          count = await recognize(numbersWorker, isolateText(countCrop, threshold));
-        }
-        if (!/^\d{1,2}$/.test(count)) { countFail++; continue; }
-        let name = matchName(firstName, jewels);
-        for (const threshold of [155, 175, 185, 'neutral']) {
-          if (name) break;
-          name = matchName(await recognize(namesWorker, isolateText(nameCrop, threshold)), jewels);
-        }
-        if (!name) name = matchName(await recognize(namesWorker, nameCrop), jewels);
-        if (name && !rows.has(name)) rows.set(name, Number(count));
-        else if (!name) nameFail++;
-      }
-      const diagParts = [];
-      if (!page) diagParts.push('ページ番号未検出');
-      if (countFail) diagParts.push(`数量失敗 ${countFail}行`);
-      if (nameFail && !countFail) diagParts.push(`名前不一致 ${nameFail}行`);
-      if (rawSamples.length) diagParts.push(`OCR: ${rawSamples.join(' ')}`);
-      diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight}`);
-      return {rows: [...rows].map(([name, count]) => `${name} ${count}`).join('\n'),
-        page, count: rows.size, diag: diagParts.join(' / ')};
-    } finally {
-      await numbersWorker.terminate().catch(() => {});
+    const {PSM} = window.Tesseract;
+    // Crop the entire left panel (item list + page number) as one image.
+    // Coordinates measured from actual 1920×1080 Switch 2 screenshot.
+    // x=15–270 covers item icons, names, counts; y=120–790 covers all 12 rows + page number.
+    const panelCanvas = cropLandscape(image, 15, 120, 255, 670, 3);
+    await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SPARSE_TEXT});
+    // Try multiple thresholds; pick the result with the most matched jewels.
+    let best = {count: 0, rows: '', page: '', text: ''};
+    for (const thr of [130, 150, 165]) {
+      const text = (await namesWorker.recognize(isolateText(panelCanvas, thr))).data.text.trim();
+      const r = parse(text, jewels);
+      if (r.count > best.count || (!best.page && r.page)) { best = {...r, text}; }
     }
+    const result = best;
+    const sample = best.text.replace(/\s+/g, ' ').slice(0, 60);
+    const diagParts = [];
+    if (!result.page) diagParts.push('ページ番号未検出');
+    diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight}`);
+    diagParts.push(`OCR: "${sample}"`);
+    return {rows: result.rows, page: result.page, count: result.count,
+      diag: diagParts.join(' / ')};
   }
 
   async function recognizePortrait(image, jewels, namesWorker) {
