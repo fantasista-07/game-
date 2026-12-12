@@ -4,3 +4,6 @@ CONTEXT_*.md
 # Tool-generated files
 .codex-advice-usage.json
 .playwright-mcp/
+
+# Claude Code project settings (local only)
+.claude/
