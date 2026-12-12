@@ -5,14 +5,19 @@ window.wildsJewelOcr = (() => {
 
   function parse(text, jewels) {
     const names = new Map(jewels.map(jewel => [normalize(jewel.name), jewel.name]));
-    const lines = text.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']')
+    const lines = text.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/}/g, ']')
       .split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     const rows = new Map();
     let uncertain = 0;
     for (const [index, line] of lines.entries()) {
       // \]? — OCR often reads 】 as 1, so 耐爆珠[1] becomes 耐爆珠[11;
       // making the bracket optional turns that extra 1 into the count digit.
-      const entry = line.match(/^(.*?\[\s*[123]\s*\]?)\s*(\d{1,2})?$/);
+      // Also try joining with the next line when PSM splits name and bracket apart.
+      let combined = line;
+      if (!/\[/.test(line) && lines[index + 1]?.startsWith('[')) {
+        combined = line + lines[index + 1];
+      }
+      const entry = combined.match(/^(.*?\[\s*[123]\s*\]?)\s*(\d{1,2})?$/);
       if (!entry) continue;
       const name = names.get(normalize(entry[1])) ?? matchName(entry[1], jewels);
       const count = entry[2] ?? lines[index + 1]?.match(/^\d{1,2}$/)?.[0] ?? '1';
