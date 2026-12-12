@@ -190,7 +190,7 @@
     },
   });
   showJewelPages();
-  window.wildsJewelOcr.mount(jewels);
+  window.wildsJewelOcr.mount(jewels, () => Object.keys(localJewels ?? {}));
   byId('jewel-bulk-save').addEventListener('click', async () => {
     const status = byId('jewel-bulk-status');
     const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');

@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 22;
+  const VERSION = 23;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -170,7 +170,7 @@ window.wildsJewelOcr = (() => {
     return p98;
   }
 
-  async function recognizeLandscape(image, jewels, namesWorker) {
+  async function recognizeLandscape(image, jewels, namesWorker, alreadyRegistered = []) {
     const {PSM} = window.Tesseract;
     const sc = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
 
@@ -247,6 +247,17 @@ window.wildsJewelOcr = (() => {
             break;
           }
         }
+      }
+    }
+    // Process of elimination: if exactly 1 unregistered-elsewhere item remains, auto-identify it.
+    // Works when alreadyRegistered covers all items except this page, and 11/12 were detected.
+    if (allRows.size < 12 && alreadyRegistered.length > 0) {
+      const detectedNames = new Set(allRows.keys());
+      const alreadySet = new Set(alreadyRegistered);
+      const remaining = jewels.filter(j => !detectedNames.has(j.name) && !alreadySet.has(j.name));
+      if (remaining.length === 1) {
+        allRows.set(remaining[0].name, 1);
+        thrLog.push(`消去法:${remaining[0].name.replace(/【.*】/, '')}(要確認)`);
       }
     }
     // Dedicated page-number pass: scan «○○ N/M » strip at the bottom of the left panel
@@ -372,7 +383,7 @@ window.wildsJewelOcr = (() => {
     }
   }
 
-  function mount(jewels) {
+  function mount(jewels, getRegistered) {
     const get = id => document.getElementById(id);
     const paste = get('jewel-image-paste');
     const preview = get('jewel-image-preview');
@@ -439,7 +450,8 @@ window.wildsJewelOcr = (() => {
           }
         }
         if ((result.count < 12 || !result.page) && aspect > 1.4) {
-          const landscape = await recognizeLandscape(preview, jewels, worker).catch(() => null);
+          const alreadyRegistered = getRegistered?.() ?? [];
+          const landscape = await recognizeLandscape(preview, jewels, worker, alreadyRegistered).catch(() => null);
           if (landscape) {
             diagSteps.push(`Switch2モード: ${landscape.count}件${landscape.diag ? `（${landscape.diag}）` : ''}`);
             // Prefer landscape when count>=10: it's purpose-built for SW2 BOX UI;
