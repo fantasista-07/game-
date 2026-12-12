@@ -251,11 +251,12 @@ window.wildsJewelOcr = (() => {
     }
     // Process of elimination: if exactly 1 unregistered-elsewhere item remains, auto-identify it.
     // Works when alreadyRegistered covers all items except this page, and 11/12 were detected.
-    if (allRows.size < 12 && alreadyRegistered.length > 0) {
+    {
       const detectedNames = new Set(allRows.keys());
       const alreadySet = new Set(alreadyRegistered);
       const remaining = jewels.filter(j => !detectedNames.has(j.name) && !alreadySet.has(j.name));
-      if (remaining.length === 1) {
+      thrLog.push(`消去法診断:登録${alreadyRegistered.length}件/残${remaining.length}件`);
+      if (allRows.size < 12 && alreadyRegistered.length > 0 && remaining.length === 1) {
         allRows.set(remaining[0].name, 1);
         thrLog.push(`消去法:${remaining[0].name.replace(/【.*】/, '')}(要確認)`);
       }
