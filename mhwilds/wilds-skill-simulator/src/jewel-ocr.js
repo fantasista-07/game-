@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 10;
+  const VERSION = 11;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -177,6 +177,19 @@ window.wildsJewelOcr = (() => {
       }
       if (allRows.size >= 12 && page) break;
     }
+    // Dedicated page-number pass: scan the header strip (y=10-120) which is above the
+    // item list crop and contains the "N/7" page indicator in Switch 2 BOX UI.
+    if (!page) {
+      const hdrX = 0, hdrY = Math.round(10 * sc);
+      const hdrW = Math.round(500 * sc), hdrH = Math.round(110 * sc);
+      const hdrCanvas = document.createElement('canvas');
+      hdrCanvas.width = hdrW * 2; hdrCanvas.height = hdrH * 2;
+      hdrCanvas.getContext('2d').drawImage(fullCanvas, hdrX, hdrY, hdrW, hdrH, 0, 0, hdrW * 2, hdrH * 2);
+      await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SPARSE_TEXT});
+      const hdrText = (await namesWorker.recognize(hdrCanvas)).data.text;
+      const hdrPage = parse(hdrText, jewels).page;
+      if (hdrPage) page = hdrPage;
+    }
     // Fallback: read selected item name from the center+right panel area.
     // The list row for the cursor-highlighted item is unreadable (near-zero contrast),
     // but its name appears in the center panel (x≈270-990, y≈90-150 in 1920×1080).
@@ -348,7 +361,7 @@ window.wildsJewelOcr = (() => {
           const landscape = await recognizeLandscape(preview, jewels, worker).catch(() => null);
           if (landscape) {
             diagSteps.push(`Switch2モード: ${landscape.count}件${landscape.diag ? `（${landscape.diag}）` : ''}`);
-            result = landscape.count > result.count ? landscape : {...result, page: result.page || landscape.page};
+            result = landscape.count > result.count ? {...landscape, page: landscape.page || result.page} : {...result, page: result.page || landscape.page};
           }
         }
         if ((result.count < 6 || !result.page) && aspect > 1.1) {
