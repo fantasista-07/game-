@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 15;
+  const VERSION = 16;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -19,6 +19,21 @@ window.wildsJewelOcr = (() => {
         combined = line + lines[index + 1];
       }
       const entry = combined.match(/^(.*?\[\s*[123]\s*\]?)\s*(\d{1,2})?$/);
+      // No '[' found — 【 may have been OCR'd as '1'. Try matchName directly.
+      // Also try stripping trailing digits so '閃光珠1 3' → '閃光珠1' → matchName finds tier.
+      if (!entry && !/\[/.test(combined)) {
+        const stripped = combined.replace(/\s*\d{1,2}\s*$/, '');
+        const direct = matchName(combined, jewels) ?? (stripped !== combined ? matchName(stripped, jewels) : undefined);
+        if (direct && !rows.has(direct)) {
+          // Prefer last single non-zero digit as count; fall back to 2 digits (e.g. count 10).
+          const s1 = combined.match(/(\d)\s*$/)?.[1];
+          const s2 = combined.match(/(\d{2})\s*$/)?.[1];
+          const c = (s1 && Number(s1) > 0) ? s1 : (s2 ?? '1');
+          rows.set(direct, Number(c));
+        }
+        uncertain++;
+        continue;
+      }
       if (!entry) continue;
       const name = names.get(normalize(entry[1])) ?? matchName(entry[1], jewels);
       const count = entry[2] ?? lines[index + 1]?.match(/^\d{1,2}$/)?.[0] ?? '1';
@@ -87,7 +102,9 @@ window.wildsJewelOcr = (() => {
     const value = normalize(text).replace(/[({「]/g, '[').replace(/[•·]/g, '・').replace(/球/g, '珠');
     const stemClass = '[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}ー・]+珠';
     const candidate = value.match(new RegExp(`(${stemClass})[^\\[]*\\[+([123上])`, 'u')) ??
-      value.match(new RegExp(`^(${stemClass})[^0-9]{0,2}([123上])[^0-9]{0,2}$`, 'u'));
+      value.match(new RegExp(`^(${stemClass})[^0-9]{0,2}([123上])[^0-9]{0,2}$`, 'u')) ??
+      // 【 misread as digit '1': name + '1' + tier + optional rest (e.g. 閃光珠113 = 閃光珠【１】3)
+      value.match(new RegExp(`^(${stemClass})1([123])`, 'u'));
     if (!candidate) return;
     const [, stem, rawSize] = candidate;
     const size = rawSize === '上' ? '1' : rawSize;
