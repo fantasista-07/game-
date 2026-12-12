@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 6;
+  const VERSION = 7;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
@@ -83,12 +83,14 @@ window.wildsJewelOcr = (() => {
   }
 
   function matchName(text, jewels) {
-    const value = normalize(text).replace(/[({]/g, '[').replace(/[•·]/g, '・').replace(/球/g, '珠');
+    // 「 is iOS misread of 【; 上 is iOS misread of 1 in size position
+    const value = normalize(text).replace(/[({「]/g, '[').replace(/[•·]/g, '・').replace(/球/g, '珠');
     const stemClass = '[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}ー・]+珠';
-    const candidate = value.match(new RegExp(`(${stemClass})[^\\[]*\\[+([123])`, 'u')) ??
-      value.match(new RegExp(`^(${stemClass})[^0-9]{0,2}([123])[^0-9]{0,2}$`, 'u'));
+    const candidate = value.match(new RegExp(`(${stemClass})[^\\[]*\\[+([123上])`, 'u')) ??
+      value.match(new RegExp(`^(${stemClass})[^0-9]{0,2}([123上])[^0-9]{0,2}$`, 'u'));
     if (!candidate) return;
-    const [, stem, size] = candidate;
+    const [, stem, rawSize] = candidate;
+    const size = rawSize === '上' ? '1' : rawSize;
     const entries = jewels.flatMap(jewel => {
       const entry = normalize(jewel.name).match(/^(.*?珠)(?:I{1,3})?\[([123])\]$/);
       return entry && entry[2] === size ? [{stem: entry[1], name: jewel.name}] : [];
@@ -98,6 +100,11 @@ window.wildsJewelOcr = (() => {
     if (stem.length >= 3) {
       const fuzzy = entries.filter(e => levenshtein(e.stem, stem) <= 1);
       if (fuzzy.length === 1) return fuzzy[0].name;
+    }
+    // Longer OCR stems (4+ chars) allow one extra edit — iOS garbles kanji into 2 chars
+    if (stem.length >= 4) {
+      const fuzzy2 = entries.filter(e => levenshtein(e.stem, stem) <= 2);
+      if (fuzzy2.length === 1) return fuzzy2[0].name;
     }
   }
 
@@ -178,9 +185,9 @@ window.wildsJewelOcr = (() => {
       const detX = Math.round(630 * sc), detY = Math.round(100 * sc);
       const detW = Math.round(360 * sc), detH = Math.round(50 * sc);
       const detCanvas = document.createElement('canvas');
-      detCanvas.width = detW;
-      detCanvas.height = detH;
-      detCanvas.getContext('2d').drawImage(fullCanvas, detX, detY, detW, detH, 0, 0, detW, detH);
+      detCanvas.width = detW * 2;
+      detCanvas.height = detH * 2;
+      detCanvas.getContext('2d').drawImage(fullCanvas, detX, detY, detW, detH, 0, 0, detW * 2, detH * 2);
       let detAdded = 0, detRaw = '';
       for (const [detPsm, detThr] of [[PSM.SINGLE_LINE, 130], [PSM.SPARSE_TEXT, 130], [PSM.SINGLE_LINE, 150], [PSM.SINGLE_LINE, 110]]) {
         await namesWorker.setParameters({tessedit_pageseg_mode: detPsm});
