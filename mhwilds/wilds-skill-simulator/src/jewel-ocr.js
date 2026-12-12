@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 28;
+  const VERSION = 29;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -134,6 +134,30 @@ window.wildsJewelOcr = (() => {
     }
   }
 
+  // Returns fuzzy candidate names for partially-recognized OCR text (for display only).
+  function getCandidates(text, jewels) {
+    const value = normalize(text).replace(/[({「]/g, '[').replace(/[•·]/g, '・').replace(/球/g, '珠');
+    const stemClass = '[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}ー・]+珠';
+    const cand = value.match(new RegExp(`(${stemClass})[^\\[]*\\[+([123上])`, 'u')) ??
+      value.match(new RegExp(`^(${stemClass})[^0-9]{0,2}([123上])[^0-9]{0,2}$`, 'u'));
+    if (!cand) return [];
+    const [, stem, rawSize] = cand;
+    const size = rawSize === '上' ? '1' : rawSize;
+    const entries = jewels.flatMap(j => {
+      const e = normalize(j.name).match(/^(.*?珠)(?:I{1,3})?\[([123])\]$/);
+      return e && e[2] === size ? [{stem: e[1], name: j.name}] : [];
+    });
+    if (stem.length >= 3) {
+      const fuzzy = entries.filter(e => levenshtein(e.stem, stem) <= 1);
+      if (fuzzy.length > 0) return fuzzy.map(e => e.name);
+    }
+    if (stem.length >= 4) {
+      const fuzzy2 = entries.filter(e => levenshtein(e.stem, stem) <= 2);
+      if (fuzzy2.length > 0) return fuzzy2.map(e => e.name);
+    }
+    return [];
+  }
+
   const portraitLayouts = [
     {page: [187, 556, 42, 28], name: [127, 106, 92, 18], count: [270, 121, 24, 20], step: 37.55},
     {page: [110, 508, 32, 18], name: [65, 134, 100, 16], count: [180, 149, 19, 15], step: 30.8},
@@ -232,6 +256,7 @@ window.wildsJewelOcr = (() => {
     // Per-row fallback: if main scan still missed items, isolate each of the 12 rows and
     // re-scan with SINGLE_LINE mode. This eliminates inter-row noise and lets Tesseract
     // focus on one line — critical for high-stroke kanji like 鑽 (23 strokes) in 研鑽珠.
+    const rowData = [];
     if (allRows.size < 12) {
       await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE});
       const ROW_H = 47;  // row height in 1920×1080 coords
@@ -248,6 +273,7 @@ window.wildsJewelOcr = (() => {
         rowCanvas.getContext('2d').drawImage(panelCanvas, iconW, rowY, rowCanvas.width, rowH, 0, 0, rowCanvas.width, rowCanvas.height);
         let rowRaw = '';
         let rowMatched = false;
+        let rowName = null, rowCount = 1;
         const rowTexts = [];
         for (const thr of [150, 130, 110]) {
           const src = isolateText(rowCanvas, thr);
@@ -258,8 +284,10 @@ window.wildsJewelOcr = (() => {
           const r = parse(text, jewels, {allowNoBracket: false});
           const name = [...r.rowsMap.keys()][0];
           if (name) {
+            rowName = name;
+            rowCount = [...r.rowsMap.values()][0] ?? 1;
             if (!allRows.has(name)) {
-              allRows.set(name, [...r.rowsMap.values()][0] ?? 1);
+              allRows.set(name, rowCount);
               thrLog.push(`行${row}@${thr}:${name.replace(/【.*】/, '')}`);
             }
             rowMatched = true;
@@ -277,13 +305,23 @@ window.wildsJewelOcr = (() => {
               const name = matchName(text, jewels, {registeredSet, detectedSet});
               if (name && !allRows.has(name)) {
                 allRows.set(name, 1);
+                rowName = name;
+                rowCount = 1;
                 thrLog.push(`行${row}@曖昧:${name.replace(/【.*】/, '')}`);
                 rowMatched = true;
                 break;
               }
             }
           }
-          if (!rowMatched) thrLog.push(`行${row}未:「${rowRaw || '空'}」`);
+          if (!rowMatched) {
+            const candidates = getCandidates(rowTexts.find(t => t) || '', jewels);
+            rowData.push({candidates, raw: rowRaw});
+            thrLog.push(`行${row}未:「${rowRaw || '空'}」`);
+          } else {
+            rowData.push({name: rowName, count: rowCount});
+          }
+        } else {
+          rowData.push({name: rowName, count: rowCount});
         }
       }
     }
@@ -342,6 +380,17 @@ window.wildsJewelOcr = (() => {
       }
       thrLog.push(`det:+${detAdded}(${detMatch || detRaw || '空'})`);
     }
+    // Reconcile: items detected outside per-row scan (full-panel/det:) → assign to first
+    // unmatched rowData slot (usually the cursor-highlighted row which per-row can't read).
+    if (rowData.length > 0) {
+      const rowNames = new Set(rowData.flatMap(r => r?.name ? [r.name] : []));
+      for (const [name, c] of allRows) {
+        if (!rowNames.has(name)) {
+          const idx = rowData.findIndex(r => !r?.name);
+          if (idx >= 0) rowData[idx] = {name, count: c, fromOther: true};
+        }
+      }
+    }
     const count = allRows.size;
     const rows = [...allRows].map(([name, c]) => `${name} ${c}`).join('\n');
     const diagParts = [];
@@ -349,7 +398,7 @@ window.wildsJewelOcr = (() => {
     diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight} 輝度:${panelP98}${panelP98 < 150 ? '(補正済)' : ''}`);
     diagParts.push(thrLog.join(' / '));
     if (count < 12) diagParts.push(`検出済:[${[...allRows.keys()].map(n => n.replace(/(?:Ⅱ|Ⅲ|II|III)?【.*/, '')).join(',')}]`);
-    return {rows, page, count, diag: diagParts.join(' | ')};
+    return {rows, page, count, diag: diagParts.join(' | '), rowData};
   }
 
   async function recognizePortrait(image, jewels, namesWorker) {
@@ -416,6 +465,7 @@ window.wildsJewelOcr = (() => {
     const paste = get('jewel-image-paste');
     const preview = get('jewel-image-preview');
     const status = get('jewel-ocr-status');
+    const rowConfirm = get('jewel-ocr-rows');
     const save = get('jewel-bulk-save');
     const rowsInput = get('jewel-bulk');
     const pageInput = get('jewel-page');
@@ -449,6 +499,7 @@ window.wildsJewelOcr = (() => {
       }
       busy = true;
       rowsInput.value = pageInput.value = saveStatus.textContent = '';
+      if (rowConfirm) { rowConfirm.textContent = ''; rowConfirm.hidden = true; }
       updateDraft();
       status.textContent = '装飾品とページ番号を読み取り中…';
       let worker;
@@ -506,6 +557,21 @@ window.wildsJewelOcr = (() => {
         }
         rowsInput.value = result.rows;
         pageInput.value = result.page;
+        if (rowConfirm) {
+          if (result.rowData?.length > 0) {
+            rowConfirm.textContent = result.rowData.map((r, i) => {
+              const pre = `行${String(i + 1).padStart(2, ' ')}`;
+              if (r?.name) return `${pre} ✓ ${r.name}${r.count > 1 ? ' ×' + r.count : ''}${r.fromOther ? '（選択中）' : ''}`;
+              const c = r?.candidates;
+              if (c?.length) return `${pre} ？ ${c.map(n => n.replace(/【.*】/, '')).slice(0, 4).join(' or ')}`;
+              return `${pre} ✗ ???`;
+            }).join('\n');
+            rowConfirm.hidden = false;
+          } else {
+            rowConfirm.textContent = '';
+            rowConfirm.hidden = true;
+          }
+        }
         const diagInfo = diagSteps.length ? ` ［診断: ${diagSteps.join(' / ')}］` : '';
         status.textContent = result.count ?
           `${result.count}種類を読み取りました。${result.page ? `ページ ${result.page}。` : 'ページ番号は未検出です。'}写真と照らし合わせ、抜け・誤読を修正してから保存してください。${result.count < 12 ? diagInfo : ''} [v${VERSION}]` :
