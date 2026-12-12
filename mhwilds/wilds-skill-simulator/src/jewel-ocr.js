@@ -126,14 +126,16 @@ window.wildsJewelOcr = (() => {
     try {
       await numbersWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE, tessedit_char_whitelist: '0123456789/'});
       const recognize = async (worker, canvas) => (await worker.recognize(canvas)).data.text.trim();
-      let page;
-      let layout;
+      let page = '';
+      let layout = landscapeLayouts[0];
       for (const candidate of landscapeLayouts) {
-        page = parse(await recognize(numbersWorker,
-          isolateText(cropLandscape(image, ...candidate.page, 4), 160)), []).page;
+        for (const thr of [160, 140, 175]) {
+          page = parse(await recognize(numbersWorker,
+            isolateText(cropLandscape(image, ...candidate.page, 4), thr)), []).page;
+          if (page) break;
+        }
         if (page) { layout = candidate; break; }
       }
-      if (!layout) return {count: 0, page: '', rows: '', diag: 'ページ番号未検出'};
       await namesWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_LINE});
       await numbersWorker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_CHAR, tessedit_char_whitelist: '0123456789'});
       const rows = new Map();
@@ -160,9 +162,12 @@ window.wildsJewelOcr = (() => {
         if (!name) name = matchName(await recognize(namesWorker, nameCrop), jewels);
         if (name && !rows.has(name)) rows.set(name, Number(count));
       }
-      const diag = countFail ? `数量読取失敗 ${countFail}行` : '';
+      const diagParts = [];
+      if (!page) diagParts.push('ページ番号未検出');
+      if (countFail) diagParts.push(`数量読取失敗 ${countFail}行`);
+      diagParts.push(`画像 ${image.naturalWidth}×${image.naturalHeight}`);
       return {rows: [...rows].map(([name, count]) => `${name} ${count}`).join('\n'),
-        page, count: rows.size, diag};
+        page, count: rows.size, diag: diagParts.join(' / ')};
     } finally {
       await numbersWorker.terminate().catch(() => {});
     }
