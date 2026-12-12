@@ -2,6 +2,7 @@
 
 window.wildsJewelOcr = (() => {
   const VERSION = 6;
+  document.title += ` [OCR v${VERSION}]`;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels) {
