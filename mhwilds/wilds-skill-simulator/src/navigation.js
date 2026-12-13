@@ -10,7 +10,7 @@
     const view = target?.closest('[data-view]') ||
       document.getElementById(hash.startsWith('weapon-recipe-') ? 'compare-view' : 'search-view');
     views.forEach(item => { item.hidden = item !== view; });
-    document.getElementById('progress').hidden = view.id === 'inventory';
+    document.getElementById('progress').hidden = ['owned-jewels', 'owned-charms'].includes(view.id);
     links.forEach(link => {
       if (link.dataset.page === view.id) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');

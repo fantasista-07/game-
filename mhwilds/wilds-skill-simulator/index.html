@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v43]</title>
+<title>ワイルズ 装備シミュレーター [OCR v44]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -69,7 +69,6 @@ thead { background: #e5eee7; }
 .jewel-review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
 #jewel-image-preview { width: 100%; max-height: 28rem; object-fit: contain; object-position: top; }
 #jewel-bulk { display: block; width: 100%; min-height: 10rem; font: inherit; padding: .55rem; margin-bottom: .7rem; }
-.inventory-nav { display: flex; gap: 1rem; padding-top: 1rem; }
 .inventory-list { padding-left: 1.3rem; columns: 2 14rem; }
 @media (max-width: 42rem) {
   .jewel-review { grid-template-columns: minmax(0, 1fr); }
@@ -89,7 +88,7 @@ thead { background: #e5eee7; }
 <script defer src="src/matchups.js"></script>
 <script defer src="src/build-search.js?v=2"></script>
 <script defer src="src/charm-ocr.js?v=2"></script>
-<script defer src="src/jewel-ocr.js?v=47"></script>
+<script defer src="src/jewel-ocr.js?v=48"></script>
 <script defer src="data/weapon-unlocks.js?v=2"></script>
 <script defer src="data/unlocks.js?v=6"></script>
 <script defer src="src/unlocks.js?v=4"></script>
@@ -98,16 +97,17 @@ thead { background: #e5eee7; }
 <script defer src="data/sync-config.js"></script>
 <script defer src="src/inventory-sync.js?v=4"></script>
 <script defer src="src/build-ui.js?v=18"></script>
-<script defer src="src/navigation.js"></script>
+<script defer src="src/navigation.js?v=1"></script>
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v43]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v44]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
 <a href="#weapon-table" data-page="compare-view">武器比較</a>
-<a href="#inventory" data-page="inventory">所持品管理</a>
+<a href="#owned-jewels" data-page="owned-jewels">装飾品</a>
+<a href="#owned-charms" data-page="owned-charms">護石</a>
 </nav></div></header>
 <main class="wrap">
 <section id="progress">
@@ -151,7 +151,7 @@ thead { background: #e5eee7; }
 <div class="filters equipment-options">
 <label>検索で使う護石 <select id="charm"></select></label>
 <label class="toggle"><input id="allow-missing" type="checkbox"> 未所持・不足分の装飾品も含める</label>
-<a href="#inventory">所持品を管理</a>
+<a href="#owned-jewels">所持品を管理</a>
 </div>
 <p id="selected-weapon-element" hidden></p>
 <details><summary>斬れ味のプレビュー</summary><div id="weapon-sharpness-preview" hidden>
@@ -220,7 +220,7 @@ thead { background: #e5eee7; }
 <div id="recommend-view" data-view hidden>
 <section id="hr-recommendation">
 <h2>HR・武器種から装備を提案</h2>
-<p><a id="current-equipment-link" href="#current-equipment">今の装備を登録して比較</a> ／ <a href="#inventory">所持品を管理</a></p>
+<p><a id="current-equipment-link" href="#current-equipment">今の装備を登録して比較</a> ／ <a href="#owned-jewels">所持品を管理</a></p>
 <p>上で指定したHRと武器種で、無属性・属性別・状態異常の候補を検索します。登録済みの解放条件を優先し、条件が未確認の装備はHRから推定したレア度を使います。</p>
 <details><summary>装備の解放条件・クリア済みクエスト</summary>
 <label>★ 波衣竜の狩猟証Ｓの入手状況（チャタロッドⅣ）
@@ -296,9 +296,7 @@ thead { background: #e5eee7; }
 <div id="compare-weapon-results"></div>
 </section>
 </div>
-<div id="inventory" data-view hidden>
-<nav class="inventory-nav" aria-label="所持品"><a href="#owned-jewels">装飾品</a><a href="#owned-charms">護石</a></nav>
-<section id="owned-jewels">
+<div id="owned-jewels" data-view hidden>
 <h2>装飾品</h2>
 <p id="inventory-sync-status" role="status"></p>
 <button id="inventory-sync-login" type="button" disabled>Googleでログイン</button>
@@ -364,8 +362,8 @@ thead { background: #e5eee7; }
 <button id="jewel-save" type="button">所持数を保存</button>
 </div><p id="jewel-status" role="status"></p>
 </details>
-</section>
-<section id="owned-charms"><h2>護石</h2>
+</div>
+<div id="owned-charms" data-view hidden><h2>護石</h2>
 <div class="filters">
 <label>登録済みの護石 <select id="charm-manage"></select></label>
 <button id="charm-edit" type="button">編集</button>
@@ -395,7 +393,6 @@ thead { background: #e5eee7; }
 <div id="charm-drafts"></div>
 <button id="charm-import" type="button" hidden>選択した候補を一括登録</button>
 </details>
-</section>
 </div>
 </main>
 <dialog id="skill-detail" aria-labelledby="skill-detail-title">
