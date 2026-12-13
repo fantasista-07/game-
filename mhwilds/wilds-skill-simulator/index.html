@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v45]</title>
+<title>ワイルズ 装備シミュレーター [OCR v46]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -110,17 +110,19 @@ thead { background: #e5eee7; }
 <script defer src="src/skill-categories.js"></script>
 <script defer src="src/skill-combo.js"></script>
 <script defer src="src/build-ui.js?v=19"></script>
+<script defer src="src/artia-weapons.js"></script>
 <script defer src="src/navigation.js?v=1"></script>
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v45]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v46]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
 <a href="#weapon-table" data-page="compare-view">武器比較</a>
 <a href="#owned-jewels" data-page="owned-jewels">装飾品</a>
 <a href="#owned-charms" data-page="owned-charms">護石</a>
+<a href="#artia-view" data-page="artia-view">アーティア武器</a>
 </nav></div></header>
 <main class="wrap">
 <section id="progress">
@@ -409,6 +411,48 @@ thead { background: #e5eee7; }
 <div id="charm-drafts"></div>
 <button id="charm-import" type="button" hidden>選択した候補を一括登録</button>
 </details>
+</div>
+<div id="artia-view" data-view hidden>
+<section>
+<h2>アーティア武器</h2>
+<p class="hint">歴戦モンスターパーツから生産する特殊武器。武器スキルなし・武器Lv3スロット×3固定。生産・復元ボーナスで攻撃力・会心率が変わります。登録した武器は装備検索の武器リストに追加されます。</p>
+<div id="artia-list"></div>
+<details open><summary>武器を登録・編集</summary>
+<div class="filters" style="margin-top:.6rem">
+<label>武器種 <select id="artia-kind"><option value="">選択してください</option></select></label>
+<label>属性 <select id="artia-attribute"></select></label>
+<label id="artia-attr-row" hidden>属性値（ゲーム内表示） <input id="artia-attr-value" type="number" min="0" max="999" style="width:5rem"></label>
+<label>レア度 <select id="artia-rarity"><option value="6">レア6</option><option value="7">レア7</option><option value="8" selected>レア8</option></select></label>
+</div>
+<div class="filters" style="margin-top:.5rem">
+<span style="font-size:.85rem;font-weight:650;align-self:center">生産ボーナス（合計3以下）</span>
+<label>攻撃+5の回数 <input id="artia-prod-atk" type="number" min="0" max="3" value="0" style="width:4.5rem"></label>
+<label>会心+5%の回数 <input id="artia-prod-aff" type="number" min="0" max="3" value="0" style="width:4.5rem"></label>
+</div>
+<div class="filters" style="margin-top:.5rem">
+<span style="font-size:.85rem;font-weight:650;align-self:center">復元ボーナス（合計5スロット）</span>
+<label>攻撃+5の回数（最大5） <input id="artia-rest-atk" type="number" min="0" max="5" value="0" style="width:4.5rem"></label>
+<label>会心+5%の回数（最大3） <input id="artia-rest-aff" type="number" min="0" max="3" value="0" style="width:4.5rem"></label>
+<label id="artia-rest-sharp-row" hidden>切れ味強化の回数（最大2、剣士系） <input id="artia-rest-sharp" type="number" min="0" max="2" value="0" style="width:4.5rem"></label>
+<label id="artia-rest-elem-row" hidden>属性強化の回数（最大4） <input id="artia-rest-elem" type="number" min="0" max="4" value="0" style="width:4.5rem"></label>
+<label id="artia-rest-mag-row" hidden>装填数+1の回数（最大2、ボウガン） <input id="artia-rest-mag" type="number" min="0" max="2" value="0" style="width:4.5rem"></label>
+</div>
+<div class="filters" style="margin-top:.5rem">
+<label class="toggle"><input id="artia-is-gogmazios" type="checkbox"> 巨戟アーティア（Gogmazios強化済み）</label>
+</div>
+<div class="filters" id="artia-gog-row" hidden style="margin-top:.4rem">
+<label>セットボーナススキル <input id="artia-gog-set" type="text" maxlength="60" placeholder="例：護竜の守り" style="width:11rem"></label>
+<label>グループスキル <input id="artia-gog-group" type="text" maxlength="60" placeholder="例：鎖刃刺撃" style="width:11rem"></label>
+</div>
+<div class="filters" style="margin-top:.5rem">
+<label>メモ（任意） <input id="artia-label" type="text" maxlength="60" placeholder="例：雷弓メイン"></label>
+<button id="artia-add" type="button">武器を登録</button>
+<button id="artia-cancel" type="button" hidden>キャンセル</button>
+</div>
+<p id="artia-status" role="status"></p>
+</details>
+<p style="font-size:.82rem;color:#666;margin-top:.5rem">※ レア8の基礎攻撃力は暫定値（230）です。正確な値が判明次第更新します。</p>
+</section>
 </div>
 </main>
 <dialog id="skill-detail" aria-labelledby="skill-detail-title">
