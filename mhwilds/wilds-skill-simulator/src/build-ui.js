@@ -178,8 +178,10 @@
         btn.disabled = true;
         const id = jewel.id;
         if (sync.active()) {
+          if (rosterStatus) rosterStatus.textContent = '削除中…';
           localJewels[id] = 0;
           try {
+            await waitSyncIdle();
             await sync.save({[id]: 0}, []);
             delete localJewels[id];
             if (rosterStatus) rosterStatus.textContent = `${jewel.name} を削除しました。`;
@@ -219,6 +221,16 @@
       showJewelCount();
       showJewelPages();
     },
+  });
+  const waitSyncIdle = (timeoutMs = 10000) => new Promise((resolve, reject) => {
+    if (!sync.isBusy()) { resolve(); return; }
+    const start = Date.now();
+    const check = () => {
+      if (!sync.isBusy()) { resolve(); return; }
+      if (Date.now() - start > timeoutMs) { reject(new Error('sync timeout')); return; }
+      setTimeout(check, 300);
+    };
+    setTimeout(check, 300);
   });
   showJewelPages();
   const jewelNameById = new Map(jewels.map(j => [String(j.id), j.name]));
@@ -315,6 +327,7 @@
     if (statusEl) statusEl.textContent = '削除中…';
     if (sync.active()) {
       try {
+        await waitSyncIdle();
         await sync.resetJewels();
         localJewels = {};
         try { localStorage.setItem(storageKey, JSON.stringify({...inventory})); } catch {}

@@ -113,6 +113,7 @@ window.wildsInventorySync = (() => {
 
     return {
       active: () => !!user,
+      isBusy: () => busy,
       async save(jewels, pages) {
         if (!user) return false;
         await run(async () => {
