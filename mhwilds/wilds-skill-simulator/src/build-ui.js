@@ -223,10 +223,10 @@
     },
   });
   const waitSyncIdle = (timeoutMs = 10000) => new Promise((resolve, reject) => {
-    if (!sync.isBusy()) { resolve(); return; }
+    if (!sync.isBusy?.()) { resolve(); return; }
     const start = Date.now();
     const check = () => {
-      if (!sync.isBusy()) { resolve(); return; }
+      if (!sync.isBusy?.()) { resolve(); return; }
       if (Date.now() - start > timeoutMs) { reject(new Error('sync timeout')); return; }
       setTimeout(check, 300);
     };
@@ -328,7 +328,7 @@
     if (sync.active()) {
       try {
         await waitSyncIdle();
-        await sync.resetJewels();
+        await sync.resetJewels(localJewels);
         localJewels = {};
         try { localStorage.setItem(storageKey, JSON.stringify({...inventory})); } catch {}
         if (confirmDiv) confirmDiv.hidden = true;

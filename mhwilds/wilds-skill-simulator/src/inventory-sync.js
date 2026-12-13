@@ -122,11 +122,15 @@ window.wildsInventorySync = (() => {
         });
         return true;
       },
-      async resetJewels() {
+      async resetJewels(jewels) {
         if (!user) return false;
         await run(async () => {
-          const {error} = await client.from('wilds_inventory').delete().eq('owner_id', user.id);
-          if (error) throw error;
+          const ids = Object.keys(jewels || {});
+          if (ids.length) {
+            const rows = ids.map(id => ({owner_id: user.id, entry_key: `jewel:${id}`, quantity: 0}));
+            const {error} = await client.from('wilds_inventory').upsert(rows, {onConflict: 'owner_id,entry_key'});
+            if (error) throw error;
+          }
           apply({}, []);
           status.textContent = '装飾品データを全て削除しました。';
         });
