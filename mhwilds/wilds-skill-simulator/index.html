@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v44]</title>
+<title>ワイルズ 装備シミュレーター [OCR v45]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -75,6 +75,17 @@ thead { background: #e5eee7; }
   .filters > label { max-width: 100%; min-width: 0; }
   .main-nav { display: grid; grid-template-columns: 1fr 1fr; }
 }
+.skill-combo { display: inline-grid; }
+.skill-combo-input { font: inherit; padding: .4rem; width: 12rem; border: 1px solid #aab; border-radius: .3rem; background: white; }
+.skill-combo-listbox { background: white; border: 1px solid #93aaa0; border-radius: .45rem; overflow-y: auto; z-index: 1000; box-shadow: 0 4px 14px #0003; position: absolute; }
+.skill-combo-group { font-size: .76rem; color: #485b51; font-weight: 700; padding: .28rem .6rem .14rem; background: #edf1ec; position: sticky; top: 0; border-bottom: 1px solid #d0ddd5; }
+.skill-combo-item { padding: .38rem .65rem; cursor: pointer; font-size: .9rem; }
+.skill-combo-item:hover { background: #eaf2eb; }
+.skill-combo-item.selected { background: #d4eada; font-weight: 650; }
+.skill-combo-empty { padding: .5rem .65rem; color: #777; font-size: .85rem; }
+.charm-list-table { width: 100%; border-collapse: collapse; margin-block: .6rem; font-size: .88rem; }
+.charm-list-table th, .charm-list-table td { padding: .35rem .55rem; border-bottom: 1px solid #dbe4dd; text-align: left; }
+.charm-list-table thead { background: #e5eee7; }
 </style>
 <script defer src="data/skills.js"></script>
 <script defer src="src/skill-details.js"></script>
@@ -96,12 +107,14 @@ thead { background: #e5eee7; }
 <script defer src="src/current-equipment.js"></script>
 <script defer src="data/sync-config.js"></script>
 <script defer src="src/inventory-sync.js?v=4"></script>
-<script defer src="src/build-ui.js?v=18"></script>
+<script defer src="src/skill-categories.js"></script>
+<script defer src="src/skill-combo.js"></script>
+<script defer src="src/build-ui.js?v=19"></script>
 <script defer src="src/navigation.js?v=1"></script>
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v44]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v45]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -181,6 +194,8 @@ thead { background: #e5eee7; }
 <option value="offense-min">火力優先（最も伸びにくい相手）</option>
 </select></label>
 <label class="toggle"><input id="fill-offense-slots" type="checkbox" checked> 空きスロットに所持している珠を提案</label>
+<label class="toggle"><input id="suggest-defense" type="checkbox"> 空きスロットに防御系の珠も提案</label>
+<label class="toggle"><input id="suggest-utility" type="checkbox"> 空きスロットに採取・ユーティリティ系の珠も提案</label>
 <label class="toggle"><input id="exact-offense" type="checkbox"> 火力の最適解を検証</label>
 <label>優先する防具耐性 <select id="resistance-priority"></select></label>
 </div>
@@ -364,12 +379,13 @@ thead { background: #e5eee7; }
 </details>
 </div>
 <div id="owned-charms" data-view hidden><h2>護石</h2>
+<div id="charm-list"></div>
+<h3>護石の登録・編集</h3>
 <div class="filters">
-<label>登録済みの護石 <select id="charm-manage"></select></label>
+<label>編集・削除する護石 <select id="charm-manage"></select></label>
 <button id="charm-edit" type="button">編集</button>
 <button id="charm-remove" type="button">削除</button>
 </div>
-<h3>護石の登録・編集</h3>
 <div class="filters">
 
 <label>名前 <input id="charm-name" maxlength="60"></label>

@@ -48,6 +48,58 @@
     }
   }
 
+  const skillCombos = {};
+  if (window.mountSkillCombo) {
+    for (const id of ['skill-1', 'skill-2', 'charm-skill-1', 'charm-skill-2', 'charm-skill-3']) {
+      skillCombos[id] = window.mountSkillCombo(byId(id));
+    }
+  }
+
+  function showCharmList() {
+    const container = byId('charm-list');
+    if (!container) return;
+    container.replaceChildren();
+    if (!inventory.charms.length) {
+      const p = document.createElement('p');
+      p.textContent = '登録済みの護石はありません。';
+      p.style.color = '#666';
+      container.append(p);
+      return;
+    }
+    const table = document.createElement('table');
+    table.className = 'charm-list-table';
+    const thead = table.createTHead();
+    const hrow = thead.insertRow();
+    for (const col of ['名前', 'スキル1', 'Lv', 'スキル2', 'Lv', 'スキル3', 'Lv', 'スロット', '']) {
+      const th = document.createElement('th');
+      th.textContent = col;
+      hrow.append(th);
+    }
+    const tbody = table.createTBody();
+    for (const charm of inventory.charms) {
+      const row = tbody.insertRow();
+      row.insertCell().textContent = charm.name;
+      for (let i = 0; i < 3; i++) {
+        row.insertCell().textContent = charm.skills[i]?.[0] || '—';
+        row.insertCell().textContent = charm.skills[i] ? `Lv${charm.skills[i][1]}` : '';
+      }
+      row.insertCell().textContent = (charm.slots || []).map(([k, s]) =>
+        `${k === 'weapon' ? '武器' : '防具'}Lv${s}`).join(' ') || '—';
+      const cell = row.insertCell();
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '編集';
+      btn.style.cssText = 'font-size:.75rem;padding:.12rem .45rem';
+      btn.addEventListener('click', () => {
+        const found = inventory.charms.find(c => c.id === charm.id);
+        if (found) fillCharm(found);
+        byId('charm-name').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+      });
+      cell.append(btn);
+    }
+    container.append(table);
+  }
+
   function showCharms(selected = '') {
     const select = byId('charm');
     select.replaceChildren(new Option('護石なし', ''), new Option('全護石を比較', 'all'));
@@ -57,6 +109,7 @@
     manager.replaceChildren(new Option('選択してください', ''));
     for (const charm of inventory.charms) manager.add(new Option(charm.name, charm.id));
     manager.value = selected === 'all' ? '' : selected;
+    showCharmList();
   }
 
   const readLevels = prefix => (prefix ? [1, 2, 3] : [1, 2]).flatMap(index => {
@@ -84,6 +137,7 @@
     byId('charm-name').value = charm?.name || '';
     [1, 2, 3].forEach((index, i) => {
       byId(`charm-skill-${index}`).value = charm?.skills[i]?.[0] || '';
+      skillCombos[`charm-skill-${index}`]?.refresh();
       byId(`charm-level-${index}`).value = charm?.skills[i]?.[1] || 1;
     });
     slotInputs.forEach((select, i) => {
@@ -393,7 +447,8 @@
   const presetKey = 'wilds-simulator-presets-v1';
   const presetFields = ['hr', 'kind', 'query', 'confirmed', 'show-all-weapons', 'verified-gear-only', 'build-weapon', 'armor-rank',
     'skill-1', 'level-1', 'skill-2', 'level-2', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
-    'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order', 'fill-offense-slots', 'exact-offense'];
+    'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order',
+    'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense'];
   const presetStatus = byId('preset-status');
   const presetList = byId('preset-list');
   let presets = [];
@@ -465,7 +520,8 @@
     for (const id of ['hr', 'kind', 'query', 'confirmed', 'show-all-weapons']) set(id);
     byId('kind').dispatchEvent(new Event('change'));
     for (const id of ['build-weapon', 'armor-rank', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
-    'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order', 'fill-offense-slots', 'exact-offense']) set(id);
+    'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order',
+    'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense']) set(id);
     matchups.setOpponents(preset.opponents || [], preset.opponentParts, preset.wounded);
     byId('build-weapon').dispatchEvent(new Event('change'));
     showLocks();
@@ -477,6 +533,7 @@
     for (const index of [1, 2]) {
       set(`skill-${index}`);
       byId(`skill-${index}`).dispatchEvent(new Event('change'));
+      skillCombos[`skill-${index}`]?.refresh();
       set(`level-${index}`);
     }
     byId('preset-name').value = preset.name;
@@ -641,6 +698,36 @@
   byId('baseline-clear').addEventListener('click', () => setBaseline(null));
   refreshBaseline();
 
+  function suggestByCategory(build, categories) {
+    if (!categories.length) return [];
+    const cats = window.wildsSkillCategories || {};
+    const catSet = new Set(categories);
+    const remaining = [...build.slotPool];
+    for (const {kind, size} of build.decorations) {
+      const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
+      if (idx >= 0) remaining.splice(idx, 1);
+    }
+    if (!remaining.length) return [];
+    const pool = jewels
+      .filter(j => j.skills.some(([name]) => catSet.has(cats[name])))
+      .sort((a, b) => {
+        const ca = Math.min(...a.skills.map(([n]) => cats[n] ?? 99));
+        const cb = Math.min(...b.skills.map(([n]) => cats[n] ?? 99));
+        if (ca !== cb) return ca - cb;
+        return Math.max(...b.skills.map(([, l]) => l)) - Math.max(...a.skills.map(([, l]) => l));
+      });
+    const suggestions = [];
+    const used = new Map();
+    for (const [kind, size] of [...remaining].sort(([, a], [, b]) => b - a)) {
+      const fits = pool.filter(j => j.kind === kind && j.slot <= size);
+      if (!fits.length) continue;
+      const best = fits.find(j => !used.has(j.id)) || fits[0];
+      used.set(best.id, (used.get(best.id) || 0) + 1);
+      suggestions.push({jewel: best, kind, size});
+    }
+    return suggestions;
+  }
+
   byId('build-form').addEventListener('submit', event => {
     event.preventDefault();
     const weapon = weapons.find(item => String(item.id) === byId('build-weapon').value);
@@ -766,8 +853,24 @@
         return `${jewel.name} ×${count}${missing ? `（不足 ${missing}）` : ''}`;
       });
       line(article, 'p', `装飾品 ${decorations.join('、') || 'なし'}`);
-      if (build.extra?.length) line(article, 'p', `空きスロットへの追加提案 ${build.extra.map(
-        ({jewel, kind, size}) => `${jewel.name}（${kind === 'weapon' ? '武器' : '防具'}Lv${size}）`).join('、')}`);
+      if (build.extra?.length) {
+        const extraText = build.extra.map(({jewel, kind, size}) =>
+          `${jewel.name}（${kind === 'weapon' ? '武器' : '防具'}Lv${size}）${owned(jewel) > 0 ? '' : ' ★要入手'}`
+        ).join('、');
+        line(article, 'p', `空きスロットへの追加提案（火力系） ${extraText}`);
+      }
+      const extraCategories = [
+        ...(byId('suggest-defense').checked ? [2] : []),
+        ...(byId('suggest-utility').checked ? [3] : []),
+      ];
+      const catSugg = suggestByCategory(build, extraCategories);
+      if (catSugg.length) {
+        const catText = catSugg.map(({jewel, kind, size}) =>
+          `${jewel.name}（${kind === 'weapon' ? '武器' : '防具'}Lv${size}）${owned(jewel) > 0 ? '' : ' ★要入手'}`
+        ).join('、');
+        const labels = [...new Set(extraCategories.map(c => window.wildsSkillCategoryLabel?.[c] || c))].join('・');
+        line(article, 'p', `空きスロットへの追加提案（${labels}） ${catText}`);
+      }
       const sources = [weapon, ...build.pieces, ...(charm ? [charm] : []), ...build.decorations.map(item => item.jewel)];
       if (targets.length) line(article, 'p', targets.map(({name, pieces}) => {
         if (pieces) {
