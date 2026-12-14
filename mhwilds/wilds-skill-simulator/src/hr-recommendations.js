@@ -97,6 +97,15 @@
           '選択した武器を固定した概算です。状態異常の蓄積や発動ダメージは加算していません。' :
           '各属性で武器単体の試算値が高い上位3本から防具を探索する概算です。状態異常の蓄積や発動ダメージは加算していません。');
 
+        const resistNonNeg = byId('resist-nonneg')?.checked;
+        let armorForSearch = armorCandidates;
+        if (resistNonNeg) {
+          const filtered = armorCandidates.filter(p =>
+            Object.values(p.resists || {}).reduce((s, v) => s + v, 0) >= 0
+          );
+          if (new Set(filtered.map(p => p.kind)).size >= 5) armorForSearch = filtered;
+        }
+
         const groups = fixedWeapon ? [[gearGroups(fixedWeapon)[0], 'おすすめ防具']] : Object.entries(labels);
         for (const [group, label] of groups) {
           const shortlist = scored.filter(({weapon}) => gearGroups(weapon).includes(group))
@@ -108,7 +117,7 @@
               const offense = skills => average(hitsFor(weapon, skills));
               let best = null;
               for (const charm of charms) {
-                const build = findBuilds({weapon, armor: armorCandidates, jewels: stock, targets, charm,
+                const build = findBuilds({weapon, armor: armorForSearch, jewels: stock, targets, charm,
                   offense, fillOffense: true, extraJewels: jewels.flatMap(jewel => owned.jewels[jewel.id] ?
                     [{...jewel, count: owned.jewels[jewel.id]}] : [])}).results[0];
                 if (build && (!best || build.offenseScore > best.offenseScore)) best = {...build, charm};
@@ -133,11 +142,12 @@
             line(metrics, 'p', `1ヒットの物理＋属性目安（スキル反映前 → 後）　${average(base).toFixed(1)} → ${build.offenseScore.toFixed(1)}`);
             line(metrics, 'p', `基礎防御力　${build.defense}`);
             const resLabels = [['火', 'fire'], ['水', 'water'], ['雷', 'thunder'], ['氷', 'ice'], ['龍', 'dragon']];
-            const resValues = resLabels.map(([lbl, key]) => {
-              const val = (build.pieces || []).reduce((s, p) => s + (p.resists?.[key] || 0), 0);
-              return `${lbl}${val >= 0 ? '+' : ''}${val}`;
-            });
+            const resTotals = resLabels.map(([, key]) => (build.pieces || []).reduce((s, p) => s + (p.resists?.[key] || 0), 0));
+            const resValues = resLabels.map(([lbl], i) => `${lbl}${resTotals[i] >= 0 ? '+' : ''}${resTotals[i]}`);
             line(metrics, 'p', `属性耐性　${resValues.join(' ')}`);
+            if (resistNonNeg && resTotals.some(v => v < 0)) {
+              line(metrics, 'p', '※ マイナス耐性を避けた構成が見つかりませんでした（制約なしで検索）');
+            }
             groupBlock.append(metrics);
             renderEquipmentSlots(groupBlock, weapon, build, unlockFor);
             const counts = new Map();
