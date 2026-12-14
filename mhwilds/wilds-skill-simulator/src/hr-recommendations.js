@@ -134,7 +134,7 @@
             line(metrics, 'p', `基礎防御力　${build.defense}`);
             const resLabels = [['火', 'fire'], ['水', 'water'], ['雷', 'thunder'], ['氷', 'ice'], ['龍', 'dragon']];
             const resValues = resLabels.map(([lbl, key]) => {
-              const val = (build.pieces || []).reduce((s, p) => s + (p[key] || 0), 0);
+              const val = (build.pieces || []).reduce((s, p) => s + (p.resists?.[key] || 0), 0);
               return `${lbl}${val >= 0 ? '+' : ''}${val}`;
             });
             line(metrics, 'p', `属性耐性　${resValues.join(' ')}`);
