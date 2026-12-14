@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>もちもの交換 | モンハンワイルズ</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f3eb; color: #252b23; font: 1rem/1.6 system-ui, sans-serif; }
+header { background: #20382d; color: #fff; }
+header a { color: inherit; }
+.wrap { width: min(100% - 2rem, 65rem); margin: auto; padding: 1rem 0; }
+h1, h2 { margin: 0.4rem 0; }
+a { color: #1d6041; text-underline-offset: .18em; }
+summary { cursor: pointer; font-weight: bold; }
+.filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+label { display: grid; gap: .2rem; }
+input, select { font: inherit; padding: .45rem; max-width: 100%; }
+.table-wrap { overflow-x: auto; border: 1px solid #cccbbc; border-radius: .5rem; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: .55rem .7rem; text-align: left; min-width: 6rem; }
+th { background: #e5ebe0; }
+tbody tr + tr { border-top: 1px solid #dfdfd6; }
+td:nth-child(2), td:nth-child(3) { min-width: 9rem; }
+td span { white-space: nowrap; }
+small { display: block; }
+footer { margin-top: 1rem; }
+</style>
+<script defer src="../wilds-material-notebook/data/catalog.js"></script>
+<script defer src="../wilds-material-notebook/data/rest-conditions.js?v=13"></script>
+<script defer src="trade.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<a href="../wilds-weapon-guide/">ワイルズ攻略</a> / <a href="../wilds-material-notebook/">素材手帳</a>
+<h1>もちもの交換</h1>
+</div></header>
+<main class="wrap">
+<details open>
+<summary>交換の仕組み</summary>
+<p>各地の交換相手に話しかけ、指定された特産品などを渡すと、食材や装備素材などが手に入ります。交換を解放した相手とは、ベースキャンプのナタを通じて取引できます。</p>
+<p>品ぞろえはゲーム内の時間が深夜に進むと更新されます。テントで休憩して時間を進める方法もあります。欲しい交換が出ているかはゲーム内で確認してください。 <a href="https://gamewith.jp/mhwilds/487653">更新方法の出典（ゲームウィズ）</a></p>
+</details>
+<section aria-labelledby="featured">
+<h2 id="featured">優先して確保したい交換品</h2>
+<p>素材名を選ぶと、受け取れる交換ルートに絞り込みます。</p>
+<h3>採取装備を作る</h3>
+<ul>
+<li><a href="?item=560&amp;direction=receive#trade-list">アズズのなめし革</a> — アズズパンツαの素材。ドガードに上質なアンティマ石×1、またはヤブランにリュウヌ玉石×1を渡すと革×1。</li>
+<li><a href="?item=562&amp;direction=receive#trade-list">シルドコットン</a> — 採取装備に使えるシルドフードαの素材。レンに超熟リュウトホオズキ×1を渡すとコットン×1。</li>
+<li><a href="?item=558&amp;direction=receive#trade-list">ドスビスカス</a> — 環境利用の知識を持つメルホアαの素材。レンに化石の美色オパール×3を渡すとドスビスカス×1。</li>
+<li><a href="?item=201&amp;direction=receive#trade-list">禍々しい布</a> — 採取装備例で使うデスギアナーベルαの素材。キラマにドスヘダテアロエ×1を渡すと布×1。</li>
+</ul>
+<p>上の4素材は、キラメカンに古びた竜彫貨×10を渡す交換でも、それぞれ1個入手できます。<a href="https://game8.jp/mhwilds/676035">採取装備例（ゲームエイト）</a> · <a href="https://gamewith.jp/mhwilds/489774">採取装備例（ゲームウィズ）</a> · <a href="https://gamerch.com/mhwilds/913674">メルホアαの素材（Gamerch）</a></p>
+<h3>錬金や下位素材を集める</h3>
+<ul>
+<li><a href="?item=609&amp;direction=receive#trade-list">金の錬金チケット</a>・<a href="?item=610&amp;direction=receive#trade-list">金の遺物チケット</a> — マカ錬金用。セッカに一夜花の月華粉×1、またはキラメカンに古びた竜彫貨×30で、表示されたチケット×1と交換できます。</li>
+<li>下位のモンスター素材が必要なら、レンの交換枠も確認できます。たとえば、ジェネシスオパール×1を渡して護火竜の逆鱗×1や護兇爪竜の逆鱗×1を受け取れる枠があります。</li>
+</ul>
+</section>
+<section aria-labelledby="trade-list">
+<h2 id="trade-list">交換一覧</h2>
+<div class="filters">
+<label>アイテム名 <input id="query" type="search" placeholder="チーズ、古びた竜彫貨など"></label>
+<label>検索する列 <select id="direction">
+<option value="">渡す・受け取る</option><option value="give">渡す</option><option value="receive">受け取る</option>
+</select></label>
+<label>交換相手 <select id="partner"><option value="">すべて</option></select></label>
+</div>
+<p id="count" role="status"></p>
+<div id="table" class="table-wrap" tabindex="0" role="region" aria-label="交換一覧">
+<table aria-labelledby="trade-list">
+<thead><tr><th scope="col">交換相手・場所</th><th scope="col">渡す</th><th scope="col">受け取る</th><th scope="col">交換回数</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+<noscript>交換一覧の表示にはJavaScriptが必要です。</noscript>
+</section>
+<footer><a id="source" href="https://game8.jp/mhwilds/650496">交換データ・交換場所の出典（ゲームエイト）</a></footer>
+</main>
+</body>
+</html>

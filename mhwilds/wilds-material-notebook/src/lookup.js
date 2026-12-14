@@ -234,6 +234,9 @@ function renderTrades(id, parent) {
         link(row, itemById.get(received), 'items');
         row.append(` ×${receivedCount}（交換回数 ${limit}）`);
     }
+    node('a', '交換一覧でこの素材を調べる', list.parentNode).href =
+        `../wilds-item-trade/?item=${id}`;
+    list.parentNode.append(' · ');
     node('a', '交換条件の出典', list.parentNode).href = window.wildsTradeSource;
     return true;
 }
