@@ -77,3 +77,20 @@ query.addEventListener('input', () => {
 direction.addEventListener('change', () => render(linkedItem));
 partnerFilter.addEventListener('change', () => render(linkedItem));
 render(linkedItem);
+
+const spawnQuery = document.getElementById('spawn-query');
+const spawnRows = Array.from(document.getElementById('spawn-rows').rows);
+const spawnCount = document.getElementById('spawn-count');
+
+function filterSpawnRows() {
+    const search = normalize(spawnQuery.value);
+    let matches = 0;
+    for (const row of spawnRows) {
+        row.hidden = !normalize(row.textContent).includes(search);
+        if (!row.hidden) matches++;
+    }
+    spawnCount.textContent = matches ? `${matches}件` : '条件に合う特産品がありません。';
+}
+
+spawnQuery.addEventListener('input', filterSpawnRows);
+filterSpawnRows();

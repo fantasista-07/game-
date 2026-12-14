@@ -36,7 +36,7 @@ main > section, main > details { margin-bottom: 1.5rem; }
 </style>
 <script defer src="../wilds-material-notebook/data/catalog.js"></script>
 <script defer src="../wilds-material-notebook/data/rest-conditions.js?v=14"></script>
-<script defer src="trade.js"></script>
+<script defer src="trade.js?v=2"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -131,12 +131,14 @@ main > section, main > details { margin-bottom: 1.5rem; }
 </section>
 <section aria-labelledby="spawn-summary">
 <h2 id="spawn-summary">特産品と環境サマリーの対応表</h2>
-<p>交換に使うレア特産品のうち、確認できた出現イベント名と、採取条件で探すものを掲載しています。</p>
+<p>交換に使う特産品41種を掲載しています。通常の採取ポイントは、環境サマリーで増殖や発生予告を確認できます。個別の表示名が未確認の行は、右端の採取ポイントをマップの採取フィルターで探してください。</p>
+<label>特産品・表示名・エリアで検索 <input id="spawn-query" type="search" placeholder="乳白色の玉石、油涌き谷など"></label>
+<p id="spawn-count" role="status"></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="特産品と環境サマリーの対応表">
 <table aria-labelledby="spawn-summary">
 <thead><tr><th scope="col">特産品</th><th scope="col">エリア</th><th scope="col">サマリーで探す表示・確認の目安</th><th scope="col">採取ポイント・条件</th></tr></thead>
-<tbody>
-<tr><th scope="row"><a href="../wilds-material-notebook/?item=205">ドスヘダテアロエ</a><small><a href="?item=205&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原</td><td>ドスヘダテアロエの出現</td><td>豊穣期。巨大なヘダテアロエを採取</td></tr>
+<tbody id="spawn-rows">
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=205">ドスヘダテアロエ</a><small><a href="?item=205&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原</td><td>ドスヘダテアロエの出現。通知では「巨大なヘダテアロエの出現」とも表示 <a href="https://blg-46sui96.com/mhws_cheese/">表示名の出典</a></td><td>豊穣期。巨大なヘダテアロエを採取</td></tr>
 <tr><th scope="row"><a href="../wilds-material-notebook/?item=210">轟天蒼雷晶</a><small><a href="?item=210&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原</td><td>轟天蒼雷晶の出現</td><td>巨大な蒼雷晶を採取</td></tr>
 <tr><th scope="row"><a href="../wilds-material-notebook/?item=213">悠久の大緋琥珀</a><small><a href="?item=213&amp;direction=give#trade-list">交換先</a></small></th><td>緋の森</td><td>巨大な琥珀の出現</td><td>巨大な琥珀を採取</td></tr>
 <tr><th scope="row"><a href="../wilds-material-notebook/?item=217">デカデカのオタカラ</a><small><a href="?item=217&amp;direction=give#trade-list">交換先</a></small></th><td>緋の森</td><td>大きなオタカラの出現</td><td>大きなオタカラを採取</td></tr>
@@ -144,12 +146,43 @@ main > section, main > details { margin-bottom: 1.5rem; }
 <tr><th scope="row"><a href="../wilds-material-notebook/?item=225">金色竜鱗重飾大壺</a><small><a href="?item=225&amp;direction=give#trade-list">交換先</a></small></th><td>氷霧の断崖</td><td>壮麗な古代の遺物の出現</td><td>壮麗な古代の遺物を採取</td></tr>
 <tr><th scope="row"><a href="../wilds-material-notebook/?item=241">ジェネシスオパール</a><small><a href="?item=241&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原・油涌き谷・竜都の跡形</td><td>壮麗な化石の出現</td><td>壮麗な化石を採取</td></tr>
 <tr><th scope="row"><a href="../wilds-material-notebook/?item=214">女王華の蠱惑粉</a><small><a href="?item=214&amp;direction=give#trade-list">交換先</a></small></th><td>緋の森</td><td>掲載なし</td><td>豊穣期。マップの採取フィルターでクイーンラフレシアを確認</td></tr>
-<tr><th scope="row"><a href="../wilds-material-notebook/?item=232">暦年の大リュウヌ玉</a><small><a href="?item=232&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原・竜都の跡形</td><td>掲載なし</td><td>マップの採取フィルターで乳白色の晶出塊を確認</td></tr>
-<tr><th scope="row"><a href="../wilds-material-notebook/?item=238">一夜花の月華粉</a><small><a href="?item=238&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原・緋の森</td><td>満月の夜が目安</td><td>採取ポイント「儚げな花」を確認</td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=232">暦年の大リュウヌ玉</a><small><a href="?item=232&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原・竜都の跡形</td><td>「乳白色の晶出塊」出現中（資料間で掲載の有無に差あり）</td><td>マップの採取フィルターでも乳白色の晶出塊を確認</td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=238">一夜花の月華粉</a><small><a href="?item=238&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原・緋の森</td><td>個別の出現トピックなし。満月の夜が目安</td><td>採取ポイント「儚げな花」を確認</td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=203">ヘダテアロエ</a><small><a href="?item=203&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原</td><td>ヘダテアロエの増殖 <a href="https://blg-46sui96.com/mhws_cheese/">表示名の出典</a></td><td>隔ての砂原の採取ポイント「ヘダテアロエ」で入手 <a href="https://game8.jp/mhwilds/674693">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=204">上質なヘダテアロエ</a><small><a href="?item=204&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原</td><td>ヘダテアロエの増殖 <a href="https://blg-46sui96.com/mhws_cheese/">表示名の出典</a></td><td>隔ての砂原の採取ポイント「ヘダテアロエ」から低確率で入手 <a href="https://game8.jp/mhwilds/674416">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=206">沙胡椒の実</a><small><a href="?item=206&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>隔ての砂原の採取ポイント「沙胡椒の実」で入手 <a href="https://game8.jp/mhwilds/674722">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=207">上質な沙胡椒の実</a><small><a href="?item=207&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>隔ての砂原の採取ポイント「沙胡椒の実」から低確率で入手 <a href="https://game8.jp/mhwilds/674723">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=208">蒼雷晶のかけら</a><small><a href="?item=208&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>隔ての砂原の採取ポイント「蒼雷晶の結晶」で入手 <a href="https://game8.jp/mhwilds/674728">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=209">上質な蒼雷晶</a><small><a href="?item=209&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>隔ての砂原の採取ポイント「蒼雷晶の結晶」から低確率で入手 <a href="https://game8.jp/mhwilds/674610">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=211">緋琥珀のかけら</a><small><a href="?item=211&amp;direction=give#trade-list">交換先</a></small></th><td>緋の森</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>緋の森の採取ポイント「虫入りの琥珀」で入手 <a href="https://game8.jp/mhwilds/674731">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=212">上質な緋琥珀</a><small><a href="?item=212&amp;direction=give#trade-list">交換先</a></small></th><td>緋の森</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>緋の森の採取ポイント「虫入りの琥珀」から低確率で入手 <a href="https://game8.jp/mhwilds/674615">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=215">ツヤツヤのオタカラ</a><small><a href="?item=215&amp;direction=give#trade-list">交換先</a></small></th><td>緋の森</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>緋の森の採取ポイント「古びたオタカラ」で入手 <a href="https://game8.jp/mhwilds/674750">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=216">キラキラのオタカラ</a><small><a href="?item=216&amp;direction=give#trade-list">交換先</a></small></th><td>緋の森</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>緋の森の採取ポイント「古びたオタカラ」から低確率で入手 <a href="https://game8.jp/mhwilds/674752">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=218">黄金オイル</a><small><a href="?item=218&amp;direction=give#trade-list">交換先</a></small></th><td>油涌き谷</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>油涌き谷の採取ポイント「黄金オイル」で入手 <a href="https://game8.jp/mhwilds/674751">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=219">アンティマ石</a><small><a href="?item=219&amp;direction=give#trade-list">交換先</a></small></th><td>油涌き谷</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>油涌き谷の採取ポイント「骸晶化した鉱物」で入手 <a href="https://game8.jp/mhwilds/674757">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=220">上質なアンティマ石</a><small><a href="?item=220&amp;direction=give#trade-list">交換先</a></small></th><td>油涌き谷</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>油涌き谷の採取ポイント「骸晶化した鉱物」から低確率で入手 <a href="https://game8.jp/mhwilds/674619">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=222">風鋏竜の抜け殻</a><small><a href="?item=222&amp;direction=give#trade-list">交換先</a></small></th><td>氷霧の断崖</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>豊穣期に氷霧の断崖の採取ポイント「風鋏竜の抜け殻」で入手 <a href="https://game8.jp/mhwilds/674776">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=223">竜鱗の飾りツボ</a><small><a href="?item=223&amp;direction=give#trade-list">交換先</a></small></th><td>氷霧の断崖</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>氷霧の断崖の採取ポイント「古代の遺物」で入手 <a href="https://game8.jp/mhwilds/674784">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=224">逆鱗の飾りツボ</a><small><a href="?item=224&amp;direction=give#trade-list">交換先</a></small></th><td>氷霧の断崖</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>氷霧の断崖の採取ポイント「古代の遺物」から低確率で入手 <a href="https://game8.jp/mhwilds/674785">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=226">リュウトホオズキ</a><small><a href="?item=226&amp;direction=give#trade-list">交換先</a></small></th><td>竜都の跡形</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>竜都の跡形の採取ポイント「不思議な果物」で入手 <a href="https://game8.jp/mhwilds/674791">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=227">超熟リュウトホオズキ</a><small><a href="?item=227&amp;direction=give#trade-list">交換先</a></small></th><td>竜都の跡形</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>竜都の跡形の採取ポイント「不思議な果物」から低確率で入手 <a href="https://game8.jp/mhwilds/674794">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=228">源流のリュウヌ玉</a><small><a href="?item=228&amp;direction=give#trade-list">交換先</a></small></th><td>竜都の跡形</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>竜都の跡形の採取ポイント「輝白色の玉石」で入手 <a href="https://game8.jp/mhwilds/674807">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=229">乳白の繭糸</a><small><a href="?item=229&amp;direction=give#trade-list">交換先</a></small></th><td>竜都の跡形</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>竜都の跡形の採取ポイント「繭の繊維」で入手 <a href="https://game8.jp/mhwilds/674799">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=230">リュウヌ小石</a><small><a href="?item=230&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原・油涌き谷・竜都の跡形</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>隔ての砂原・油涌き谷・竜都の跡形の採取ポイント「乳白色の玉石」で入手 <a href="https://gamewith.jp/mhwilds/484380">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=231">リュウヌ玉石</a><small><a href="?item=231&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原・油涌き谷・竜都の跡形</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>隔ての砂原・油涌き谷・竜都の跡形で豊穣期に活性化した「乳白色の玉石」から採取 <a href="https://gamewith.jp/mhwilds/488858">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=233">いにしえの化石骨</a><small><a href="?item=233&amp;direction=give#trade-list">交換先</a></small></th><td>素材手帳で入手経路を確認</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>採取ポイント「黒ずんだ骨の化石」で入手 <a href="https://game8.jp/mhwilds/674805">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=234">ナガレツボボヤ</a><small><a href="?item=234&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>隔ての砂原の採取ポイント「きれいな水棲生物」で入手 <a href="https://game8.jp/mhwilds/674756">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=235">ロイヤルツボボヤ</a><small><a href="?item=235&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>隔ての砂原の採取ポイント「きれいな水棲生物」から低確率で入手 <a href="https://game8.jp/mhwilds/674761">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=236">グラスウィード</a><small><a href="?item=236&amp;direction=give#trade-list">交換先</a></small></th><td>緋の森</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>緋の森の採取ポイント「グラス状の藻類」で入手 水中で採取。 <a href="https://game8.jp/mhwilds/674777">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=237">グラングラスウィード</a><small><a href="?item=237&amp;direction=give#trade-list">交換先</a></small></th><td>緋の森</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>緋の森の採取ポイント「グラス状の藻類」から低確率で入手 水中のグラスウィードの採集ポイントからまれに入手。 <a href="https://game8.jp/mhwilds/674781">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=239">化石のオパール</a><small><a href="?item=239&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>隔ての砂原の採取ポイント「きれいな化石」で入手 <a href="https://game8.jp/mhwilds/674727">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=240">化石の美色オパール</a><small><a href="?item=240&amp;direction=give#trade-list">交換先</a></small></th><td>隔ての砂原・油涌き谷</td><td>個別表示名は未確認。マップの採取アイコンを確認</td><td>隔ての砂原・油涌き谷で活性化した「きれいな化石」から採取 <a href="https://gamewith.jp/mhwilds/488770">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=242">冬竜夏草</a><small><a href="?item=242&amp;direction=give#trade-list">交換先</a></small></th><td>各地の小型モンスターの死体</td><td>個別の出現トピックなし。腐敗した死体を確認</td><td>小型モンスターの死体からキノコが生えてきた後に調べると入手 小型モンスターの死体が腐敗し、キノコの採集ポイントが出現したら採取。 <a href="https://game8.jp/mhwilds/674611">出典</a></td></tr>
+<tr><th scope="row"><a href="../wilds-material-notebook/?item=436">古びた竜彫貨</a><small><a href="?item=436&amp;direction=give#trade-list">交換先</a></small></th><td>素材手帳で入手経路を確認</td><td>個別表示名は未確認。採取・捕獲ルートを確認</td><td>環境生物「コットウサカズキガニ」を捕まえた時に入手 <a href="https://game8.jp/mhwilds/674618">出典</a></td></tr>
 </tbody>
 </table>
 </div>
-<p><a href="https://gamewith.jp/mhwilds/488868">出現イベントと採取条件の出典（ゲームウィズ）</a></p>
+<p><a href="https://gamewith.jp/mhwilds/488868">出現イベントと採取条件の出典（ゲームウィズ）</a> · <a href="https://gamerch.com/mhwilds/909421">レア特産品のサマリー表示（Gamerch）</a> · <a href="https://game8.jp/mhwilds/674693">増殖予報の見方（ゲームエイト）</a></p>
 </section>
 <details id="rotation" open>
 <summary>交換の仕組みと更新のコツ</summary>
