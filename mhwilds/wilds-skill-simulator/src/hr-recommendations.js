@@ -132,6 +132,12 @@
             metrics.className = 'build-result-metrics';
             line(metrics, 'p', `1ヒットの物理＋属性目安（スキル反映前 → 後）　${average(base).toFixed(1)} → ${build.offenseScore.toFixed(1)}`);
             line(metrics, 'p', `基礎防御力　${build.defense}`);
+            const resLabels = [['火', 'fire'], ['水', 'water'], ['雷', 'thunder'], ['氷', 'ice'], ['龍', 'dragon']];
+            const resValues = resLabels.map(([lbl, key]) => {
+              const val = (build.pieces || []).reduce((s, p) => s + (p[key] || 0), 0);
+              return `${lbl}${val >= 0 ? '+' : ''}${val}`;
+            });
+            line(metrics, 'p', `属性耐性　${resValues.join(' ')}`);
             groupBlock.append(metrics);
             renderEquipmentSlots(groupBlock, weapon, build, unlockFor);
             const counts = new Map();
@@ -144,6 +150,42 @@
               const acquisition = canMeld(id) ? 'マカ錬金' : '不足';
               return `${jewels.find(jewel => jewel.id === id).name} ×${qty}${missing ? `（${acquisition} ${missing}）` : ''}`;
             }).join('、') || 'なし'}`);
+            {
+              const remaining = [...build.slotPool];
+              for (const {kind, size} of build.decorations) {
+                const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
+                if (idx >= 0) remaining.splice(idx, 1);
+              }
+              if (remaining.length) {
+                const fillPool = jewels
+                  .filter(j => (owned.jewels[j.id] || 0) > 0 || canMeld(j.id))
+                  .sort((a, b) => b.slot - a.slot || b.skills.reduce((s, [, l]) => s + l, 0) - a.skills.reduce((s, [, l]) => s + l, 0));
+                const fillUsed = new Map();
+                const fills = [];
+                for (const [kind, size] of [...remaining].sort(([, a], [, b]) => b - a)) {
+                  const best = fillPool.find(j => {
+                    if (j.kind !== kind || j.slot > size) return false;
+                    const avail = (owned.jewels[j.id] || 0) > 0 ? (owned.jewels[j.id] || 0) : (canMeld(j.id) ? 99 : 0);
+                    return (fillUsed.get(j.id) || 0) < avail;
+                  });
+                  if (best) {
+                    fillUsed.set(best.id, (fillUsed.get(best.id) || 0) + 1);
+                    fills.push(best.id);
+                  }
+                }
+                if (fills.length) {
+                  const fillCounts = new Map();
+                  for (const id of fills) fillCounts.set(id, (fillCounts.get(id) || 0) + 1);
+                  const fillText = [...fillCounts].map(([id, qty]) => {
+                    const j = jewels.find(x => x.id === id);
+                    const ownedQty = owned.jewels[id] || 0;
+                    const tag = ownedQty >= qty ? '' : `（マカ錬金 ${qty - ownedQty}）`;
+                    return `${j.name} ×${qty}${tag}`;
+                  }).join('、');
+                  line(groupBlock, 'p', `空きスロットへの追加提案　${fillText}`);
+                }
+              }
+            }
             compareCurrent(groupBlock, details, candidate => {
               const candidateWeapon = window.wildsWeapons.find(item => item.id === candidate.weapon.id);
               if (!candidateWeapon) return NaN;
