@@ -100,10 +100,17 @@
         const resistNonNeg = byId('resist-nonneg')?.checked;
         let armorForSearch = armorCandidates;
         if (resistNonNeg) {
-          const filtered = armorCandidates.filter(p =>
-            Object.values(p.resists || {}).reduce((s, v) => s + v, 0) >= 0
+          // 厳格フィルター: 全属性 >= 0 → 5部位揃えば合計も必ず全プラス
+          const strict = armorCandidates.filter(p =>
+            Object.values(p.resists || {}).every(v => v >= 0)
           );
-          if (new Set(filtered.map(p => p.kind)).size >= 5) armorForSearch = filtered;
+          // 緩和フィルター: 全属性 >= -3
+          const lenient = armorCandidates.filter(p =>
+            Object.values(p.resists || {}).every(v => v >= -3)
+          );
+          if (new Set(strict.map(p => p.kind)).size >= 5) armorForSearch = strict;
+          else if (new Set(lenient.map(p => p.kind)).size >= 5) armorForSearch = lenient;
+          // どちらも揃わなければ制約なし（後でノートを表示）
         }
 
         const groups = fixedWeapon ? [[gearGroups(fixedWeapon)[0], 'おすすめ防具']] : Object.entries(labels);
@@ -146,7 +153,8 @@
             const resValues = resLabels.map(([lbl], i) => `${lbl}${resTotals[i] >= 0 ? '+' : ''}${resTotals[i]}`);
             line(metrics, 'p', `属性耐性　${resValues.join(' ')}`);
             if (resistNonNeg && resTotals.some(v => v < 0)) {
-              line(metrics, 'p', '※ マイナス耐性を避けた構成が見つかりませんでした（制約なしで検索）');
+              const neg = resLabels.filter((_, i) => resTotals[i] < 0).map(([lbl]) => lbl).join('・');
+              line(metrics, 'p', `※ ${neg}耐性がマイナスです。この条件ではプラスにできる構成が見つかりませんでした。`);
             }
             groupBlock.append(metrics);
             renderEquipmentSlots(groupBlock, weapon, build, unlockFor);
