@@ -1093,12 +1093,12 @@ window.wildsItemAcquisition = {
     "method": "竜都の跡形の採取ポイント「繭の繊維」で入手"
   },
   "230": {
-    "source": "https://game8.jp/mhwilds/674725",
-    "method": "採取ポイント「乳白色の玉石」で入手"
+    "source": "https://gamewith.jp/mhwilds/484380",
+    "method": "隔ての砂原・油涌き谷・竜都の跡形の採取ポイント「乳白色の玉石」で入手"
   },
   "231": {
-    "source": "https://game8.jp/mhwilds/674726",
-    "method": "採取ポイント「乳白色の玉石」から低確率で入手"
+    "source": "https://gamewith.jp/mhwilds/488858",
+    "method": "隔ての砂原・油涌き谷・竜都の跡形で豊穣期に活性化した「乳白色の玉石」から採取"
   },
   "232": {
     "source": "https://game8.jp/mhwilds/674607",
@@ -1136,8 +1136,8 @@ window.wildsItemAcquisition = {
     "method": "隔ての砂原の採取ポイント「きれいな化石」で入手"
   },
   "240": {
-    "source": "https://game8.jp/mhwilds/673809",
-    "method": "隔ての砂原の採取ポイント「きれいな化石」から低確率で入手"
+    "source": "https://gamewith.jp/mhwilds/488770",
+    "method": "隔ての砂原・油涌き谷で活性化した「きれいな化石」から採取"
   },
   "241": {
     "source": "https://game8.jp/mhwilds/673812",
