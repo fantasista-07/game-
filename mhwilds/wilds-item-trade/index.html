@@ -25,6 +25,14 @@ td:nth-child(2), td:nth-child(3) { min-width: 9rem; }
 td span { white-space: nowrap; }
 small { display: block; }
 footer { margin-top: 1rem; }
+.jump { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+.jump a { background: #e5ebe0; border-radius: .4rem; padding: .45rem .7rem; }
+main > section, main > details { margin-bottom: 1.5rem; }
+.featured-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .75rem; }
+.featured-grid article { background: #fff; border: 1px solid #cccbbc; border-radius: .5rem; padding: .85rem; }
+.featured-grid h4, .featured-grid p { margin: 0 0 .45rem; }
+.featured-grid ul { margin: 0 0 .65rem; padding-left: 1.35rem; }
+.featured-grid li + li { margin-top: .45rem; }
 </style>
 <script defer src="../wilds-material-notebook/data/catalog.js"></script>
 <script defer src="../wilds-material-notebook/data/rest-conditions.js?v=13"></script>
@@ -36,33 +44,70 @@ footer { margin-top: 1rem; }
 <h1>もちもの交換</h1>
 </div></header>
 <main class="wrap">
-<details open>
-<summary>交換の仕組みと更新のコツ</summary>
-<p>各地の交換相手に話しかけ、指定された特産品などを渡すと、食材や装備素材などが手に入ります。交換を解放した相手とは、ベースキャンプのナタを通じて取引できます。</p>
-<p id="rotation"><strong>ゲーム内に並ぶ交換はランダムです。</strong> 渡す素材を持っていても、欲しい交換枠が出るまでは取引できません。このページの一覧には、各相手に出る可能性のある組み合わせを掲載しています。</p>
-<ul>
-<li><strong>時間経過で更新</strong> — ゲーム内で夜から深夜に切り替わるのが目安です。環境サマリーで時間帯を見て、夜なら深夜まで採取などを続け、その後ナタに話しかけるとギルドポイントを節約できます。</li>
-<li><strong>すぐ更新したいとき</strong> — ベースキャンプのマイテントで「休憩」を選ぶと品ぞろえが入れ替わります。休憩は1回500ギルドポイント。更新後も欲しい枠が出るかは抽選なので、休憩するたびにナタで確認しましょう。</li>
-<li><strong>普段の確認タイミング</strong> — たとえば、ゲーム内の時間帯が「夜」のときにナタを確認して目当ての交換がなければ、採取などをしながら待ちます。環境サマリーの表示が「深夜」に変わったら、拠点に戻ってナタにもう一度話しかけます。欲しい装備素材の交換が出たら、次の更新前に済ませておくと取り逃しを防げます。</li>
-</ul>
-<p><a href="https://gamewith.jp/mhwilds/489298">時間経過と更新の出典（ゲームウィズ）</a> · <a href="https://gamewith.jp/mhwilds/484429">抽選と休憩の出典（ゲームウィズ）</a></p>
-</details>
+<nav class="jump" aria-label="ページ内メニュー">
+<a href="#featured">採取装備・おすすめ交換</a>
+<a href="#trade-list">全交換を検索</a>
+<a href="#spawn-summary">特産品の出現情報</a>
+<a href="#rotation">交換リストの更新</a>
+</nav>
+
 <section aria-labelledby="featured">
 <h2 id="featured">優先して確保したい交換品</h2>
-<p>素材名を選ぶと、受け取れる交換ルートに絞り込みます。</p>
-<h3>採取装備を作る</h3>
+<h3>採取装備の素材</h3>
+<p>各カードに、渡す特産品とゲーム内での探し方を掲載しています。</p>
+<div class="featured-grid">
+<article>
+<h4>アズズのなめし革</h4>
+<p>アズズパンツαの素材</p>
 <ul>
-<li><a href="?item=560&amp;direction=receive#trade-list">アズズのなめし革</a> — アズズパンツαの素材。ドガードに上質なアンティマ石×1、またはヤブランにリュウヌ玉石×1を渡すと革×1。</li>
-<li><a href="?item=562&amp;direction=receive#trade-list">シルドコットン</a> — 採取装備に使えるシルドフードαの素材。レンに超熟リュウトホオズキ×1を渡すとコットン×1。</li>
-<li><a href="?item=558&amp;direction=receive#trade-list">ドスビスカス</a> — 環境利用の知識を持つメルホアαの素材。レンに化石の美色オパール×3を渡すとドスビスカス×1。</li>
-<li><a href="?item=201&amp;direction=receive#trade-list">禍々しい布</a> — 採取装備例で使うデスギアナーベルαの素材。キラマにドスヘダテアロエ×1を渡すと布×1。</li>
+<li><a href="../wilds-material-notebook/?item=220">上質なアンティマ石</a>をドガードに×1。油涌き谷の「骸晶化した鉱物」から低確率で採取。</li>
+<li><a href="../wilds-material-notebook/?item=231">リュウヌ玉石</a>をヤブランに×1。「乳白色の玉石」から低確率で採取。</li>
 </ul>
-<p>上の4素材は、キラメカンに古びた竜彫貨×10を渡す交換でも、それぞれ1個入手できます。<a href="https://game8.jp/mhwilds/676035">採取装備例（ゲームエイト）</a> · <a href="https://gamewith.jp/mhwilds/489774">採取装備例（ゲームウィズ）</a> · <a href="https://gamerch.com/mhwilds/913674">メルホアαの素材（Gamerch）</a></p>
-<h3>錬金や下位素材を集める</h3>
+<a href="?item=560&amp;direction=receive#trade-list">すべての交換ルートを見る</a>
+</article>
+<article>
+<h4>シルドコットン</h4>
+<p>シルドフードαの素材</p>
 <ul>
-<li><a href="?item=609&amp;direction=receive#trade-list">金の錬金チケット</a>・<a href="?item=610&amp;direction=receive#trade-list">金の遺物チケット</a> — マカ錬金用。セッカに一夜花の月華粉×1、またはキラメカンに古びた竜彫貨×30で、表示されたチケット×1と交換できます。</li>
-<li>下位のモンスター素材が必要なら、レンの交換枠も確認できます。たとえば、ジェネシスオパール×1を渡して護火竜の逆鱗×1や護兇爪竜の逆鱗×1を受け取れる枠があります。</li>
+<li><a href="../wilds-material-notebook/?item=227">超熟リュウトホオズキ</a>をレンに×1。竜都の跡形の「不思議な果物」から低確率で採取。</li>
 </ul>
+<a href="?item=562&amp;direction=receive#trade-list">すべての交換ルートを見る</a>
+</article>
+<article>
+<h4>ドスビスカス</h4>
+<p>メルホアαの素材</p>
+<ul>
+<li><a href="../wilds-material-notebook/?item=240">化石の美色オパール</a>をレンに×3。隔ての砂原などの「きれいな化石」から低確率で採取。</li>
+</ul>
+<a href="?item=558&amp;direction=receive#trade-list">すべての交換ルートを見る</a>
+</article>
+<article>
+<h4>禍々しい布</h4>
+<p>デスギアナーベルαの素材</p>
+<ul>
+<li><a href="../wilds-material-notebook/?item=205">ドスヘダテアロエ</a>をキラマに×1。隔ての砂原の豊穣期。環境サマリーで「ドスヘダテアロエの出現」を確認。</li>
+</ul>
+<a href="?item=201&amp;direction=receive#trade-list">すべての交換ルートを見る</a>
+</article>
+</div>
+<p>この4素材は、キラメカンに<a href="../wilds-material-notebook/?item=436">古びた竜彫貨</a>×10を渡しても各1個入手できます。竜彫貨の入手方法は素材手帳で確認できます。</p>
+<p><a href="https://game8.jp/mhwilds/676035">採取装備例（ゲームエイト）</a> · <a href="https://gamewith.jp/mhwilds/489774">採取装備例（ゲームウィズ）</a> · <a href="https://gamerch.com/mhwilds/913674">メルホアαの素材（Gamerch）</a></p>
+<h3>錬金・下位素材</h3>
+<div class="featured-grid">
+<article>
+<h4>金の錬金チケット・金の遺物チケット</h4>
+<ul>
+<li><a href="../wilds-material-notebook/?item=238">一夜花の月華粉</a>をセッカに×1。隔ての砂原・緋の森の満月の夜に「儚げな花」を採取。</li>
+<li><a href="../wilds-material-notebook/?item=436">古びた竜彫貨</a>をキラメカンに×30。</li>
+</ul>
+<a href="?item=609&amp;direction=receive#trade-list">金の錬金チケットの交換</a> · <a href="?item=610&amp;direction=receive#trade-list">金の遺物チケットの交換</a>
+</article>
+<article>
+<h4>護火竜の逆鱗・護兇爪竜の逆鱗</h4>
+<ul><li><a href="../wilds-material-notebook/?item=241">ジェネシスオパール</a>をレンに×1。隔ての砂原・油涌き谷・竜都の跡形の環境サマリーで「壮麗な化石の出現」を確認。</li></ul>
+<a href="?item=241&amp;direction=give#trade-list">ジェネシスオパールの交換先を見る</a>
+</article>
+</div>
 </section>
 <p><a href="#spawn-summary">特産品と環境サマリーの対応表を見る</a></p>
 <section aria-labelledby="trade-list">
@@ -106,6 +151,17 @@ footer { margin-top: 1rem; }
 </div>
 <p><a href="https://gamewith.jp/mhwilds/488868">出現イベントと採取条件の出典（ゲームウィズ）</a></p>
 </section>
+<details id="rotation" open>
+<summary>交換の仕組みと更新のコツ</summary>
+<p>各地の交換相手に話しかけ、指定された特産品などを渡すと、食材や装備素材などが手に入ります。交換を解放した相手とは、ベースキャンプのナタを通じて取引できます。</p>
+<p><strong>ゲーム内に並ぶ交換はランダムです。</strong> 渡す素材を持っていても、欲しい交換枠が出るまでは取引できません。このページの一覧には、各相手に出る可能性のある組み合わせを掲載しています。</p>
+<ul>
+<li><strong>時間経過で更新</strong> — ゲーム内で夜から深夜に切り替わるのが目安です。環境サマリーで時間帯を見て、夜なら深夜まで採取などを続け、その後ナタに話しかけるとギルドポイントを節約できます。</li>
+<li><strong>すぐ更新したいとき</strong> — ベースキャンプのマイテントで「休憩」を選ぶと品ぞろえが入れ替わります。休憩は1回500ギルドポイント。更新後も欲しい枠が出るかは抽選なので、休憩するたびにナタで確認しましょう。</li>
+<li><strong>普段の確認タイミング</strong> — たとえば、ゲーム内の時間帯が「夜」のときにナタを確認して目当ての交換がなければ、採取などをしながら待ちます。環境サマリーの表示が「深夜」に変わったら、拠点に戻ってナタにもう一度話しかけます。欲しい装備素材の交換が出たら、次の更新前に済ませておくと取り逃しを防げます。</li>
+</ul>
+<p><a href="https://gamewith.jp/mhwilds/489298">時間経過と更新の出典（ゲームウィズ）</a> · <a href="https://gamewith.jp/mhwilds/484429">抽選と休憩の出典（ゲームウィズ）</a></p>
+</details>
 <footer><a id="source" href="https://game8.jp/mhwilds/650496">交換データ・交換場所の出典（ゲームエイト）</a></footer>
 </main>
 </body>
