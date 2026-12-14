@@ -158,15 +158,14 @@
               }
               if (remaining.length) {
                 const fillPool = jewels
-                  .filter(j => (owned.jewels[j.id] || 0) > 0 || canMeld(j.id))
+                  .filter(j => (owned.jewels[j.id] || 0) > 0)
                   .sort((a, b) => b.slot - a.slot || b.skills.reduce((s, [, l]) => s + l, 0) - a.skills.reduce((s, [, l]) => s + l, 0));
                 const fillUsed = new Map();
                 const fills = [];
                 for (const [kind, size] of [...remaining].sort(([, a], [, b]) => b - a)) {
                   const best = fillPool.find(j => {
                     if (j.kind !== kind || j.slot > size) return false;
-                    const avail = (owned.jewels[j.id] || 0) > 0 ? (owned.jewels[j.id] || 0) : (canMeld(j.id) ? 99 : 0);
-                    return (fillUsed.get(j.id) || 0) < avail;
+                    return (fillUsed.get(j.id) || 0) < (owned.jewels[j.id] || 0);
                   });
                   if (best) {
                     fillUsed.set(best.id, (fillUsed.get(best.id) || 0) + 1);
@@ -178,11 +177,9 @@
                   for (const id of fills) fillCounts.set(id, (fillCounts.get(id) || 0) + 1);
                   const fillText = [...fillCounts].map(([id, qty]) => {
                     const j = jewels.find(x => x.id === id);
-                    const ownedQty = owned.jewels[id] || 0;
-                    const tag = ownedQty >= qty ? '' : `（マカ錬金 ${qty - ownedQty}）`;
-                    return `${j.name} ×${qty}${tag}`;
+                    return `${j.name} ×${qty}`;
                   }).join('、');
-                  line(groupBlock, 'p', `空きスロットへの追加提案　${fillText}`);
+                  line(groupBlock, 'p', `空きスロットへの追加提案（所持品）　${fillText}`);
                 }
               }
             }
