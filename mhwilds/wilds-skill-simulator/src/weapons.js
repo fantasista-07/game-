@@ -126,7 +126,21 @@ function render() {
     const recipeLink = document.createElement('a');
     recipeLink.href = `#weapon-recipe-${weapon.id}`;
     recipeLink.textContent = weapon.name;
-    label.append(recipeLink, document.createElement('br'), link);
+    const recommendLink = document.createElement('a');
+    recommendLink.href = '#build';
+    recommendLink.textContent = 'おすすめ防具';
+    recommendLink.setAttribute('aria-label', `${weapon.name}のおすすめ防具を検索`);
+    recommendLink.style.cssText = 'font-size:.82rem;margin-left:.4rem';
+    recommendLink.addEventListener('click', () => {
+      const select = document.getElementById('build-weapon');
+      select.value = String(weapon.id);
+      select.dispatchEvent(new Event('change'));
+      setTimeout(() => {
+        window.wildsHrRecommendations?.recommend?.(weapon);
+        document.getElementById('build-status')?.scrollIntoView({block: 'nearest'});
+      }, 50);
+    });
+    label.append(recipeLink, document.createElement('br'), link, ' · ', recommendLink);
     row.append(label);
     for (const value of [
       weapon.rarity, weapon.raw, formatWeaponElements(weapon), `${weapon.affinity}%`, expectedRaw(weapon).toFixed(1),

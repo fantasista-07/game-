@@ -167,6 +167,8 @@
       recommend(weapon);
       byId('build-status').scrollIntoView({block: 'nearest'});
     });
+
+    window.wildsHrRecommendations.recommend = recommend;
   }
 
   window.wildsHrRecommendations = {mount};
