@@ -210,6 +210,23 @@
             });
             if (entries.length > 1) line(groupBlock, 'p', `比較候補 ${entries.slice(1)
               .map(({weapon, build}) => `${weapon.name} ${build.offenseScore.toFixed(1)}`).join(' ／ ')}`);
+            const weaponRec = window.wildsWeaponRecipes?.[String(weapon.id)];
+            if (weaponRec) {
+              const recDetails = document.createElement('details');
+              recDetails.style.cssText = 'margin-top:.6rem;font-size:.88rem';
+              const recSummary = document.createElement('summary');
+              recSummary.textContent = '武器の作成素材';
+              recDetails.append(recSummary);
+              for (const [label, recipe] of [['生産', weaponRec.craft], ['強化', weaponRec.upgrade]]) {
+                if (!recipe) continue;
+                const mats = recipe.materials.map(([, name, qty]) => `${name}×${qty}`).join('　');
+                const p = document.createElement('p');
+                p.style.margin = '.3rem 0';
+                p.textContent = `${label} ${recipe.zenny.toLocaleString('ja-JP')}z　${mats || '素材なし'}`;
+                recDetails.append(p);
+              }
+              groupBlock.append(recDetails);
+            }
           }
         }
         status.textContent = statusBase + (!fixedWeapon ? ` ／ ${populated}分類で構成を表示` : '');
