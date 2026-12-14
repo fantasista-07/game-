@@ -1,0 +1,24 @@
+{
+  "uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/sample001",
+  "cid": "samplecid001",
+  "author": {
+    "did": "did:plc:ezv55lfwj7fmrkzffrlbamav",
+    "handle": "maguarta.bsky.social",
+    "displayName": "masa80 #集会所80番地"
+  },
+  "record": {
+    "$type": "app.bsky.feed.post",
+    "createdAt": "2026-12-13T00:07:07.000Z",
+    "text": "【今日のバウンティ】\n12/13の内容になります。(12/14の09:00まで)\nフィールドは緋の森、モンスターはタマミツネとドシャグマが指定されています。\n\n緋の森のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のドシャグマを\n1頭狩猟する。\n\n上位のタマミツネを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと31日！",
+    "embed": {
+      "$type": "app.bsky.embed.images",
+      "images": [
+        {"image": {"$type": "blob", "ref": {"$link": "bafkreisample1"}, "mimeType": "image/jpeg", "size": 500000}, "alt": ""},
+        {"image": {"$type": "blob", "ref": {"$link": "bafkreisample2"}, "mimeType": "image/jpeg", "size": 480000}, "alt": ""},
+        {"image": {"$type": "blob", "ref": {"$link": "bafkreisample3"}, "mimeType": "image/jpeg", "size": 520000}, "alt": ""},
+        {"image": {"$type": "blob", "ref": {"$link": "bafkreisample4"}, "mimeType": "image/jpeg", "size": 490000}, "alt": ""}
+      ]
+    }
+  },
+  "indexedAt": "2026-12-13T00:07:07.000Z"
+}
