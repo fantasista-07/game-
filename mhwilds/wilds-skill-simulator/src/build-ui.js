@@ -834,13 +834,17 @@
     for (const [index, build] of builds.entries()) {
       const {charm} = build;
       const article = document.createElement('article');
-      line(article, 'h3', `候補 ${index + 1} · 防具の基礎防御力 ${build.defense}`);
+      line(article, 'h3', `候補 ${index + 1}`);
+      const metrics = document.createElement('div');
+      metrics.className = 'build-result-metrics';
+      line(metrics, 'p', `基礎防御力　${build.defense}`);
       if (wantsOffense) {
         const gain = (build.offenseScore * 100).toFixed(1);
-        line(article, 'p', `検索時の物理＋属性伸び率（${order === 'offense-min' ? '最小' : '平均'}） ${gain}%`);
+        line(metrics, 'p', `物理＋属性伸び率（${order === 'offense-min' ? '最小' : '平均'}） ${gain}%`);
       }
+      line(metrics, 'p', `属性耐性　${matchups.formatResistances(build.pieces)}`);
+      article.append(metrics);
       line(article, 'p', `武器の属性・状態異常 ${formatWeaponElements(weapon)}`);
-      line(article, 'p', `基礎属性耐性 ${matchups.formatResistances(build.pieces)}`);
       line(article, 'p', build.pieces.map((piece, i) => `${partNames[i]} ${piece.name}`).join(' ／ '));
       const slots = (charm?.slots || []).map(([kind, size]) =>
         `${kind === 'weapon' ? '武器' : '防具'} Lv${size}`);
