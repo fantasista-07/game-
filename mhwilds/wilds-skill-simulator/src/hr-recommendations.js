@@ -175,9 +175,15 @@
                 if (idx >= 0) remaining.splice(idx, 1);
               }
               if (remaining.length) {
+                const skCats = window.wildsSkillCategories || {};
+                const jewelCat = j => skCats[j.skills[0]?.[0]] ?? 999;
                 const fillPool = jewels
                   .filter(j => (owned.jewels[j.id] || 0) > 0)
-                  .sort((a, b) => b.slot - a.slot || b.skills.reduce((s, [, l]) => s + l, 0) - a.skills.reduce((s, [, l]) => s + l, 0));
+                  .sort((a, b) => {
+                    const ca = jewelCat(a), cb = jewelCat(b);
+                    if (ca !== cb) return ca - cb; // 1=火力 < 2=防御 < 3=採取系 < 999=その他
+                    return b.slot - a.slot || b.skills.reduce((s, [, l]) => s + l, 0) - a.skills.reduce((s, [, l]) => s + l, 0);
+                  });
                 const fillUsed = new Map();
                 const fills = [];
                 for (const [kind, size] of [...remaining].sort(([, a], [, b]) => b - a)) {
@@ -197,7 +203,7 @@
                     const j = jewels.find(x => x.id === id);
                     return `${j.name} ×${qty}`;
                   }).join('、');
-                  line(groupBlock, 'p', `空きスロットへの追加提案（所持品）　${fillText}`);
+                  line(groupBlock, 'p', `空きスロットへの追加提案（火力→防御→採取系の順）　${fillText}`);
                 }
               }
             }
