@@ -1430,12 +1430,22 @@
       label.textContent = part;
       row.append(label);
       const equipment = row.insertCell();
-      equipment.textContent = item?.name || 'なし';
-      if (unlock) {
-        const note = document.createElement('small');
-        note.className = 'build-unlock-note';
-        note.textContent = unlock.label;
-        equipment.append(note);
+      if (item) {
+        equipment.append(document.createTextNode(item.name));
+        if (item.skills?.length) {
+          const skillNote = document.createElement('small');
+          skillNote.style.cssText = 'display:block;color:#777;font-size:.8em;margin-top:.1rem';
+          skillNote.textContent = item.skills.map(([n, l]) => `${n} Lv${l}`).join('・');
+          equipment.append(skillNote);
+        }
+        if (unlock) {
+          const note = document.createElement('small');
+          note.className = 'build-unlock-note';
+          note.textContent = unlock.label;
+          equipment.append(note);
+        }
+      } else {
+        equipment.textContent = 'なし';
       }
       const slotCell = row.insertCell();
       if (!slots.length) slotCell.textContent = item ? 'スロットなし' : '—';

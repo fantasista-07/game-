@@ -326,13 +326,10 @@
       const unlockFor = (type, gear) => unlocks.get(type, gear, hr);
       const skCats = window.wildsSkillCategories || {};
 
-      // 火力系・防御系スキルを持つ防具を除外
-      const armorCandidates = armor
-        .filter(p => avail('armor', p))
-        .filter(p => !p.skills?.some(([name]) => { const c = skCats[name]; return c === 1 || c === 2; }));
+      const armorCandidates = armor.filter(p => avail('armor', p));
 
       if (new Set(armorCandidates.map(p => p.kind)).size < partNames.length) {
-        status.textContent = `採取モード：${def.name} ／ HR${hr}で採取向け防具の5部位がそろいません。`;
+        status.textContent = `採取モード：${def.name} ／ HR${hr}で防具の5部位がそろいません。`;
         return;
       }
 
