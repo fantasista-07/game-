@@ -76,29 +76,79 @@ function weaponGroupKey(weapon) {
 }
 
 let currentChoices = [];
+let weaponListboxActiveIdx = -1;
 
-function renderBuildWeapon(retainId) {
-  const select = document.getElementById('build-weapon');
-  const q = (document.getElementById('build-weapon-query')?.value || '').trim().normalize('NFKC').toLowerCase();
+function buildWeaponListbox(query) {
+  const listbox = document.getElementById('build-weapon-listbox');
+  if (!listbox) return;
+  const q = query.trim().normalize('NFKC').toLowerCase();
   const filtered = q ? currentChoices.filter(w => w.name.normalize('NFKC').toLowerCase().includes(q)) : currentChoices;
-  select.replaceChildren(new Option('武器を選択', ''));
+  listbox.replaceChildren();
+  weaponListboxActiveIdx = -1;
   for (const [key, label] of elementGroups) {
     const group = filtered.filter(w => weaponGroupKey(w) === key);
     if (!group.length) continue;
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = label;
-    for (const w of group) optgroup.append(new Option(w.name, w.id));
-    select.append(optgroup);
+    const hdr = document.createElement('div');
+    hdr.className = 'skill-combo-group';
+    hdr.textContent = label;
+    listbox.append(hdr);
+    for (const w of group) {
+      const item = document.createElement('div');
+      item.className = 'skill-combo-item';
+      item.textContent = w.name;
+      item.dataset.id = String(w.id);
+      item.addEventListener('mousedown', e => {
+        e.preventDefault();
+        selectBuildWeapon(w);
+        closeBuildWeaponListbox();
+      });
+      listbox.append(item);
+    }
   }
-  if (filtered.some(w => String(w.id) === String(retainId))) select.value = String(retainId);
+  if (!filtered.length) {
+    const empty = document.createElement('div');
+    empty.className = 'skill-combo-empty';
+    empty.textContent = '候補がありません';
+    listbox.append(empty);
+  }
+}
+
+function selectBuildWeapon(weapon) {
+  const input = document.getElementById('build-weapon-input');
+  const hiddenSelect = document.getElementById('build-weapon');
+  if (input) input.value = weapon.name;
+  if (hiddenSelect) {
+    hiddenSelect.value = String(weapon.id);
+    hiddenSelect.dispatchEvent(new Event('change'));
+  }
+}
+
+function openBuildWeaponListbox() {
+  const lb = document.getElementById('build-weapon-listbox');
+  if (lb) lb.hidden = false;
+}
+
+function closeBuildWeaponListbox() {
+  const lb = document.getElementById('build-weapon-listbox');
+  if (lb) lb.hidden = true;
+  weaponListboxActiveIdx = -1;
 }
 
 function showWeaponChoices(weapons) {
   currentChoices = weapons;
-  const select = document.getElementById('build-weapon');
-  const selected = select.value;
-  renderBuildWeapon(selected);
-  if (select.value !== selected) select.dispatchEvent(new Event('change'));
+  const hiddenSelect = document.getElementById('build-weapon');
+  const prev = hiddenSelect.value;
+  hiddenSelect.replaceChildren(new Option('武器を選択', ''));
+  for (const w of weapons) hiddenSelect.add(new Option(w.name, w.id));
+  if (weapons.some(w => String(w.id) === prev)) {
+    hiddenSelect.value = prev;
+  } else if (prev) {
+    hiddenSelect.value = '';
+    hiddenSelect.dispatchEvent(new Event('change'));
+  }
+  const selectedWeapon = weapons.find(w => String(w.id) === hiddenSelect.value);
+  const input = document.getElementById('build-weapon-input');
+  if (input) input.value = selectedWeapon ? selectedWeapon.name : '';
   document.dispatchEvent(new Event('wilds-weapon-choices-change'));
 }
 
@@ -147,9 +197,7 @@ function render() {
     link.textContent = '防具検索';
     link.setAttribute('aria-label', `${weapon.name}の防具検索`);
     link.addEventListener('click', () => {
-      const select = document.getElementById('build-weapon');
-      select.value = String(weapon.id);
-      select.dispatchEvent(new Event('change'));
+      selectBuildWeapon(weapon);
     });
     const recipeLink = document.createElement('a');
     recipeLink.href = `#weapon-recipe-${weapon.id}`;
@@ -160,9 +208,7 @@ function render() {
     recommendLink.setAttribute('aria-label', `${weapon.name}のおすすめ防具を検索`);
     recommendLink.style.cssText = 'font-size:.82rem;margin-left:.4rem';
     recommendLink.addEventListener('click', () => {
-      const select = document.getElementById('build-weapon');
-      select.value = String(weapon.id);
-      select.dispatchEvent(new Event('change'));
+      selectBuildWeapon(weapon);
       setTimeout(() => {
         window.wildsHrRecommendations?.recommend?.(weapon);
         document.getElementById('build-status')?.scrollIntoView({block: 'nearest'});
@@ -224,9 +270,55 @@ document.getElementById('show-all-weapons').addEventListener('change', () => {
   render();
 });
 document.addEventListener('wilds-unlocks-change', render);
-document.getElementById('build-weapon-query')?.addEventListener('input', () => {
-  const select = document.getElementById('build-weapon');
-  const prev = select.value;
-  renderBuildWeapon(prev);
-  if (select.value !== prev) select.dispatchEvent(new Event('change'));
-});
+
+{
+  const weaponInput = document.getElementById('build-weapon-input');
+  if (weaponInput) {
+    weaponInput.addEventListener('focus', () => {
+      buildWeaponListbox(weaponInput.value);
+      openBuildWeaponListbox();
+    });
+    weaponInput.addEventListener('input', () => {
+      buildWeaponListbox(weaponInput.value);
+      openBuildWeaponListbox();
+      if (!currentChoices.find(w => w.name === weaponInput.value.trim())) {
+        const hiddenSelect = document.getElementById('build-weapon');
+        if (hiddenSelect?.value) {
+          hiddenSelect.value = '';
+          hiddenSelect.dispatchEvent(new Event('change'));
+        }
+      }
+    });
+    weaponInput.addEventListener('blur', () => { setTimeout(closeBuildWeaponListbox, 150); });
+    weaponInput.addEventListener('keydown', e => {
+      const listbox = document.getElementById('build-weapon-listbox');
+      if (!listbox || listbox.hidden) {
+        if (e.key === 'ArrowDown') { buildWeaponListbox(weaponInput.value); openBuildWeaponListbox(); }
+        return;
+      }
+      const items = [...listbox.querySelectorAll('.skill-combo-item')];
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        items[weaponListboxActiveIdx]?.classList.remove('selected');
+        weaponListboxActiveIdx = Math.min(weaponListboxActiveIdx + 1, items.length - 1);
+        items[weaponListboxActiveIdx]?.classList.add('selected');
+        items[weaponListboxActiveIdx]?.scrollIntoView({block: 'nearest'});
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        items[weaponListboxActiveIdx]?.classList.remove('selected');
+        weaponListboxActiveIdx = Math.max(weaponListboxActiveIdx - 1, 0);
+        items[weaponListboxActiveIdx]?.classList.add('selected');
+        items[weaponListboxActiveIdx]?.scrollIntoView({block: 'nearest'});
+      } else if (e.key === 'Enter') {
+        if (weaponListboxActiveIdx >= 0) {
+          e.preventDefault();
+          const sel = items[weaponListboxActiveIdx];
+          const weapon = currentChoices.find(w => String(w.id) === sel?.dataset.id);
+          if (weapon) { selectBuildWeapon(weapon); closeBuildWeaponListbox(); }
+        }
+      } else if (e.key === 'Escape') {
+        closeBuildWeaponListbox();
+      }
+    });
+  }
+}
