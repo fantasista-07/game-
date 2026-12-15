@@ -250,6 +250,36 @@
       }, 0);
     }
 
+    // ── シチュエーション別クイック設定 ──────────────────────────────
+    const SITUATIONS = {
+      'situation-gather': {
+        skill1: '地質学', level1: 3, skill2: 'アイテム使用強化', level2: 3,
+        note: '採取全般（鉱石・骨・虫・特産品・鎧玉）：採取ポイントの取得数を増やします。',
+      },
+      'situation-plant': {
+        skill1: '植生学', level1: 4, skill2: 'キノコ大好き', level2: 3,
+        note: '植物・きのこ採取：薬草などの消費アイテム取得数を増やし、特殊キノコを食べられます。',
+      },
+      'situation-egg': {
+        skill1: '耳栓', level1: 3, skill2: '体術', level2: 5,
+        note: '卵運搬：咆哮耐性・スタミナ削減を優先。耐震・回避性能・体力回復量UPも装飾品で補完されます。',
+      },
+    };
+    for (const [id, {skill1, level1, skill2, level2, note}] of Object.entries(SITUATIONS)) {
+      byId(id)?.addEventListener('click', () => {
+        const s1 = byId('skill-1');
+        const s2 = byId('skill-2');
+        if (s1) { s1.value = skill1; window.wildsSkillCombos?.['skill-1']?.refresh(); }
+        if (s2) { s2.value = skill2; window.wildsSkillCombos?.['skill-2']?.refresh(); }
+        const l1 = byId('level-1');
+        const l2 = byId('level-2');
+        if (l1) l1.value = level1;
+        if (l2) l2.value = level2;
+        const noteEl = byId('situation-note');
+        if (noteEl) noteEl.textContent = note;
+      });
+    }
+
     byId('recommend-hr').addEventListener('click', () => recommend(null));
     byId('recommend-fixed-weapon').addEventListener('click', () => {
       const id = byId('build-weapon').value;

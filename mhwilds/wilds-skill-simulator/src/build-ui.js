@@ -60,6 +60,7 @@
       skillCombos[id] = window.mountSkillCombo(byId(id));
     }
   }
+  window.wildsSkillCombos = skillCombos;
 
   function makeCharmTable(charms, editable) {
     const wrap = document.createElement('div');

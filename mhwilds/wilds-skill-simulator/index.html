@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v66]</title>
+<title>ワイルズ 装備シミュレーター [OCR v67]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -107,19 +107,19 @@ thead { background: #e5eee7; }
 <script defer src="data/weapon-unlocks.js?v=2"></script>
 <script defer src="data/unlocks.js?v=6"></script>
 <script defer src="src/unlocks.js?v=4"></script>
-<script defer src="src/hr-recommendations.js?v=13"></script>
+<script defer src="src/hr-recommendations.js?v=14"></script>
 <script defer src="src/current-equipment.js"></script>
 <script defer src="data/sync-config.js"></script>
 <script defer src="src/inventory-sync.js?v=4"></script>
 <script defer src="src/skill-categories.js"></script>
 <script defer src="src/skill-combo.js"></script>
-<script defer src="src/build-ui.js?v=25"></script>
+<script defer src="src/build-ui.js?v=26"></script>
 <script defer src="src/artia-weapons.js"></script>
 <script defer src="src/navigation.js?v=1"></script>
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v66]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v67]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -284,6 +284,15 @@ thead { background: #e5eee7; }
 </details>
 <label id="melding-chapter-option" class="toggle" hidden><input id="melding-chapter-cleared" type="checkbox"> チャプター6-1「繋がり」をクリア済み</label>
 <p>このおすすめには、所持品と指定HRでマカ錬金できる装飾品を使います。錬金素材の所持数は考慮しません。</p>
+<details id="situation-presets"><summary>シチュエーション別スキルを設定</summary>
+<p style="font-size:.88rem;color:#555;margin:.3rem 0 .6rem">クリックするとスキル欄を自動入力します。その後「属性別の武器と防具を探す」を実行してください。</p>
+<div class="filters">
+<button id="situation-gather" type="button">採取全般</button>
+<button id="situation-plant" type="button">植物・きのこ採取</button>
+<button id="situation-egg" type="button">卵運搬</button>
+</div>
+<p id="situation-note" style="font-size:.85rem;color:#444;margin:.5rem 0 0"></p>
+</details>
 <p><button id="recommend-hr" type="button">属性別の武器と防具を探す</button></p>
 <p id="hr-recommend-status" role="status"></p>
 <div id="hr-recommend-results"></div>
