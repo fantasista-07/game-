@@ -16,6 +16,12 @@
     byId('build-status').textContent = '所持品を読み込めませんでした。';
   }
 
+  function allCharms() {
+    const presets = window.wildsCharmPresets || [];
+    const userIds = new Set(inventory.charms.map(c => c.id));
+    return [...inventory.charms, ...presets.filter(c => !userIds.has(c.id))];
+  }
+
   function saveInventory(statusId) {
     try {
       const local = sync?.active() ? {...inventory, jewels: localJewels, jewelPages: localPages} : inventory;
@@ -103,7 +109,23 @@
   function showCharms(selected = '') {
     const select = byId('charm');
     select.replaceChildren(new Option('護石なし', ''), new Option('全護石を比較', 'all'));
-    for (const charm of inventory.charms) select.add(new Option(charm.name, charm.id));
+    const presets = window.wildsCharmPresets || [];
+    if (inventory.charms.length) {
+      const grp = document.createElement('optgroup');
+      grp.label = '登録済みの護石';
+      for (const charm of inventory.charms) grp.append(new Option(charm.name, charm.id));
+      select.append(grp);
+    }
+    if (presets.length) {
+      const userIds = new Set(inventory.charms.map(c => c.id));
+      const avail = presets.filter(c => !userIds.has(c.id));
+      if (avail.length) {
+        const grp = document.createElement('optgroup');
+        grp.label = '生産できる護石';
+        for (const charm of avail) grp.append(new Option(charm.name, charm.id));
+        select.append(grp);
+      }
+    }
     select.value = selected;
     const manager = byId('charm-manage');
     manager.replaceChildren(new Option('選択してください', ''));
@@ -766,8 +788,8 @@
     }
     const selectedCharm = byId('charm').value;
     const compare = selectedCharm === 'all';
-    const charms = compare ? [null, ...inventory.charms] :
-      [inventory.charms.find(item => item.id === selectedCharm) || null];
+    const charms = compare ? [null, ...allCharms()] :
+      [allCharms().find(item => item.id === selectedCharm) || null];
     const allowMissing = byId('allow-missing').checked;
     const owned = jewel => inventory.jewels[jewel.id] || 0;
     const stock = jewels.map(jewel => ({...jewel, count: owned(jewel)}));
@@ -1128,8 +1150,8 @@
     }
 
     const charmId = byId('charm').value;
-    const charms = charmId === 'all' ? [null, ...inventory.charms] :
-      [inventory.charms.find(charm => charm.id === charmId) || null];
+    const charms = charmId === 'all' ? [null, ...allCharms()] :
+      [allCharms().find(charm => charm.id === charmId) || null];
     const allowMissing = byId('allow-missing').checked;
     const stock = jewels.map(jewel => ({...jewel, count: allowMissing ? 99 : inventory.jewels[jewel.id] || 0}))
       .filter(jewel => jewel.count);
@@ -1276,7 +1298,7 @@
 
   window.wildsHrRecommendations.mount({
     armor, jewels, caps, sets, partNames,
-    inventory: () => inventory, readLevels, validLevels,
+    inventory: () => ({...inventory, charms: allCharms()}), readLevels, validLevels,
     describeBuild, line, renderEquipmentSlots,
     compareCurrent(parent, candidate, estimate) {
       visibleComparisons = visibleComparisons.filter(([panel]) => panel.isConnected);
@@ -1289,7 +1311,7 @@
   });
 
   window.wildsCurrentEquipment.mount({
-    weapons, armor, jewels, parts, partNames, getCharms: () => inventory.charms,
+    weapons, armor, jewels, parts, partNames, getCharms: allCharms,
     describeBuild, setBaseline,
   });
 })();
