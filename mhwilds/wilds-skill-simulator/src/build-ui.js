@@ -921,8 +921,92 @@
 
   const compareIds = new Set();
   const comparePicker = byId('compare-weapon-picker');
+  const comparePickerInput = byId('compare-weapon-picker-input');
   const compareStatus = byId('compare-weapon-status');
   const compareResults = byId('compare-weapon-results');
+
+  const cpElementGroups = [
+    ['none', '無属性'], ['fire', '火'], ['water', '水'],
+    ['thunder', '雷'], ['ice', '氷'], ['dragon', '龍'], ['status', '状態異常'],
+  ];
+  function cpGroupKey(w) {
+    const e = w.elements?.[0]?.element;
+    if (e) return e;
+    if (w.statuses?.length) return 'status';
+    return 'none';
+  }
+  let pickerWeapons = [];
+  let cpActiveIdx = -1;
+
+  function buildCpListbox(query) {
+    const lb = byId('compare-weapon-picker-listbox');
+    if (!lb) return;
+    const q = query.trim().normalize('NFKC').toLowerCase();
+    const filtered = q ? pickerWeapons.filter(w => w.name.normalize('NFKC').toLowerCase().includes(q)) : pickerWeapons;
+    lb.replaceChildren();
+    cpActiveIdx = -1;
+    for (const [key, label] of cpElementGroups) {
+      const group = filtered.filter(w => cpGroupKey(w) === key);
+      if (!group.length) continue;
+      const hdr = document.createElement('div');
+      hdr.className = 'skill-combo-group';
+      hdr.textContent = label;
+      lb.append(hdr);
+      for (const w of group) {
+        const item = document.createElement('div');
+        item.className = 'skill-combo-item';
+        item.textContent = w.name;
+        item.dataset.id = String(w.id);
+        item.addEventListener('mousedown', e => {
+          e.preventDefault();
+          selectCpWeapon(w);
+          closeCpListbox();
+        });
+        lb.append(item);
+      }
+    }
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'skill-combo-empty';
+      empty.textContent = '候補がありません';
+      lb.append(empty);
+    }
+  }
+  function selectCpWeapon(weapon) {
+    if (comparePickerInput) comparePickerInput.value = weapon.name;
+    comparePicker.value = String(weapon.id);
+  }
+  function openCpListbox() { const lb = byId('compare-weapon-picker-listbox'); if (lb) lb.hidden = false; }
+  function closeCpListbox() { const lb = byId('compare-weapon-picker-listbox'); if (lb) lb.hidden = true; cpActiveIdx = -1; }
+
+  if (comparePickerInput) {
+    comparePickerInput.addEventListener('focus', () => { buildCpListbox(comparePickerInput.value); openCpListbox(); });
+    comparePickerInput.addEventListener('input', () => { buildCpListbox(comparePickerInput.value); openCpListbox(); });
+    comparePickerInput.addEventListener('blur', () => { setTimeout(closeCpListbox, 150); });
+    comparePickerInput.addEventListener('keydown', e => {
+      const lb = byId('compare-weapon-picker-listbox');
+      if (!lb || lb.hidden) { if (e.key === 'ArrowDown') { buildCpListbox(comparePickerInput.value); openCpListbox(); } return; }
+      const items = [...lb.querySelectorAll('.skill-combo-item')];
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        items[cpActiveIdx]?.classList.remove('selected');
+        cpActiveIdx = Math.min(cpActiveIdx + 1, items.length - 1);
+        items[cpActiveIdx]?.classList.add('selected');
+        items[cpActiveIdx]?.scrollIntoView({block: 'nearest'});
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        items[cpActiveIdx]?.classList.remove('selected');
+        cpActiveIdx = Math.max(cpActiveIdx - 1, 0);
+        items[cpActiveIdx]?.classList.add('selected');
+        items[cpActiveIdx]?.scrollIntoView({block: 'nearest'});
+      } else if (e.key === 'Enter' && cpActiveIdx >= 0) {
+        e.preventDefault();
+        const sel = items[cpActiveIdx];
+        const w = pickerWeapons.find(x => String(x.id) === sel?.dataset.id);
+        if (w) { selectCpWeapon(w); closeCpListbox(); }
+      } else if (e.key === 'Escape') { closeCpListbox(); }
+    });
+  }
 
   function refreshComparisonWeapons() {
     const selected = comparePicker.value;
@@ -932,9 +1016,16 @@
       const weapon = weapons.find(item => String(item.id) === id);
       if (!eligibleWeapon(weapon)) compareIds.delete(id);
     }
+    pickerWeapons = available.map(opt => weapons.find(w => String(w.id) === opt.value)).filter(Boolean);
     comparePicker.replaceChildren(new Option('選択してください', ''));
     for (const option of available) comparePicker.add(new Option(option.textContent, option.value));
-    if (ids.has(selected)) comparePicker.value = selected;
+    if (ids.has(selected)) {
+      comparePicker.value = selected;
+      const w = pickerWeapons.find(x => String(x.id) === selected);
+      if (comparePickerInput && w) comparePickerInput.value = w.name;
+    } else if (comparePickerInput) {
+      comparePickerInput.value = '';
+    }
     const list = byId('compare-weapon-list');
     list.replaceChildren();
     for (const id of compareIds) {
