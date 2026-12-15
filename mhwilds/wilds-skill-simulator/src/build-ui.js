@@ -728,6 +728,15 @@
     return suggestions;
   }
 
+  {
+    const main = byId('resist-nonneg');
+    const build = byId('resist-nonneg-build');
+    if (main && build) {
+      main.addEventListener('change', () => { build.checked = main.checked; });
+      build.addEventListener('change', () => { main.checked = build.checked; });
+    }
+  }
+
   byId('build-form').addEventListener('submit', event => {
     event.preventDefault();
     const weapon = weapons.find(item => String(item.id) === byId('build-weapon').value);
@@ -914,6 +923,40 @@
       const hitPreview = document.createElement('div');
       visibleHitPreviews.push([hitPreview, weapon, candidate.skills]);
       showBuildHits(hitPreview, weapon, candidate.skills);
+      const weaponRec = window.wildsWeaponRecipes?.[String(weapon.id)];
+      if (weaponRec) {
+        const recDetails = document.createElement('details');
+        recDetails.style.cssText = 'margin-top:.6rem;font-size:.88rem';
+        const recSummary = document.createElement('summary');
+        recSummary.textContent = '武器の作成素材';
+        recDetails.append(recSummary);
+        for (const [label, recipe] of [['生産', weaponRec.craft], ['強化', weaponRec.upgrade]]) {
+          if (!recipe) continue;
+          const mats = recipe.materials.map(([, name, qty]) => `${name}×${qty}`).join('　');
+          const p = document.createElement('p');
+          p.style.margin = '.3rem 0';
+          p.textContent = `${label} ${recipe.zenny.toLocaleString('ja-JP')}z　${mats || '素材なし'}`;
+          recDetails.append(p);
+        }
+        article.append(recDetails);
+      }
+      if (window.wildsArmorRecipes && build.pieces?.length) {
+        const armorRecDetails = document.createElement('details');
+        armorRecDetails.style.cssText = 'margin-top:.6rem;font-size:.88rem';
+        const armorRecSummary = document.createElement('summary');
+        armorRecSummary.textContent = '防具の作成素材';
+        armorRecDetails.append(armorRecSummary);
+        for (const piece of build.pieces) {
+          const rec = window.wildsArmorRecipes[String(piece.id)];
+          if (!rec?.craft) continue;
+          const mats = rec.craft.materials.map(([, name, qty]) => `${name}×${qty}`).join('　');
+          const p = document.createElement('p');
+          p.style.margin = '.3rem 0';
+          p.textContent = `${piece.name}　${rec.craft.zenny.toLocaleString('ja-JP')}z　${mats || '素材なし'}`;
+          armorRecDetails.append(p);
+        }
+        if (armorRecDetails.children.length > 1) article.append(armorRecDetails);
+      }
       article.append(hitPreview, pin, comparison);
       output.append(article);
     }

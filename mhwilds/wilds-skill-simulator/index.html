@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v62]</title>
+<title>ワイルズ 装備シミュレーター [OCR v63]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -112,13 +112,13 @@ thead { background: #e5eee7; }
 <script defer src="src/inventory-sync.js?v=4"></script>
 <script defer src="src/skill-categories.js"></script>
 <script defer src="src/skill-combo.js"></script>
-<script defer src="src/build-ui.js?v=22"></script>
+<script defer src="src/build-ui.js?v=23"></script>
 <script defer src="src/artia-weapons.js"></script>
 <script defer src="src/navigation.js?v=1"></script>
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v62]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v63]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -175,6 +175,7 @@ thead { background: #e5eee7; }
 <div class="filters equipment-options">
 <label>検索で使う護石 <select id="charm"></select></label>
 <label class="toggle"><input id="allow-missing" type="checkbox"> 未所持・不足分の装飾品も含める</label>
+<label class="toggle"><input id="resist-nonneg-build" type="checkbox"> マイナス耐性を避ける構成にする</label>
 <a href="#owned-jewels">所持品を管理</a>
 </div>
 <p id="selected-weapon-element" hidden></p>
