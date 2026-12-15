@@ -55,6 +55,17 @@ small { color: var(--muted); }
 section .sub-checks li { background: transparent; border: none; border-radius: 0; margin: 0; border-top: 1px solid #2d5240; }
 section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); border-color: #2d5240; }
 .sub-checks label { padding: .65rem .85rem; }
+#today-info { margin-top: 1.5rem; }
+.info-card { background: #24372d; border: 1px solid #3d6650; border-radius: .85rem; padding: .85rem; margin-bottom: .6rem; }
+.info-card strong { display: block; margin-bottom: .4rem; color: #f0f5ef; }
+.info-loading, .info-error, .info-placeholder { color: var(--muted); font-size: .9rem; margin: 0; }
+.bounty-conditions { list-style: none; padding: 0; margin: .5rem 0 0; }
+.bounty-condition { display: flex; align-items: baseline; gap: .5rem; padding: .3rem 0; border-top: 1px solid #2d5240; font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
+.bounty-condition:first-child { border-top: none; }
+.ctype { font-size: .75rem; background: #1e3d2c; border: 1px solid #3d6650; border-radius: .4rem; padding: .1rem .4rem; color: var(--accent); flex-shrink: 0; }
+.bounty-meta { font-size: .8rem; color: var(--muted); display: block; margin-top: .1rem; }
+.info-source { font-size: .85rem; margin: .6rem 0 0; }
+.event-placeholder { background: #24372d; border: 1px solid #3d6650; border-radius: .85rem; padding: .75rem .85rem; }
 </style>
 </head>
 <body>
@@ -66,6 +77,11 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <output id="count" for="check-progress">0 / 19 完了</output>
 <progress id="check-progress" max="19" value="0" aria-label="チェック済みの項目数"></progress>
 </header>
+<section id="today-info" aria-label="今日の情報">
+<h2>今日の情報</h2>
+<div id="bounty-info"><p class="info-loading">バウンティ情報を読み込み中…</p></div>
+<div class="event-placeholder"><p class="info-placeholder">イベクエ情報：準備中</p></div>
+</section>
 <nav class="jump" aria-label="確認するタイミング">
 <a href="#start">上位に入ったら</a>
 <a href="#login">ログイン時</a>
@@ -136,6 +152,46 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <li><a href="https://www.youtube.com/watch?v=Gap4YKyGpTk">上位解放後にやるべきこと12選・Switch 2</a></li>
 </ul></section>
 <script src="checklist.js" defer></script>
+<script>
+(async function loadTodayBounty() {
+  const el = document.getElementById('bounty-info');
+  const jst = new Date(Date.now() + 9 * 3_600_000);
+  const fmt = d => d.toISOString().slice(0, 10);
+  const dates = [fmt(jst), fmt(new Date(jst - 86_400_000))];
+  const base = '../../mh-wilds-assistant/data/normalized/bounties/';
+  const ctypeLabel = { field_quest: 'フィールド', event_quest: 'イベクエ', quest_rank: 'ランク', 狩猟: '狩猟', 討伐: '討伐', 捕獲: '捕獲' };
+
+  let data = null;
+  for (const date of dates) {
+    try {
+      const r = await fetch(base + date + '.json');
+      if (r.ok) { data = await r.json(); break; }
+    } catch {}
+  }
+
+  if (!data?.bounties?.length) {
+    el.innerHTML = '<p class="info-loading">バウンティ情報未取得（09:15 / 18:15 JST に自動更新）</p>';
+    return;
+  }
+
+  const daily = data.bounties.filter(b => b.bounty_type === 'daily');
+  const target = (daily.length ? daily : data.bounties).at(-1);
+  const seen = new Set();
+  const conditions = (target.conditions || []).filter(c => !seen.has(c.condition_text) && seen.add(c.condition_text));
+
+  const condHtml = conditions.map(c =>
+    `<li class="bounty-condition"><span class="ctype">${ctypeLabel[c.condition_type] ?? c.condition_type}</span>${c.condition_text}</li>`
+  ).join('') || '<li class="bounty-condition">条件情報なし</li>';
+
+  const until = target.valid_until ? `<span class="bounty-meta">〜 ${target.valid_until.slice(0, 10)}</span>` : '';
+
+  el.innerHTML = `<div class="info-card">
+    <strong>今日のバウンティ</strong>${until}
+    <ul class="bounty-conditions">${condHtml}</ul>
+    <p class="info-source"><a href="${target.source_url}" target="_blank" rel="noopener">詳細・報酬は元投稿を確認 →</a></p>
+  </div>`;
+})();
+</script>
 </main>
 </body>
 </html>

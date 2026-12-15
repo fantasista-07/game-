@@ -1,0 +1,239 @@
+{
+  "schema_version": "1",
+  "fetched_at": "2026-12-15T08:58:34.782289+00:00",
+  "data_source": "fallback",
+  "ingredient_count": 15,
+  "ingredients": [
+    {
+      "id": "meat_01",
+      "name": "上質な肉",
+      "category": "肉類",
+      "skills": [
+        {
+          "name": "体力【大】",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "meat_02",
+      "name": "特上肉",
+      "category": "肉類",
+      "skills": [
+        {
+          "name": "攻撃力アップ【小】",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "meat_03",
+      "name": "ジューシーな肉",
+      "category": "肉類",
+      "skills": [
+        {
+          "name": "体力【大】",
+          "level": 2
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "fish_01",
+      "name": "上質な魚",
+      "category": "魚類",
+      "skills": [
+        {
+          "name": "スタミナ急速回復",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "fish_02",
+      "name": "オオナマズ",
+      "category": "魚類",
+      "skills": [
+        {
+          "name": "スタミナ急速回復",
+          "level": 2
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "veg_01",
+      "name": "コンガ芋",
+      "category": "野菜類",
+      "skills": [
+        {
+          "name": "防御力アップ【小】",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "veg_02",
+      "name": "ハチミツ",
+      "category": "野菜類",
+      "skills": [
+        {
+          "name": "体力最大値アップ",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "veg_03",
+      "name": "ハーブ",
+      "category": "野菜類",
+      "skills": [
+        {
+          "name": "回復量アップ",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "grain_01",
+      "name": "ストーンライス",
+      "category": "穀物類",
+      "skills": [
+        {
+          "name": "耐暑耐寒",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "grain_02",
+      "name": "古代小麦",
+      "category": "穀物類",
+      "skills": [
+        {
+          "name": "体力最大値アップ",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "dairy_01",
+      "name": "コンガチーズ",
+      "category": "乳製品",
+      "skills": [
+        {
+          "name": "防御力アップ【大】",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "seasoning_01",
+      "name": "ゴッコオイル",
+      "category": "調味料",
+      "skills": [
+        {
+          "name": "攻撃力アップ【大】",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "seasoning_02",
+      "name": "砂漠の岩塩",
+      "category": "調味料",
+      "skills": [
+        {
+          "name": "耐性強化",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "mushroom_01",
+      "name": "マンドラゴラ",
+      "category": "きのこ類",
+      "skills": [
+        {
+          "name": "毒無効",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    },
+    {
+      "id": "mushroom_02",
+      "name": "ネムリ茸",
+      "category": "きのこ類",
+      "skills": [
+        {
+          "name": "睡眠無効",
+          "level": 1
+        }
+      ],
+      "source": "fallback"
+    }
+  ],
+  "meal_purposes": [
+    {
+      "purpose": "攻撃力重視",
+      "description": "攻撃力アップ系食材を中心に組み合わせる",
+      "key_skills": [
+        "攻撃力アップ【大】",
+        "攻撃力アップ【小】"
+      ]
+    },
+    {
+      "purpose": "防御力重視",
+      "description": "防御力アップ系食材を中心に組み合わせる",
+      "key_skills": [
+        "防御力アップ【大】",
+        "防御力アップ【小】"
+      ]
+    },
+    {
+      "purpose": "生存性重視",
+      "description": "体力最大値・回復量アップを優先",
+      "key_skills": [
+        "体力最大値アップ",
+        "回復量アップ",
+        "体力【大】"
+      ]
+    },
+    {
+      "purpose": "スタミナ管理",
+      "description": "スタミナ系スキルを中心に",
+      "key_skills": [
+        "スタミナ急速回復"
+      ]
+    },
+    {
+      "purpose": "耐性強化",
+      "description": "状態異常・属性耐性を上げる",
+      "key_skills": [
+        "耐性強化",
+        "毒無効",
+        "睡眠無効"
+      ]
+    },
+    {
+      "purpose": "素材収集・採取向け",
+      "description": "採取量増加・レア度アップ系スキルを優先",
+      "key_skills": [
+        "採取量アップ",
+        "幸運"
+      ]
+    }
+  ]
+}
