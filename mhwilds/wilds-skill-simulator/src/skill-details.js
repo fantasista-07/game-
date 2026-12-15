@@ -61,5 +61,5 @@
     }
   }
 
-  window.wildsSkillDetails = {link, appendActive};
+  window.wildsSkillDetails = {link, appendActive, show};
 }

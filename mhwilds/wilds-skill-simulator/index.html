@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [v78]</title>
+<title>ワイルズ 装備シミュレーター [v79]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -115,11 +115,12 @@ thead { background: #e5eee7; }
 <script defer src="src/skill-combo.js"></script>
 <script defer src="src/build-ui.js?v=31"></script>
 <script defer src="src/artia-weapons.js"></script>
+<script defer src="src/skill-list.js?v=1"></script>
 <script defer src="src/navigation.js?v=2"></script>
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v78]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v79]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -128,6 +129,7 @@ thead { background: #e5eee7; }
 <a href="#owned-charms" data-page="owned-charms">護石</a>
 <a href="#artia-view" data-page="artia-view">アーティア武器</a>
 <a href="#saved-builds" data-page="saved-builds-view">保存した構成</a>
+<a href="#skill-list" data-page="skill-list-view">スキル一覧</a>
 </nav></div></header>
 <main class="wrap">
 <section id="progress">
@@ -499,6 +501,13 @@ thead { background: #e5eee7; }
 </details>
 <p style="font-size:.82rem;color:#666;margin-top:.5rem">※ レア8の基礎攻撃力は暫定値（230）です。正確な値が判明次第更新します。</p>
 </section>
+</div>
+<div id="skill-list-view" data-view hidden>
+<section id="skill-list">
+<h2>スキル一覧</h2>
+<p class="hint">火力系・防御系・採取系などカテゴリ別にスキルと効果を確認できます。スキル名をクリックすると詳細ダイアログが開きます。</p>
+</section>
+<div id="skill-list-content"></div>
 </div>
 </main>
 <dialog id="skill-detail" aria-labelledby="skill-detail-title">
