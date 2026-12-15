@@ -61,49 +61,83 @@
     }
   }
 
-  function showCharmList() {
-    const container = byId('charm-list');
-    if (!container) return;
-    container.replaceChildren();
-    if (!inventory.charms.length) {
-      const p = document.createElement('p');
-      p.textContent = '登録済みの護石はありません。';
-      p.style.color = '#666';
-      container.append(p);
-      return;
-    }
+  function makeCharmTable(charms, editable) {
+    const wrap = document.createElement('div');
+    wrap.className = 'scroll';
     const table = document.createElement('table');
     table.className = 'charm-list-table';
     const thead = table.createTHead();
     const hrow = thead.insertRow();
-    for (const col of ['名前', 'スキル1', 'Lv', 'スキル2', 'Lv', 'スキル3', 'Lv', 'スロット', '']) {
+    const cols = editable
+      ? ['名前', 'スキル1', 'Lv', 'スキル2', 'Lv', 'スキル3', 'Lv', 'スロット', '']
+      : ['名前', 'スキル1', 'Lv', 'スキル2', 'Lv'];
+    for (const col of cols) {
       const th = document.createElement('th');
       th.textContent = col;
       hrow.append(th);
     }
     const tbody = table.createTBody();
-    for (const charm of inventory.charms) {
+    for (const charm of charms) {
       const row = tbody.insertRow();
       row.insertCell().textContent = charm.name;
-      for (let i = 0; i < 3; i++) {
-        row.insertCell().textContent = charm.skills[i]?.[0] || '—';
-        row.insertCell().textContent = charm.skills[i] ? `Lv${charm.skills[i][1]}` : '';
+      if (editable) {
+        for (let i = 0; i < 3; i++) {
+          row.insertCell().textContent = charm.skills[i]?.[0] || '—';
+          row.insertCell().textContent = charm.skills[i] ? `Lv${charm.skills[i][1]}` : '';
+        }
+        row.insertCell().textContent = (charm.slots || []).map(([k, s]) =>
+          `${k === 'weapon' ? '武器' : '防具'}Lv${s}`).join(' ') || '—';
+        const cell = row.insertCell();
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = '編集';
+        btn.style.cssText = 'font-size:.75rem;padding:.12rem .45rem';
+        btn.addEventListener('click', () => {
+          const found = inventory.charms.find(c => c.id === charm.id);
+          if (found) fillCharm(found);
+          byId('charm-name').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+        });
+        cell.append(btn);
+      } else {
+        for (let i = 0; i < 2; i++) {
+          row.insertCell().textContent = charm.skills[i]?.[0] || '—';
+          row.insertCell().textContent = charm.skills[i] ? `Lv${charm.skills[i][1]}` : '';
+        }
       }
-      row.insertCell().textContent = (charm.slots || []).map(([k, s]) =>
-        `${k === 'weapon' ? '武器' : '防具'}Lv${s}`).join(' ') || '—';
-      const cell = row.insertCell();
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = '編集';
-      btn.style.cssText = 'font-size:.75rem;padding:.12rem .45rem';
-      btn.addEventListener('click', () => {
-        const found = inventory.charms.find(c => c.id === charm.id);
-        if (found) fillCharm(found);
-        byId('charm-name').scrollIntoView({behavior: 'smooth', block: 'nearest'});
-      });
-      cell.append(btn);
     }
-    container.append(table);
+    wrap.append(table);
+    return wrap;
+  }
+
+  function showCharmList() {
+    const container = byId('charm-list');
+    if (!container) return;
+    container.replaceChildren();
+    const h3user = document.createElement('h3');
+    h3user.textContent = `登録済みの護石（${inventory.charms.length}件）`;
+    container.append(h3user);
+    if (!inventory.charms.length) {
+      const p = document.createElement('p');
+      p.textContent = '護石が登録されていません。下のフォームから追加してください。';
+      p.style.color = '#666';
+      container.append(p);
+    } else {
+      container.append(makeCharmTable(inventory.charms, true));
+    }
+    const presets = window.wildsCharmPresets;
+    if (presets?.length) {
+      const userIds = new Set(inventory.charms.map(c => c.id));
+      const available = presets.filter(c => !userIds.has(c.id));
+      const h3pre = document.createElement('h3');
+      h3pre.textContent = `生産できる護石（${available.length}件）`;
+      h3pre.style.marginTop = '1.2rem';
+      container.append(h3pre);
+      const note = document.createElement('p');
+      note.textContent = 'これらの護石はシミュレーターに自動登録済みです。検索時に護石として選択できます。';
+      note.style.cssText = 'font-size:.85rem;color:#555;margin:.2rem 0 .5rem';
+      container.append(note);
+      container.append(makeCharmTable(available, false));
+    }
   }
 
   function showCharms(selected = '') {
