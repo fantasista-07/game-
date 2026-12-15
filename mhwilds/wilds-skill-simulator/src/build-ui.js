@@ -93,7 +93,7 @@
     }
   }
 
-  for (const id of ['skill-1', 'skill-2', 'charm-skill-1', 'charm-skill-2', 'charm-skill-3']) {
+  for (const id of ['skill-1', 'skill-2', 'skill-3', 'charm-skill-1', 'charm-skill-2', 'charm-skill-3']) {
     const select = byId(id);
     select.add(new Option('選択してください', ''));
     for (const name of allSkills) select.add(new Option(name, name));
@@ -115,7 +115,7 @@
 
   const skillCombos = {};
   if (window.mountSkillCombo) {
-    for (const id of ['skill-1', 'skill-2', 'charm-skill-1', 'charm-skill-2', 'charm-skill-3']) {
+    for (const id of ['skill-1', 'skill-2', 'skill-3', 'charm-skill-1', 'charm-skill-2', 'charm-skill-3']) {
       skillCombos[id] = window.mountSkillCombo(byId(id));
     }
   }
@@ -228,7 +228,7 @@
     showCharmList();
   }
 
-  const readLevels = prefix => (prefix ? [1, 2, 3] : [1, 2]).flatMap(index => {
+  const readLevels = prefix => [1, 2, 3].flatMap(index => {
     const name = byId(`${prefix}skill-${index}`).value;
     const level = byId(`${prefix}level-${index}`).valueAsNumber;
     return name ? [[name, level]] : [];
@@ -563,7 +563,7 @@
 
   const presetKey = 'wilds-simulator-presets-v1';
   const presetFields = ['hr', 'kind', 'query', 'confirmed', 'show-all-weapons', 'verified-gear-only', 'build-weapon', 'armor-rank',
-    'skill-1', 'level-1', 'skill-2', 'level-2', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
+    'skill-1', 'level-1', 'skill-2', 'level-2', 'skill-3', 'level-3', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
     'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order',
     'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense'];
   const presetStatus = byId('preset-status');

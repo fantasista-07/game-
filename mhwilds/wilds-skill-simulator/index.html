@@ -107,13 +107,13 @@ thead { background: #e5eee7; }
 <script defer src="data/weapon-unlocks.js?v=2"></script>
 <script defer src="data/unlocks.js?v=6"></script>
 <script defer src="src/unlocks.js?v=4"></script>
-<script defer src="src/hr-recommendations.js?v=15"></script>
+<script defer src="src/hr-recommendations.js?v=16"></script>
 <script defer src="src/current-equipment.js"></script>
 <script defer src="data/sync-config.js"></script>
 <script defer src="src/inventory-sync.js?v=4"></script>
 <script defer src="src/skill-categories.js"></script>
 <script defer src="src/skill-combo.js"></script>
-<script defer src="src/build-ui.js?v=29"></script>
+<script defer src="src/build-ui.js?v=30"></script>
 <script defer src="src/artia-weapons.js"></script>
 <script defer src="src/navigation.js?v=2"></script>
 <script defer src="src/weapon-recipes.js"></script>
@@ -173,6 +173,8 @@ thead { background: #e5eee7; }
 <label>最低Lv <input id="level-1" type="number" min="1" max="7" value="1" required></label>
 <label>追加スキル <select id="skill-2"></select></label>
 <label>最低Lv <input id="level-2" type="number" min="1" max="7" value="1" required></label>
+<label>追加スキル2 <select id="skill-3"></select></label>
+<label>最低Lv <input id="level-3" type="number" min="1" max="7" value="1" required></label>
 </div>
 <div class="filters equipment-options">
 <label>検索で使う護石 <select id="charm"></select></label>
@@ -290,6 +292,7 @@ thead { background: #e5eee7; }
 <div class="filters">
 <button id="situation-gather" type="button">採取全般</button>
 <button id="situation-plant" type="button">植物・きのこ採取</button>
+<button id="situation-fish" type="button">魚素材採取</button>
 <button id="situation-egg" type="button">卵運搬</button>
 </div>
 <p id="situation-note" style="font-size:.85rem;color:#444;margin:.4rem 0 0"></p>

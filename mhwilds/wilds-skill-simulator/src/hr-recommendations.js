@@ -178,10 +178,14 @@
                 const skCats = window.wildsSkillCategories || {};
                 const jewelCat = j => skCats[j.skills[0]?.[0]] ?? 999;
                 const fillPool = jewels
-                  .filter(j => (owned.jewels[j.id] || 0) > 0)
+                  .filter(j => {
+                    if ((owned.jewels[j.id] || 0) <= 0) return false;
+                    if (currentSituation) return jewelCat(j) === 3;
+                    return true;
+                  })
                   .sort((a, b) => {
                     const ca = jewelCat(a), cb = jewelCat(b);
-                    if (ca !== cb) return ca - cb; // 1=火力 < 2=防御 < 3=採取系 < 999=その他
+                    if (ca !== cb) return ca - cb;
                     return b.slot - a.slot || b.skills.reduce((s, [, l]) => s + l, 0) - a.skills.reduce((s, [, l]) => s + l, 0);
                   });
                 const fillUsed = new Map();
@@ -203,7 +207,8 @@
                     const j = jewels.find(x => x.id === id);
                     return `${j.name} ×${qty}`;
                   }).join('、');
-                  line(groupBlock, 'p', `空きスロットへの追加提案（火力→防御→採取系の順）　${fillText}`);
+                  const fillLabel = currentSituation ? '空きスロットへの追加提案（採取・ユーティリティ系のみ）' : '空きスロットへの追加提案（火力→防御→採取系の順）';
+                  line(groupBlock, 'p', `${fillLabel}　${fillText}`);
                 }
               }
             }
@@ -257,6 +262,9 @@
     }
 
     // ── シチュエーション別クイック設定 ──────────────────────────────
+    let currentSituation = null;
+    let settingSituation = false;
+
     const SITUATIONS = {
       'situation-gather': {
         skill1: '地質学', level1: 3, skill2: 'アイテム使用強化', level2: 3,
@@ -266,23 +274,36 @@
         skill1: '植生学', level1: 4, skill2: 'キノコ大好き', level2: 3,
         note: '植物・きのこ採取：薬草などの消費アイテム取得数を増やし、特殊キノコを食べられます。',
       },
+      'situation-fish': {
+        skill1: 'ハンター生活', level1: 1, skill2: 'アイテム使用強化', level2: 3,
+        note: '魚素材採取：釣り・運搬の技術が向上し、アイテム取得数も増加します。',
+      },
       'situation-egg': {
-        skill1: '耳栓', level1: 3, skill2: '体術', level2: 5,
-        note: '卵運搬：咆哮耐性・スタミナ削減を優先。耐震・回避性能・体力回復量UPも装飾品で補完されます。',
+        skill1: '耳栓', level1: 3, skill2: '体術', level2: 5, skill3: 'ハンター生活', level3: 1,
+        note: '卵運搬：咆哮耐性・スタミナ削減・運搬技術を優先。耐震・回避性能も装飾品で補完されます。',
       },
     };
-    for (const [id, {skill1, level1, skill2, level2, note}] of Object.entries(SITUATIONS)) {
+    for (const [id, {skill1, level1, skill2, level2, skill3, level3, note}] of Object.entries(SITUATIONS)) {
       byId(id)?.addEventListener('click', () => {
+        settingSituation = true;
+        currentSituation = id.replace('situation-', '');
         const s1 = byId('skill-1');
-        const s2 = byId('skill-2');
         if (s1) { s1.value = skill1; window.wildsSkillCombos?.['skill-1']?.refresh(); }
+        if (byId('level-1')) byId('level-1').value = level1;
+        const s2 = byId('skill-2');
         if (s2) { s2.value = skill2; window.wildsSkillCombos?.['skill-2']?.refresh(); }
-        const l1 = byId('level-1');
-        const l2 = byId('level-2');
-        if (l1) l1.value = level1;
-        if (l2) l2.value = level2;
+        if (byId('level-2')) byId('level-2').value = level2;
+        const s3 = byId('skill-3');
+        if (s3) { s3.value = skill3 || ''; window.wildsSkillCombos?.['skill-3']?.refresh(); }
+        if (byId('level-3')) byId('level-3').value = skill3 ? level3 : 1;
         const noteEl = byId('situation-note');
         if (noteEl) noteEl.textContent = note;
+        settingSituation = false;
+      });
+    }
+    for (const id of ['skill-1', 'skill-2', 'skill-3']) {
+      byId(id)?.addEventListener('change', () => {
+        if (!settingSituation) currentSituation = null;
       });
     }
 
@@ -317,6 +338,8 @@
         level1: byId('level-1')?.valueAsNumber ?? 1,
         skill2: byId('skill-2')?.value ?? '',
         level2: byId('level-2')?.valueAsNumber ?? 1,
+        skill3: byId('skill-3')?.value ?? '',
+        level3: byId('level-3')?.valueAsNumber ?? 1,
         charm: byId('charm')?.value ?? '',
         resistNonNeg: byId('resist-nonneg')?.checked ?? false,
         weapon: weaponId ? {id: weaponId, name: weaponName || ''} : null,
@@ -328,10 +351,13 @@
       if (hrEl) { hrEl.value = preset.hr ?? ''; hrEl.dispatchEvent(new Event('input')); }
       const kindEl = byId('kind');
       if (kindEl) { kindEl.value = preset.kind || ''; kindEl.dispatchEvent(new Event('change')); }
-      if (byId('skill-1')) byId('skill-1').value = preset.skill1 || '';
-      if (byId('level-1')) byId('level-1').value = preset.level1 || 1;
-      if (byId('skill-2')) byId('skill-2').value = preset.skill2 || '';
-      if (byId('level-2')) byId('level-2').value = preset.level2 || 1;
+      for (const [n, sk, lv] of [
+        [1, preset.skill1, preset.level1], [2, preset.skill2, preset.level2], [3, preset.skill3, preset.level3],
+      ]) {
+        const s = byId(`skill-${n}`);
+        if (s) { s.value = sk || ''; window.wildsSkillCombos?.[`skill-${n}`]?.refresh(); }
+        if (byId(`level-${n}`)) byId(`level-${n}`).value = lv || 1;
+      }
       if (byId('charm')) byId('charm').value = preset.charm || '';
       const resistEl = byId('resist-nonneg');
       if (resistEl) { resistEl.checked = !!preset.resistNonNeg; resistEl.dispatchEvent(new Event('change')); }
