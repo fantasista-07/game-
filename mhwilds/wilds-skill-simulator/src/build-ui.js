@@ -16,6 +16,65 @@
     byId('build-status').textContent = '所持品を読み込めませんでした。';
   }
 
+  // ── 保存した構成 ──────────────────────────────────────────────
+  const savedBuildsKey = 'wilds-saved-builds-v1';
+  let savedBuildsData = [];
+  try { savedBuildsData = JSON.parse(localStorage.getItem(savedBuildsKey) || '[]') || []; } catch {}
+
+  function persistSavedBuilds() {
+    try { localStorage.setItem(savedBuildsKey, JSON.stringify(savedBuildsData)); } catch {}
+  }
+
+  function showSavedBuilds() {
+    const container = byId('saved-builds-list');
+    if (!container) return;
+    container.replaceChildren();
+    if (!savedBuildsData.length) {
+      const p = document.createElement('p');
+      p.textContent = '保存した構成はありません。検索結果の「この構成を保存」ボタンから追加できます。';
+      p.style.color = '#666';
+      container.append(p);
+      return;
+    }
+    const pNames = ['頭', '胴', '腕', '腰', '脚'];
+    for (const saved of savedBuildsData) {
+      const article = document.createElement('article');
+      article.style.cssText = 'border:1px solid #c8dccf;border-radius:.4rem;padding:.6rem .8rem;margin:.6rem 0';
+      const header = document.createElement('div');
+      header.style.cssText = 'display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin-bottom:.3rem';
+      const nameEl = document.createElement('strong');
+      nameEl.textContent = saved.name;
+      const dateEl = document.createElement('small');
+      dateEl.style.color = '#888';
+      dateEl.textContent = new Date(saved.savedAt).toLocaleString('ja-JP', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.textContent = '削除';
+      delBtn.style.cssText = 'font-size:.75rem;padding:.12rem .45rem;color:#c0392b;border:1px solid #c0392b;background:white;border-radius:.3rem;cursor:pointer;margin-left:auto';
+      delBtn.addEventListener('click', () => {
+        savedBuildsData = savedBuildsData.filter(b => b.id !== saved.id);
+        persistSavedBuilds();
+        showSavedBuilds();
+      });
+      header.append(nameEl, dateEl, delBtn);
+      article.append(header);
+      const row = (text, style = '') => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        p.style.cssText = `font-size:.83rem;margin:.15rem 0;${style}`;
+        article.append(p);
+      };
+      row(`武器: ${saved.weapon?.name || '—'}`, 'color:#333');
+      row((saved.parts || []).map((p, i) => `${pNames[i]}: ${p.name}`).join(' ／ '), 'color:#333');
+      const decorText = (saved.decorations || []).map(({name, count}) => `${name}×${count}`).join('、');
+      row(`護石: ${saved.charm?.name || 'なし'}　装飾品: ${decorText || 'なし'}`, 'color:#555');
+      row(`基礎防御力: ${saved.defense ?? '—'}`, 'color:#555');
+      const skillsText = Object.entries(saved.skills || {}).map(([name, lv]) => `${name} Lv${lv}`).join('　');
+      row(`スキル: ${skillsText || 'なし'}`, 'color:#444');
+      container.append(article);
+    }
+  }
+
   function allCharms() {
     const presets = window.wildsCharmPresets || [];
     const userIds = new Set(inventory.charms.map(c => c.id));
@@ -239,6 +298,7 @@
     saveInventory('charm-status');
   });
   showCharms();
+  showSavedBuilds();
 
   window.wildsCharmOcr.mount({
     allSkills, validLevels,
@@ -974,6 +1034,67 @@
       pin.type = 'button';
       pin.textContent = 'この構成を比較基準にする';
       pin.addEventListener('click', () => setBaseline(candidate));
+
+      // ── 構成保存ボタン ──────────────────────────────────────────
+      const saveRow = document.createElement('div');
+      saveRow.style.cssText = 'display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin:.4rem 0';
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.textContent = 'この構成を保存';
+      const saveNameInput = document.createElement('input');
+      saveNameInput.type = 'text';
+      saveNameInput.maxLength = 60;
+      saveNameInput.placeholder = '保存名を入力...';
+      saveNameInput.style.cssText = 'display:none;width:12rem';
+      const saveConfirmBtn = document.createElement('button');
+      saveConfirmBtn.type = 'button';
+      saveConfirmBtn.textContent = '保存';
+      saveConfirmBtn.style.display = 'none';
+      const saveCancelBtn = document.createElement('button');
+      saveCancelBtn.type = 'button';
+      saveCancelBtn.textContent = 'キャンセル';
+      saveCancelBtn.style.cssText = 'display:none;font-size:.85rem';
+      saveBtn.addEventListener('click', () => {
+        saveBtn.style.display = 'none';
+        saveNameInput.style.display = '';
+        saveConfirmBtn.style.display = '';
+        saveCancelBtn.style.display = '';
+        saveNameInput.focus();
+      });
+      saveCancelBtn.addEventListener('click', () => {
+        saveBtn.style.display = '';
+        saveNameInput.style.display = 'none';
+        saveConfirmBtn.style.display = 'none';
+        saveCancelBtn.style.display = 'none';
+        saveNameInput.value = '';
+      });
+      function doSaveBuild() {
+        const name = saveNameInput.value.trim();
+        if (!name) { saveNameInput.focus(); return; }
+        const decorations = [...counts].map(([id, count]) => ({
+          id, name: jewels.find(j => j.id === id)?.name || '', count,
+        }));
+        savedBuildsData.push({
+          id: `sb_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+          name, savedAt: new Date().toISOString(),
+          weapon: candidate.weapon, parts: candidate.parts, charm: candidate.charm,
+          skills: candidate.skills, defense: candidate.defense, decorations,
+        });
+        persistSavedBuilds();
+        showSavedBuilds();
+        const sec = byId('saved-builds-section');
+        if (sec) sec.open = true;
+        saveCancelBtn.click();
+        saveBtn.textContent = '保存済み ✓';
+        setTimeout(() => { saveBtn.textContent = 'この構成を保存'; }, 2000);
+      }
+      saveConfirmBtn.addEventListener('click', doSaveBuild);
+      saveNameInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') doSaveBuild();
+        if (e.key === 'Escape') saveCancelBtn.click();
+      });
+      saveRow.append(saveBtn, saveNameInput, saveConfirmBtn, saveCancelBtn);
+
       const comparison = document.createElement('div');
       visibleComparisons.push([comparison, candidate]);
       showDifference(comparison, candidate);
@@ -1014,7 +1135,7 @@
         }
         if (armorRecDetails.children.length > 1) article.append(armorRecDetails);
       }
-      article.append(hitPreview, pin, comparison);
+      article.append(hitPreview, pin, saveRow, comparison);
       output.append(article);
     }
   });
