@@ -984,6 +984,21 @@ window.wildsFieldEntries = [
 ];
 
 window.wildsItemAcquisition = {
+  606: {
+    source: "https://gamewith.jp/mhwilds/487837",
+    method: "上位★5の歴戦クエスト報酬。チャプター5-1で解放。",
+    temperedMonsterIds: [14, 10, 4, 5, 12, 19, 6, 17, 18, 22, 13],
+  },
+  607: {
+    source: "https://gamewith.jp/mhwilds/487838",
+    method: "上位★6の歴戦クエスト報酬。チャプター5-2以降に順次解放。",
+    temperedMonsterIds: [11, 30, 29, 21, 23, 8, 2, 24, 28, 16],
+  },
+  608: {
+    source: "https://gamewith.jp/mhwilds/487801",
+    method: "上位★7以上の歴戦クエスト報酬。ストーリークリア後に出現。一部のイベントクエストでも入手できる。",
+    temperedMonsterIds: [20, 15, 31, 32, 3, 26, 25, 27, 7],
+  },
   "203": {
     "source": "https://game8.jp/mhwilds/674693",
     "method": "隔ての砂原の採取ポイント「ヘダテアロエ」で入手"

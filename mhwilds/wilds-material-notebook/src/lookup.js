@@ -257,6 +257,14 @@ function renderItem(item, parent) {
     if (acquisition) {
         if (acquisition.location) node('p', `場所：${acquisition.location}`, parent);
         node('p', acquisition.method, parent);
+        if (acquisition.temperedMonsterIds) {
+            const row = node('p', '対象の歴戦モンスター：', parent);
+            const targets = acquisition.temperedMonsterIds.map(id => monsterById.get(id)).filter(Boolean);
+            targets.forEach((monster, index) => {
+                if (index) row.append('、');
+                link(row, monster, 'monsters');
+            });
+        }
         if (acquisition.locationDetail) {
             const route = node('p', `採集の目安：${acquisition.locationDetail} `, parent);
             node('a', '場所の出典', route).href = acquisition.locationSource;
