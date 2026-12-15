@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v60]</title>
+<title>ワイルズ 装備シミュレーター [OCR v61]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -78,7 +78,8 @@ thead { background: #e5eee7; }
 .skill-combo { display: inline-grid; }
 .skill-combo-input { font: inherit; padding: .4rem; width: 12rem; border: 1px solid #aab; border-radius: .3rem; background: white; }
 .skill-combo-listbox { background: white; border: 1px solid #93aaa0; border-radius: .45rem; overflow-y: auto; z-index: 1000; box-shadow: 0 4px 14px #0003; position: absolute; }
-.skill-combo-group { font-size: .76rem; color: #485b51; font-weight: 700; padding: .28rem .6rem .14rem; background: #edf1ec; position: sticky; top: 0; border-bottom: 1px solid #d0ddd5; }
+.skill-combo-group { font-size: .88rem; color: #19362e; font-weight: 700; padding: .4rem .65rem .25rem; background: #c8dccf; position: sticky; top: 0; border-top: 1px solid #a8c4b0; border-bottom: 1px solid #a8c4b0; letter-spacing: .05em; }
+.skill-combo-group:first-child { border-top: none; }
 .skill-combo-item { padding: .38rem .65rem; cursor: pointer; font-size: .9rem; }
 .skill-combo-item:hover { background: #eaf2eb; }
 .skill-combo-item.selected { background: #d4eada; font-weight: 650; }
@@ -117,7 +118,7 @@ thead { background: #e5eee7; }
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v60]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v61]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
