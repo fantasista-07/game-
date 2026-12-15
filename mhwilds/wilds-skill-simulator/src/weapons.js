@@ -64,12 +64,40 @@ function expectedRaw(weapon) {
   return weapon.raw * (1 + weapon.affinity / 400);
 }
 
+const elementGroups = [
+  ['none', '無属性'], ['fire', '火'], ['water', '水'],
+  ['thunder', '雷'], ['ice', '氷'], ['dragon', '龍'], ['status', '状態異常'],
+];
+function weaponGroupKey(weapon) {
+  const first = weapon.elements?.[0]?.element;
+  if (first) return first;
+  if (weapon.statuses?.length) return 'status';
+  return 'none';
+}
+
+let currentChoices = [];
+
+function renderBuildWeapon(retainId) {
+  const select = document.getElementById('build-weapon');
+  const q = (document.getElementById('build-weapon-query')?.value || '').trim().normalize('NFKC').toLowerCase();
+  const filtered = q ? currentChoices.filter(w => w.name.normalize('NFKC').toLowerCase().includes(q)) : currentChoices;
+  select.replaceChildren(new Option('武器を選択', ''));
+  for (const [key, label] of elementGroups) {
+    const group = filtered.filter(w => weaponGroupKey(w) === key);
+    if (!group.length) continue;
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = label;
+    for (const w of group) optgroup.append(new Option(w.name, w.id));
+    select.append(optgroup);
+  }
+  if (filtered.some(w => String(w.id) === String(retainId))) select.value = String(retainId);
+}
+
 function showWeaponChoices(weapons) {
+  currentChoices = weapons;
   const select = document.getElementById('build-weapon');
   const selected = select.value;
-  select.replaceChildren(new Option('武器を選択', ''));
-  for (const weapon of weapons) select.add(new Option(weapon.name, weapon.id));
-  if (weapons.some(weapon => String(weapon.id) === selected)) select.value = selected;
+  renderBuildWeapon(selected);
   if (select.value !== selected) select.dispatchEvent(new Event('change'));
   document.dispatchEvent(new Event('wilds-weapon-choices-change'));
 }
@@ -196,3 +224,9 @@ document.getElementById('show-all-weapons').addEventListener('change', () => {
   render();
 });
 document.addEventListener('wilds-unlocks-change', render);
+document.getElementById('build-weapon-query')?.addEventListener('input', () => {
+  const select = document.getElementById('build-weapon');
+  const prev = select.value;
+  renderBuildWeapon(prev);
+  if (select.value !== prev) select.dispatchEvent(new Event('change'));
+});

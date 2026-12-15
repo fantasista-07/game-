@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v57]</title>
+<title>ワイルズ 装備シミュレーター [OCR v58]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -93,7 +93,7 @@ thead { background: #e5eee7; }
 <script defer src="data/weapon-recipes.js"></script>
 <script defer src="data/armor-recipes.js"></script>
 <script defer src="src/sharpness.js"></script>
-<script defer src="src/weapons.js?v=3"></script>
+<script defer src="src/weapons.js?v=4"></script>
 <script defer src="data/equipment.js"></script>
 <script defer src="data/jewel-melding.js"></script>
 <script defer src="data/monsters.js"></script>
@@ -116,7 +116,7 @@ thead { background: #e5eee7; }
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v57]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v58]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -159,6 +159,7 @@ thead { background: #e5eee7; }
 <p class="hint">武器を選んで検索できます。スキルを指定すると、その条件を満たす構成を探します。</p>
 <form id="build-form">
 <div class="filters">
+<label>武器を絞る <input id="build-weapon-query" type="search" placeholder="名前で絞る"></label>
 <label>固定する武器 <select id="build-weapon" required></select></label>
 <label>防具の範囲 <select id="armor-rank"><option value="hr">現在のHRの候補</option><option value="low">下位のみ</option><option value="all">下位・上位</option></select></label>
 <label>必須スキル（任意） <select id="skill-1"></select></label>
