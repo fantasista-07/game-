@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v59]</title>
+<title>ワイルズ 装備シミュレーター [OCR v60]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -86,7 +86,7 @@ thead { background: #e5eee7; }
 .charm-list-table { width: 100%; border-collapse: collapse; margin-block: .6rem; font-size: .88rem; }
 .charm-list-table th, .charm-list-table td { padding: .35rem .55rem; border-bottom: 1px solid #dbe4dd; text-align: left; }
 .charm-list-table thead { background: #e5eee7; }
-#build-weapon-listbox { left: 0; right: 0; max-height: 280px; top: 100%; }
+#build-weapon-listbox { left: 0; min-width: 20rem; max-height: 280px; top: 100%; }
 </style>
 <script defer src="data/skills.js"></script>
 <script defer src="src/skill-details.js"></script>
@@ -117,7 +117,7 @@ thead { background: #e5eee7; }
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v59]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v60]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -160,7 +160,7 @@ thead { background: #e5eee7; }
 <p class="hint">武器を選んで検索できます。スキルを指定すると、その条件を満たす構成を探します。</p>
 <form id="build-form">
 <div class="filters">
-<label class="skill-combo">使用する武器
+<label class="skill-combo" style="position:relative">使用する武器
 <input id="build-weapon-input" class="skill-combo-input" type="text" autocomplete="off" placeholder="名前で検索..." style="width:16rem">
 <div id="build-weapon-listbox" class="skill-combo-listbox" hidden role="listbox"></div>
 <select id="build-weapon" hidden aria-hidden="true"></select>
