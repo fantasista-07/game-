@@ -1090,6 +1090,7 @@
       }
       saveConfirmBtn.addEventListener('click', doSaveBuild);
       saveNameInput.addEventListener('keydown', e => {
+        if (e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Enter') doSaveBuild();
         if (e.key === 'Escape') saveCancelBtn.click();
       });
