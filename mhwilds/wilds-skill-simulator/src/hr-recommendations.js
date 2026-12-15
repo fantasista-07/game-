@@ -299,6 +299,7 @@
         const noteEl = byId('situation-note');
         if (noteEl) noteEl.textContent = note;
         settingSituation = false;
+        recommend(null);
       });
     }
     for (const id of ['skill-1', 'skill-2', 'skill-3']) {
