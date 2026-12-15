@@ -259,53 +259,63 @@
     const GATHERING_SITUATIONS = {
       gather: {
         name: '採取全般',
-        note: '鉱石・骨・虫・特産品・鎧玉・植物すべての採取ポイントに対応。ギリエメイル運用前提。',
+        note: '鉱石・骨・虫・特産品・鎧玉・植物すべてに対応。護石は整備の護石Ⅲ推奨（整備Lv5達成のため）。',
         requiredCount: 2,
         skills: [
           {name: '地質学', level: 3},
           {name: '植生学', level: 4},
-          {name: '威嚇', level: 3},
-          {name: 'ランナー', level: 3},
-          {name: '腹減り耐性', level: 3},
           {name: '整備', level: 5},
+          {name: '威嚇', level: 3},
+          {name: '耳栓', level: 3},
+          {name: '早食い', level: 3},
+          {name: '腹減り耐性', level: 3},
+          {name: 'ランナー', level: 3},
+          {name: 'ハンター生活', level: 1},
+          {name: '環境適応', level: 2},
         ],
       },
       plant: {
         name: '植物・きのこ採取',
-        note: '薬草などの消費アイテム取得数を増やし、特殊キノコを食べられます。',
+        note: '薬草などの消費アイテム取得数を増やし、特殊キノコを食べられます。護石は整備の護石Ⅲ推奨。',
         requiredCount: 2,
         skills: [
           {name: '植生学', level: 4},
           {name: 'キノコ大好き', level: 3},
-          {name: '威嚇', level: 3},
-          {name: 'ランナー', level: 3},
-          {name: '腹減り耐性', level: 3},
           {name: '整備', level: 5},
+          {name: '威嚇', level: 3},
+          {name: '耳栓', level: 3},
+          {name: '早食い', level: 3},
+          {name: '腹減り耐性', level: 3},
+          {name: 'ランナー', level: 3},
         ],
       },
       fish: {
         name: '魚素材採取',
-        note: '釣り・魚素材採取の技術が向上。',
+        note: '釣り・魚素材採取の技術が向上。護石は整備の護石Ⅲ推奨。',
         requiredCount: 1,
         skills: [
           {name: 'ハンター生活', level: 1},
+          {name: '整備', level: 5},
           {name: '威嚇', level: 3},
+          {name: '早食い', level: 3},
           {name: 'ランナー', level: 3},
           {name: '腹減り耐性', level: 3},
-          {name: '整備', level: 5},
+          {name: '環境適応', level: 2},
         ],
       },
       egg: {
         name: '卵運搬',
-        note: '咆哮・震動を防ぎ、スタミナを維持して安全に運搬。ギリエメイル運用前提。',
+        note: '咆哮・震動を防ぎ、スタミナを維持して安全に運搬。護石は整備の護石Ⅲ推奨。',
         requiredCount: 2,
         skills: [
           {name: '耳栓', level: 3},
           {name: '体術', level: 5},
           {name: 'ハンター生活', level: 1},
+          {name: '整備', level: 5},
           {name: 'ランナー', level: 3},
           {name: '威嚇', level: 3},
           {name: '腹減り耐性', level: 3},
+          {name: '早食い', level: 3},
         ],
       },
     };
@@ -355,8 +365,13 @@
       const meldingHr = hr === 40 && byId('melding-chapter-cleared')?.checked ? 41 : hr;
       const canMeld = id => meldingHr >= (window.wildsJewelMelding[id] ?? Infinity);
       const allowMissing = byId('allow-missing').checked;
+      // 採取モード：採取・ユーティリティ系装飾品は常に利用可能扱い（高スロット防具を優先させるため）
       const stock = jewels
-        .map(j => ({...j, count: allowMissing || canMeld(j.id) ? 99 : owned.jewels[j.id] || 0}))
+        .map(j => {
+          const isGatherJewel = skCats[j.skills[0]?.[0]] === 3;
+          const count = allowMissing || canMeld(j.id) || isGatherJewel ? 99 : owned.jewels[j.id] || 0;
+          return {...j, count};
+        })
         .filter(j => j.count);
       const charmId = byId('charm').value;
       const charmsForSearch = charmId === 'all' ? [null, ...owned.charms] :
