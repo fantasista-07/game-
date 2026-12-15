@@ -262,6 +262,102 @@
       byId('build-status').scrollIntoView({block: 'nearest'});
     });
 
+    // ── おすすめ防具 プリセット保存・呼び出し ──────────────────────────
+    const hrPresetKey = 'wilds-hr-recommend-presets-v1';
+    let hrPresets = [];
+    try { hrPresets = JSON.parse(localStorage.getItem(hrPresetKey) || '[]') || []; } catch {}
+
+    function saveHrPresets() {
+      try { localStorage.setItem(hrPresetKey, JSON.stringify(hrPresets)); } catch {}
+    }
+
+    function readHrFields() {
+      const weaponId = byId('build-weapon')?.value;
+      const weaponName = byId('build-weapon-input')?.value?.trim();
+      return {
+        hr: byId('hr')?.valueAsNumber ?? '',
+        kind: byId('kind')?.value ?? '',
+        skill1: byId('skill-1')?.value ?? '',
+        level1: byId('level-1')?.valueAsNumber ?? 1,
+        skill2: byId('skill-2')?.value ?? '',
+        level2: byId('level-2')?.valueAsNumber ?? 1,
+        charm: byId('charm')?.value ?? '',
+        resistNonNeg: byId('resist-nonneg')?.checked ?? false,
+        weapon: weaponId ? {id: weaponId, name: weaponName || ''} : null,
+      };
+    }
+
+    function applyHrPreset(preset) {
+      const hrEl = byId('hr');
+      if (hrEl) { hrEl.value = preset.hr ?? ''; hrEl.dispatchEvent(new Event('input')); }
+      const kindEl = byId('kind');
+      if (kindEl) { kindEl.value = preset.kind || ''; kindEl.dispatchEvent(new Event('change')); }
+      if (byId('skill-1')) byId('skill-1').value = preset.skill1 || '';
+      if (byId('level-1')) byId('level-1').value = preset.level1 || 1;
+      if (byId('skill-2')) byId('skill-2').value = preset.skill2 || '';
+      if (byId('level-2')) byId('level-2').value = preset.level2 || 1;
+      if (byId('charm')) byId('charm').value = preset.charm || '';
+      const resistEl = byId('resist-nonneg');
+      if (resistEl) { resistEl.checked = !!preset.resistNonNeg; resistEl.dispatchEvent(new Event('change')); }
+      if (preset.weapon) {
+        const sel = byId('build-weapon');
+        if (sel) { sel.value = String(preset.weapon.id); sel.dispatchEvent(new Event('change')); }
+        const inp = byId('build-weapon-input');
+        if (inp) inp.value = preset.weapon.name || '';
+      }
+    }
+
+    function showHrPresetList() {
+      const sel = byId('hr-preset-list');
+      if (!sel) return;
+      sel.replaceChildren(new Option('選択してください', ''));
+      for (const p of hrPresets) sel.add(new Option(p.name, p.name));
+    }
+
+    function hrPresetStatus(msg) {
+      const el = byId('hr-preset-status');
+      if (el) el.textContent = msg;
+    }
+
+    byId('hr-preset-add')?.addEventListener('click', () => {
+      const name = byId('hr-preset-name')?.value.trim();
+      if (!name) { hrPresetStatus('保存名を入力してください。'); return; }
+      if (hrPresets.some(p => p.name === name)) { hrPresetStatus('同じ名前のプリセットがあります。上書き保存を使ってください。'); return; }
+      hrPresets.push({name, ...readHrFields()});
+      saveHrPresets();
+      showHrPresetList();
+      const sel = byId('hr-preset-list');
+      if (sel) sel.value = name;
+      hrPresetStatus(`「${name}」を保存しました。`);
+    });
+
+    byId('hr-preset-load')?.addEventListener('click', () => {
+      const name = byId('hr-preset-list')?.value;
+      const preset = hrPresets.find(p => p.name === name);
+      if (!preset) { hrPresetStatus('呼び出すプリセットを選択してください。'); return; }
+      applyHrPreset(preset);
+      hrPresetStatus(`「${name}」を呼び出しました。`);
+    });
+
+    byId('hr-preset-update')?.addEventListener('click', () => {
+      const name = byId('hr-preset-list')?.value;
+      if (!hrPresets.some(p => p.name === name)) { hrPresetStatus('プリセットを選択してください。'); return; }
+      hrPresets = hrPresets.map(p => p.name === name ? {name, ...readHrFields()} : p);
+      saveHrPresets();
+      hrPresetStatus(`「${name}」を上書き保存しました。`);
+    });
+
+    byId('hr-preset-delete')?.addEventListener('click', () => {
+      const name = byId('hr-preset-list')?.value;
+      if (!hrPresets.some(p => p.name === name)) { hrPresetStatus('プリセットを選択してください。'); return; }
+      hrPresets = hrPresets.filter(p => p.name !== name);
+      saveHrPresets();
+      showHrPresetList();
+      hrPresetStatus(`「${name}」を削除しました。`);
+    });
+
+    showHrPresetList();
+
     window.wildsHrRecommendations.recommend = recommend;
   }
 
