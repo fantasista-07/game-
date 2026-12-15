@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [OCR v69]</title>
+<title>ワイルズ 装備シミュレーター [OCR v70]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -113,13 +113,13 @@ thead { background: #e5eee7; }
 <script defer src="src/inventory-sync.js?v=4"></script>
 <script defer src="src/skill-categories.js"></script>
 <script defer src="src/skill-combo.js"></script>
-<script defer src="src/build-ui.js?v=28"></script>
+<script defer src="src/build-ui.js?v=29"></script>
 <script defer src="src/artia-weapons.js"></script>
-<script defer src="src/navigation.js?v=1"></script>
+<script defer src="src/navigation.js?v=2"></script>
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v69]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[OCR v70]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -127,6 +127,7 @@ thead { background: #e5eee7; }
 <a href="#owned-jewels" data-page="owned-jewels">装飾品</a>
 <a href="#owned-charms" data-page="owned-charms">護石</a>
 <a href="#artia-view" data-page="artia-view">アーティア武器</a>
+<a href="#saved-builds" data-page="saved-builds-view">保存した構成</a>
 </nav></div></header>
 <main class="wrap">
 <section id="progress">
@@ -308,10 +309,12 @@ thead { background: #e5eee7; }
 <p id="hr-preset-status" role="status"></p>
 </details>
 </section>
-<section id="saved-builds-section-wrap">
-<details id="saved-builds-section"><summary>保存した構成</summary>
+</div>
+<div id="saved-builds-view" data-view hidden>
+<section id="saved-builds">
+<h2>保存した構成</h2>
+<p class="hint">検索結果の「この構成を保存」ボタンで追加した構成の一覧です。</p>
 <div id="saved-builds-list"></div>
-</details>
 </section>
 </div>
 <div id="compare-view" data-view hidden>

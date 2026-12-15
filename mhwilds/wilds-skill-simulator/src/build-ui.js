@@ -1082,11 +1082,9 @@
         });
         persistSavedBuilds();
         showSavedBuilds();
-        const sec = byId('saved-builds-section');
-        if (sec) sec.open = true;
         saveCancelBtn.click();
         saveBtn.textContent = '保存済み ✓';
-        setTimeout(() => { saveBtn.textContent = 'この構成を保存'; }, 2000);
+        setTimeout(() => { saveBtn.textContent = 'この構成を保存'; }, 3000);
       }
       saveConfirmBtn.addEventListener('click', doSaveBuild);
       saveNameInput.addEventListener('keydown', e => {
