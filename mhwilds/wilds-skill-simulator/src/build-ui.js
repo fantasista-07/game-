@@ -784,8 +784,18 @@
       const hits = matchups.candidateHits(weapon, skills, matchups.chosen, !matchups.chosen.size);
       return hits.reduce((total, hit) => total + hit.totalAdjusted, 0) / (hits.length || 1);
     } : null;
+    let buildArmor = armorPool();
+    const resistNonNeg = byId('resist-nonneg')?.checked;
+    let resistFilterMode = '';
+    if (resistNonNeg) {
+      const strict = buildArmor.filter(p => Object.values(p.resists || {}).every(v => v >= 0));
+      const lenient = buildArmor.filter(p => Object.values(p.resists || {}).every(v => v >= -3));
+      if (new Set(strict.map(p => p.kind)).size >= 5) { buildArmor = strict; resistFilterMode = 'strict'; }
+      else if (new Set(lenient.map(p => p.kind)).size >= 5) { buildArmor = lenient; resistFilterMode = 'lenient'; }
+      else resistFilterMode = 'none';
+    }
     const input = {
-      weapon, armor: armorPool(), targets, priority: order ? '' : byId('resistance-priority').value,
+      weapon, armor: buildArmor, targets, priority: order ? '' : byId('resistance-priority').value,
       offense, defenseFirst: order === 'defense',
       fillOffense, rankOffense: wantsOffense, extraJewels: stock.filter(jewel => jewel.count),
       fixed: Object.fromEntries(locks.map(([part, select]) => [part, Number(select.value)])),
@@ -830,6 +840,11 @@
           ' 探索完了。この条件を満たす構成はありません。';
       status.textContent += `（探索 ${Math.min(500000, 500000 - exactBudget.left).toLocaleString('ja-JP')} ステップ）`;
     } else if (limited) status.textContent += ' 候補数上限を適用した結果です。';
+    if (resistNonNeg) {
+      if (resistFilterMode === 'strict') status.textContent += ' マイナス耐性なしの防具で絞り込み。';
+      else if (resistFilterMode === 'lenient') status.textContent += ' マイナス耐性を-3以内の防具で絞り込み（候補不足のため緩和）。';
+      else status.textContent += ' マイナス耐性を避ける条件に合う5部位がそろわないため制約なし。';
+    }
 
     for (const [index, build] of builds.entries()) {
       const {charm} = build;
