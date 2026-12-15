@@ -227,6 +227,23 @@
               }
               groupBlock.append(recDetails);
             }
+            if (window.wildsArmorRecipes && build.pieces?.length) {
+              const armorRecDetails = document.createElement('details');
+              armorRecDetails.style.cssText = 'margin-top:.6rem;font-size:.88rem';
+              const armorRecSummary = document.createElement('summary');
+              armorRecSummary.textContent = '防具の作成素材';
+              armorRecDetails.append(armorRecSummary);
+              for (const piece of build.pieces) {
+                const rec = window.wildsArmorRecipes[String(piece.id)];
+                if (!rec?.craft) continue;
+                const mats = rec.craft.materials.map(([, name, qty]) => `${name}×${qty}`).join('　');
+                const p = document.createElement('p');
+                p.style.margin = '.3rem 0';
+                p.textContent = `${piece.name}　${rec.craft.zenny.toLocaleString('ja-JP')}z　${mats || '素材なし'}`;
+                armorRecDetails.append(p);
+              }
+              if (armorRecDetails.children.length > 1) groupBlock.append(armorRecDetails);
+            }
           }
         }
         status.textContent = statusBase + (!fixedWeapon ? ` ／ ${populated}分類で構成を表示` : '');
