@@ -113,14 +113,11 @@
           // どちらも揃わなければ制約なし（後でノートを表示）
         }
         if (currentSituation) {
-          // 採取モード：火力系・防御系スキルを持つ防具を除外
+          // 採取モード：火力系・防御系スキルを持つ防具を除外（フォールバックなし）
           const skCats = window.wildsSkillCategories || {};
-          const noCombat = armorCandidates.filter(p =>
+          armorForSearch = armorCandidates.filter(p =>
             !p.skills?.some(([name]) => { const c = skCats[name]; return c === 1 || c === 2; })
           );
-          if (new Set(noCombat.map(p => p.kind)).size >= partNames.length) {
-            armorForSearch = noCombat;
-          }
         }
 
         const groups = fixedWeapon ? [[gearGroups(fixedWeapon)[0], 'おすすめ防具']] : Object.entries(labels);
