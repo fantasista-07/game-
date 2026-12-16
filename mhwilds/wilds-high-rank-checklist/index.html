@@ -29,8 +29,12 @@ header p { color: var(--muted); margin: .9rem 0; }
 output { display: block; color: var(--accent); font-weight: 700; }
 progress { display: block; width: 100%; height: .75rem; margin-top: .4rem; accent-color: var(--accent); }
 section { scroll-margin-top: 1rem; background: #1b2d23; border: 1px solid #2d4a38; border-radius: 1.1rem; padding: 1rem 1.1rem; }
-h2 { font-size: 1.17rem; margin: 0 0 .75rem; color: var(--accent); cursor: grab; user-select: none; touch-action: none; }
+h2 { font-size: 1.17rem; margin: 0 0 .75rem; color: var(--accent); cursor: grab; user-select: none; touch-action: none; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 h2:active { cursor: grabbing; }
+.section-toggle { flex-shrink: 0; font-size: .9rem; background: transparent; border: 1px solid #3d6650; border-radius: .4rem; color: var(--muted); cursor: pointer; padding: .15rem .4rem; line-height: 1; touch-action: auto; }
+.section-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.section-collapsed .section-body { display: none; }
+.section-collapsed h2 { margin-bottom: 0; }
 .card-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1.5rem; align-items: start; }
 @media (min-width: 640px) { .card-grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 900px) { .card-grid { grid-template-columns: 1fr 1fr 1fr; } }
@@ -139,7 +143,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <div class="event-placeholder"><p class="info-placeholder">イベクエ情報：準備中</p></div>
 </section>
 
-<section id="start" data-card-id="start" class="full-width"><h2>上位に入ったら｜一度やればOK</h2><ul>
+<section id="start" data-card-id="start" class="full-width"><h2>上位に入ったら｜一度やればOK<button class="section-toggle" aria-label="折りたたむ" aria-expanded="true">▾</button></h2><div class="section-body"><ul>
 <li><label><input type="checkbox" id="charms"><span><strong>力の護符・守りの護符を取ってポーチに入れる。</strong>
 <span class="step"><b>守りの護符</b>（防御力アップ）｜チャプター4-2「竜谷に潜む影」クリア後、交わりの峰スージャのコーディに話しかける。フリークエスト「竜谷の安全確保」でヒラバミ2頭を狩猟し、コーディに報告。</span>
 <span class="step"><b>力の護符</b>（攻撃力アップ）｜チャプター4-3「眠れる竜と薔薇の棘」クリア後、同じくスージャのレックスに話しかける。フリークエスト「門衛として」でアジャラカン2頭を狩猟し、レックスに報告。</span>
@@ -161,7 +165,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <span class="step">フィールドの「簡易キャンプ候補地」を見つけて、現地かベースキャンプの設営窓口から設営する。周回ルートの起点にするなら、まず安全な候補地を選ぶ。</span></span></label>
 <a href="https://game8.jp/mhwilds/635022">簡易キャンプの候補地</a></li>
 <li><label><input type="checkbox" id="hub"><span><strong>HR16になったら大集会所を解放する。</strong> スージャのテツザンに話しかける。解放後は全域マップから移動でき、闘技大会やタルコロチャレンジを利用できる。</span></label><a href="https://game8.jp/mhwilds/678868">大集会所の解放条件</a></li>
-</ul></section>
+</ul></div></section>
 
 <section id="login" data-card-id="login"><h2>ログイン時｜毎回確認</h2><ul class="ref-list">
 <li><strong>ログインボーナスと激運チケットを確認する。</strong>
@@ -314,6 +318,34 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 })();
 </script>
 <script>
+(function sectionCollapse() {
+  const KEY = 'wilds-section-collapsed';
+  function loadState() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+  function saveState(state) { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+
+  document.querySelectorAll('.section-toggle').forEach(btn => {
+    const section = btn.closest('section');
+    if (!section) return;
+    const id = section.id || section.dataset.cardId;
+    const state = loadState();
+    if (state[id]) {
+      section.classList.add('section-collapsed');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.textContent = '▸';
+    }
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const collapsed = section.classList.toggle('section-collapsed');
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      btn.textContent = collapsed ? '▸' : '▾';
+      const s = loadState();
+      if (collapsed) s[id] = 1; else delete s[id];
+      saveState(s);
+    });
+  });
+})();
+</script>
+<script>
 (function cardDnD() {
   const grid = document.getElementById('card-grid');
   const ORDER_KEY = 'wilds-card-order';
@@ -365,6 +397,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
   }
 
   grid.addEventListener('pointerdown', e => {
+    if (e.target.closest('.section-toggle')) return;
     const h2 = e.target.closest('h2');
     if (!h2) return;
     const card = h2.closest('section[data-card-id]');
@@ -379,7 +412,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 
     clone = document.createElement('div');
     clone.className = 'card-drag-clone';
-    clone.textContent = h2.textContent.trim();
+    clone.textContent = [...h2.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
     document.body.appendChild(clone);
     moveClone(e.clientX, e.clientY);
 
