@@ -281,7 +281,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
     input.focus();
   });
   input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { add(input.value); input.value = ''; }
+    if (e.key === 'Enter' && !e.isComposing) { add(input.value); input.value = ''; }
   });
 
   render();
