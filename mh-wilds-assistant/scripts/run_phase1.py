@@ -54,7 +54,7 @@ def main():
     # 2b. 報酬 OCR（ANTHROPIC_API_KEY が設定されている場合のみ）
     import json, os
     from pathlib import Path
-    if os.environ.get("ANTHROPIC_API_KEY"):
+    if os.environ.get("GEMINI_API_KEY"):
         print("\n[2b] 報酬 OCR")
         json_path = Path(f"mh-wilds-assistant/data/normalized/bounties/{today}.json")
         if not json_path.exists():
@@ -93,7 +93,7 @@ def main():
         else:
             print("      OCR 対象なし（処理済みまたは画像なし）")
     else:
-        print("\n[2b] 報酬 OCR: ANTHROPIC_API_KEY 未設定、スキップ")
+        print("\n[2b] 報酬 OCR: GEMINI_API_KEY 未設定、スキップ")
 
     # 3. Wilds API マスターデータ
     print("\n[3/3] Wilds API マスターデータ取得")

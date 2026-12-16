@@ -94,6 +94,9 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 .bounty-rewards { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .6rem; padding-top: .5rem; border-top: 1px solid #2d5240; }
 .bounty-rewards-label { font-size: .75rem; color: var(--muted); flex-shrink: 0; }
 .bounty-reward-item { font-size: .82rem; background: #1e3028; border: 1px solid #3d6650; border-radius: .4rem; padding: .1rem .45rem; color: #d4e8d0; }
+.bounty-ocr-btn { font-size: .8rem; margin-top: .6rem; padding: .3rem .7rem; background: transparent; border: 1px solid #3d6650; border-radius: .5rem; color: var(--muted); cursor: pointer; display: block; font: inherit; }
+.bounty-ocr-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.bounty-ocr-btn:disabled { opacity: .5; cursor: default; }
 .ctype { font-size: .75rem; background: #1e3d2c; border: 1px solid #3d6650; border-radius: .4rem; padding: .1rem .4rem; color: var(--accent); flex-shrink: 0; }
 .bounty-meta { font-size: .8rem; color: var(--muted); display: block; margin-top: .1rem; }
 .info-source { font-size: .85rem; margin: .6rem 0 0; }
@@ -264,23 +267,100 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
   const stateKey = 'wilds-bounty-checks:' + (target.valid_until?.slice(0, 10) ?? dates[0]);
 
   const rewards = target.rewards;
-  const rewardHtml = Array.isArray(rewards) && rewards.length
-    ? `<div class="bounty-rewards"><span class="bounty-rewards-label">報酬</span>${rewards.map(r => `<span class="bounty-reward-item">${r.item}${r.count > 1 ? ` ×${r.count}` : ''}</span>`).join('')}</div>`
-    : '';
-  const sourceLabel = rewards ? '元投稿を確認 →' : '詳細・報酬は元投稿を確認 →';
+  const ocrCacheKey = 'wilds-bounty-ocr:' + (target.valid_until?.slice(0, 10) ?? dates[0]);
 
   el.innerHTML = `<div class="info-card">
     <strong>今日のバウンティ</strong>${until}
     <ul class="bounty-conditions">${condHtml}</ul>
-    ${rewardHtml}
-    <p class="info-source"><a href="${target.source_url}" target="_blank" rel="noopener">${sourceLabel}</a></p>
+    <p class="info-source"><a href="${target.source_url}" target="_blank" rel="noopener">詳細・報酬は元投稿を確認 →</a></p>
   </div>`;
+
+  function showRewards(items) {
+    const card = el.querySelector('.info-card');
+    if (!card) return;
+    card.querySelector('.bounty-rewards')?.remove();
+    if (!items?.length) return;
+    const div = document.createElement('div');
+    div.className = 'bounty-rewards';
+    div.innerHTML = `<span class="bounty-rewards-label">報酬</span>${items.map(r =>
+      `<span class="bounty-reward-item">${r.item}${r.count > 1 ? ` ×${r.count}` : ''}</span>`).join('')}`;
+    card.querySelector('.info-source')?.before(div);
+  }
+
+  async function geminiOcrBountyRewards(imageUrls, apiKey) {
+    const imageParts = [];
+    for (const url of imageUrls.slice(0, 4)) {
+      try {
+        const r = await fetch(url, {mode: 'cors'});
+        if (!r.ok) continue;
+        const blob = await r.blob();
+        const b64 = await new Promise((res, rej) => {
+          const reader = new FileReader();
+          reader.onload = e => res(e.target.result.split(',')[1]);
+          reader.onerror = rej;
+          reader.readAsDataURL(blob);
+        });
+        imageParts.push({inlineData: {mimeType: blob.type || 'image/jpeg', data: b64}});
+      } catch {}
+    }
+    if (!imageParts.length) return null;
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          contents: [{parts: [...imageParts, {text: 'この画像はモンスターハンターワイルズの配信バウンティ報酬のスクリーンショットです。入手できる報酬アイテムの名前と個数を全て読み取ってください。'}]}],
+          generationConfig: {responseMimeType: 'application/json',
+            responseSchema: {type: 'ARRAY', items: {type: 'OBJECT',
+              properties: {item: {type: 'STRING'}, count: {type: 'INTEGER'}},
+              required: ['item', 'count']}}}
+        })}
+    );
+    if (!res.ok) throw new Error(`Gemini ${res.status}`);
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    return text ? JSON.parse(text) : null;
+  }
+
+  // JSON 内の報酬 → OCR キャッシュ → ボタン の順で表示
+  if (Array.isArray(rewards) && rewards.length) {
+    showRewards(rewards);
+  } else {
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(ocrCacheKey)); } catch {}
+    if (Array.isArray(cached) && cached.length) {
+      showRewards(cached);
+    } else if (target.reward_image_urls?.length) {
+      const geminiKey = localStorage.getItem('geminiApiKey');
+      if (geminiKey) {
+        const btn = document.createElement('button');
+        btn.className = 'bounty-ocr-btn';
+        btn.textContent = '報酬をOCRで取得（Gemini）';
+        el.querySelector('.info-source')?.before(btn);
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          btn.textContent = '解析中…';
+          try {
+            const result = await geminiOcrBountyRewards(target.reward_image_urls, geminiKey);
+            if (result?.length) {
+              try { localStorage.setItem(ocrCacheKey, JSON.stringify(result)); } catch {}
+              showRewards(result);
+              btn.remove();
+            } else {
+              btn.textContent = '報酬情報を取得できませんでした';
+            }
+          } catch (e) {
+            btn.textContent = `エラー: ${e.message.slice(0, 40)}`;
+          }
+        });
+      }
+    }
+  }
 
   const skipKey = 'wilds-bounty-skips:' + (target.valid_until?.slice(0, 10) ?? dates[0]);
 
   try {
     for (const k of Object.keys(localStorage)) {
-      if ((k.startsWith('wilds-bounty-checks:') || k.startsWith('wilds-bounty-skips:')) && k !== stateKey && k !== skipKey) localStorage.removeItem(k);
+      if ((k.startsWith('wilds-bounty-checks:') || k.startsWith('wilds-bounty-skips:') || k.startsWith('wilds-bounty-ocr:')) && k !== stateKey && k !== skipKey && k !== ocrCacheKey) localStorage.removeItem(k);
     }
   } catch {}
   let checked = [];

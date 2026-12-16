@@ -1,13 +1,34 @@
-"""バウンティ報酬画像から Claude Vision API でアイテム情報を抽出する。"""
+"""バウンティ報酬画像から Gemini Vision API でアイテム情報を抽出する。"""
 import base64
 import json
 import os
-import re
 from typing import Optional
 
 import requests
 
 HEADERS = {"User-Agent": "mh-wilds-assistant/1.0"}
+GEMINI_MODEL = "gemini-2.0-flash"
+GEMINI_ENDPOINT = (
+    "https://generativelanguage.googleapis.com/v1beta/models"
+    "/{model}:generateContent?key={key}"
+)
+
+PROMPT = (
+    "この画像はモンスターハンターワイルズの配信バウンティ報酬のスクリーンショットです。"
+    "入手できる報酬アイテムの名前と個数を全て読み取ってください。"
+)
+
+RESPONSE_SCHEMA = {
+    "type": "ARRAY",
+    "items": {
+        "type": "OBJECT",
+        "properties": {
+            "item": {"type": "STRING"},
+            "count": {"type": "INTEGER"},
+        },
+        "required": ["item", "count"],
+    },
+}
 
 
 def _download_b64(url: str) -> Optional[str]:
@@ -27,52 +48,41 @@ def _media_type(url: str) -> str:
     return "image/jpeg"
 
 
-PROMPT = (
-    "これはモンスターハンターワイルズの配信バウンティ投稿のスクリーンショットです。"
-    "報酬として入手できるアイテム名と個数をすべて抽出してください。\n"
-    "JSON配列のみ返してください（他のテキスト不要）:\n"
-    '[{"item": "アイテム名", "count": 数量}, ...]\n'
-    "報酬情報が見つからない場合は [] を返してください。"
-)
-
-
 def extract_rewards(image_urls: list[str]) -> Optional[list[dict]]:
-    """画像URLリストからバウンティ報酬アイテムを抽出する。ANTHROPIC_API_KEY が必要。"""
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    """画像URLリストからバウンティ報酬アイテムを抽出する。GEMINI_API_KEY が必要。"""
+    api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key or not image_urls:
         return None
 
-    try:
-        import anthropic
-    except ImportError:
-        print("  [OCR] anthropic パッケージ未インストール。スキップ。")
-        return None
-
     image_parts = []
-    for url in image_urls:
+    for url in image_urls[:4]:
         b64 = _download_b64(url)
         if b64:
-            image_parts.append({
-                "type": "image",
-                "source": {"type": "base64", "media_type": _media_type(url), "data": b64},
-            })
+            image_parts.append({"inlineData": {"mimeType": _media_type(url), "data": b64}})
 
     if not image_parts:
         return None
 
-    client = anthropic.Anthropic(api_key=api_key)
+    body = {
+        "contents": [{"parts": image_parts + [{"text": PROMPT}]}],
+        "generationConfig": {
+            "responseMimeType": "application/json",
+            "responseSchema": RESPONSE_SCHEMA,
+        },
+    }
+
     try:
-        response = client.messages.create(
-            model="claude-haiku-5-5",
-            max_tokens=512,
-            messages=[{"role": "user", "content": image_parts + [{"type": "text", "text": PROMPT}]}],
+        res = requests.post(
+            GEMINI_ENDPOINT.format(model=GEMINI_MODEL, key=api_key),
+            json=body,
+            timeout=30,
+            headers=HEADERS,
         )
-        text = response.content[0].text.strip()
-        m = re.search(r"\[.*?\]", text, re.DOTALL)
-        if m:
-            parsed = json.loads(m.group())
-            if isinstance(parsed, list):
-                return parsed
+        res.raise_for_status()
+        text = res.json()["candidates"][0]["content"]["parts"][0]["text"]
+        parsed = json.loads(text)
+        if isinstance(parsed, list):
+            return parsed
     except Exception as e:
         print(f"  [OCR] エラー: {e}")
 
