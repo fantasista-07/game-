@@ -288,37 +288,56 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
   }
 
   async function geminiOcrBountyRewards(imageUrls, apiKey) {
-    const imageParts = [];
-    for (const url of imageUrls.slice(0, 4)) {
-      try {
-        const r = await fetch(url, {mode: 'cors'});
-        if (!r.ok) continue;
-        const blob = await r.blob();
-        const b64 = await new Promise((res, rej) => {
-          const reader = new FileReader();
-          reader.onload = e => res(e.target.result.split(',')[1]);
-          reader.onerror = rej;
-          reader.readAsDataURL(blob);
-        });
-        imageParts.push({inlineData: {mimeType: blob.type || 'image/jpeg', data: b64}});
-      } catch {}
+    // fileData でURLを直接渡す（Gemini側がフェッチ → ブラウザのCORSを回避）
+    const urlParts = imageUrls.slice(0, 4).map(url => ({
+      fileData: {mimeType: 'image/jpeg', fileUri: url}
+    }));
+    const prompt = {text: 'この画像はモンスターハンターワイルズの配信バウンティ報酬のスクリーンショットです。入手できる報酬アイテムの名前と個数を全て読み取ってください。'};
+    const schema = {type: 'ARRAY', items: {type: 'OBJECT',
+      properties: {item: {type: 'STRING'}, count: {type: 'INTEGER'}},
+      required: ['item', 'count']}};
+
+    const callGemini = async parts => {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            contents: [{parts: [...parts, prompt]}],
+            generationConfig: {responseMimeType: 'application/json', responseSchema: schema}
+          })}
+      );
+      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(`Gemini ${r.status}: ${e?.error?.message ?? r.statusText}`); }
+      const data = await r.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      return text ? JSON.parse(text) : null;
+    };
+
+    // まず fileData（URL直渡し）で試みる
+    try {
+      const result = await callGemini(urlParts);
+      if (Array.isArray(result)) return result;
+    } catch (e1) {
+      // fileData未対応の場合はフォールバック: fetch→base64
+      const b64Parts = [];
+      for (const url of imageUrls.slice(0, 4)) {
+        try {
+          const r = await fetch(url);
+          if (!r.ok) continue;
+          const blob = await r.blob();
+          const b64 = await new Promise((res, rej) => {
+            const rd = new FileReader();
+            rd.onload = e => res(e.target.result.split(',')[1]);
+            rd.onerror = rej;
+            rd.readAsDataURL(blob);
+          });
+          b64Parts.push({inlineData: {mimeType: blob.type || 'image/jpeg', data: b64}});
+        } catch {}
+      }
+      if (!b64Parts.length) throw e1;
+      const result = await callGemini(b64Parts);
+      if (Array.isArray(result)) return result;
     }
-    if (!imageParts.length) return null;
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          contents: [{parts: [...imageParts, {text: 'この画像はモンスターハンターワイルズの配信バウンティ報酬のスクリーンショットです。入手できる報酬アイテムの名前と個数を全て読み取ってください。'}]}],
-          generationConfig: {responseMimeType: 'application/json',
-            responseSchema: {type: 'ARRAY', items: {type: 'OBJECT',
-              properties: {item: {type: 'STRING'}, count: {type: 'INTEGER'}},
-              required: ['item', 'count']}}}
-        })}
-    );
-    if (!res.ok) throw new Error(`Gemini ${res.status}`);
-    const data = await res.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    return text ? JSON.parse(text) : null;
+    return null;
   }
 
   // JSON 内の報酬 → OCR キャッシュ → ボタン の順で表示
@@ -349,7 +368,9 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
               btn.textContent = '報酬情報を取得できませんでした';
             }
           } catch (e) {
-            btn.textContent = `エラー: ${e.message.slice(0, 40)}`;
+            console.error('[Bounty OCR]', e);
+            btn.textContent = `エラー: ${e.message.slice(0, 60)}`;
+            btn.disabled = false;
           }
         });
       }
