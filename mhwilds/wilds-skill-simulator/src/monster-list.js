@@ -2,14 +2,23 @@
 
 {
   let initialized = false;
-  const elemLabel = {fire:'火', water:'水', thunder:'雷', ice:'氷', dragon:'龍'};
-  const elemColor = {fire:'#d64', water:'#49c', thunder:'#c90', ice:'#5be', dragon:'#90d'};
+  const elemLabel  = {fire:'火', water:'水', thunder:'雷', ice:'氷', dragon:'龍'};
+  const elemColor  = {fire:'#d64', water:'#49c', thunder:'#c90', ice:'#5be', dragon:'#90d'};
   const statusLabel = {poison:'毒', paralysis:'麻痺', sleep:'睡眠', blastblight:'爆破'};
-  const physKeys = ['slash','blunt','pierce'];
-  const elemKeys = ['fire','water','thunder','ice','dragon'];
-  const physNames = {slash:'斬', blunt:'打', pierce:'弾'};
+  const effectLabel = {flash:'閃光', noise:'音爆', stun:'気絶', exhaust:'減気'};
+  const physKeys   = ['slash','blunt','pierce'];
+  const elemKeys   = ['fire','water','thunder','ice','dragon'];
+  const physNames  = {slash:'斬', blunt:'打', pierce:'弾'};
 
-  function badge(text, color) {
+  function chip(text, ok) {
+    const s = document.createElement('span');
+    const bg = ok === true ? '#3a8a4a' : ok === false ? '#c0392b' : '#aaa';
+    s.style.cssText = `display:inline-block;padding:.1rem .3rem;margin:.1rem .15rem;border-radius:.3rem;font-size:.78rem;background:${bg};color:white;font-weight:650;white-space:nowrap`;
+    s.textContent = text;
+    return s;
+  }
+
+  function elemBadge(text, color) {
     const s = document.createElement('span');
     s.style.cssText = `display:inline-block;padding:.1rem .3rem;margin:.1rem .15rem;border-radius:.3rem;font-size:.8rem;background:${color};color:white;font-weight:650;white-space:nowrap`;
     s.textContent = text;
@@ -68,7 +77,7 @@
     if (!container) return;
 
     const monsters = (window.wildsMonsters || []).toSorted((a, b) => a.name.localeCompare(b.name, 'ja'));
-    const details = window.wildsMonsterDetails || {};
+    const details  = window.wildsMonsterDetails || {};
 
     const searchWrap = document.createElement('div');
     searchWrap.style.cssText = 'margin-bottom:.8rem';
@@ -84,7 +93,7 @@
     const table = document.createElement('table');
     const thead = table.createTHead();
     const hrow = thead.insertRow();
-    for (const h of ['モンスター名', '種族', '弱点属性', '耐性・使用属性', '弱点状態異常', '肉質']) {
+    for (const h of ['モンスター名', '種族', '弱点属性', '使用属性', '状態異常・アイテム', '肉質']) {
       const th = document.createElement('th');
       th.textContent = h;
       hrow.append(th);
@@ -93,9 +102,10 @@
 
     for (const monster of monsters) {
       const det = details[monster.name] || {};
-      const weakElems = monster.weaknesses.filter(w => w.element);
-      const weakStatus = monster.weaknesses.filter(w => w.status);
+      const weakElems  = monster.weaknesses.filter(w => w.element);
+      const weakStatus = det.w || [];
       const attackElems = det.e || [];
+      const ef = det.ef || {};
 
       const row = tbody.insertRow();
       row.dataset.name = monster.name;
@@ -120,28 +130,32 @@
 
       // 弱点属性
       const weakCell = row.insertCell();
-      for (const w of weakElems.sort((a,b) => b.level - a.level)) {
-        const stars = '★'.repeat(w.level);
-        weakCell.append(badge(`${elemLabel[w.element]}${stars}`, elemColor[w.element] || '#888'));
+      for (const w of weakElems.sort((a, b) => b.level - a.level)) {
+        weakCell.append(elemBadge(`${elemLabel[w.element]}${'★'.repeat(w.level)}`, elemColor[w.element] || '#888'));
       }
 
-      // 耐性・使用属性（=モンスターが使う属性）
+      // 使用属性（=耐性属性）
       const atkCell = row.insertCell();
       for (const e of attackElems) {
-        atkCell.append(badge(elemLabel[e] || e, elemColor[e] || '#888'));
+        atkCell.append(elemBadge(elemLabel[e] || e, elemColor[e] || '#888'));
       }
-      if (!attackElems.length) {
-        const none = document.createElement('span');
-        none.style.color = '#999';
-        none.textContent = '—';
-        atkCell.append(none);
-      }
+      if (!attackElems.length) { atkCell.textContent = '—'; atkCell.style.color = '#999'; }
 
-      // 弱点状態異常
-      const statusCell = row.insertCell();
-      for (const w of weakStatus.sort((a,b) => b.level - a.level)) {
-        const stars = '★'.repeat(w.level);
-        statusCell.append(badge(`${statusLabel[w.status] || w.status}${stars}`, '#666'));
+      // 状態異常・アイテム有効性
+      const effCell = row.insertCell();
+      effCell.style.cssText = 'min-width:9rem';
+
+      // 状態異常（通るもののみ表示 — 通るなら緑）
+      for (const {s, l} of weakStatus) {
+        effCell.append(chip(`${statusLabel[s] || s}${'★'.repeat(l)}`, true));
+      }
+      if (weakStatus.length) {
+        const sep = document.createElement('br');
+        effCell.append(sep);
+      }
+      // アイテム有効性（有効/無効とも表示）
+      for (const [key, label] of Object.entries(effectLabel)) {
+        if (key in ef) effCell.append(chip(ef[key] ? `${label}✓` : `${label}✗`, ef[key]));
       }
 
       // 肉質展開ボタン
@@ -198,7 +212,6 @@
         if (!row.dataset.name) continue;
         const match = !q || row.dataset.name.normalize('NFKC').toLowerCase().includes(q);
         row.hidden = !match;
-        // Find the next detail row (sibling without data-name)
         const next = row.nextElementSibling;
         if (next && !next.dataset.name) {
           if (!match) next.hidden = true;
