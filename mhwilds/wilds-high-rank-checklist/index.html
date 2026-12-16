@@ -73,6 +73,18 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 .ref-list > li .step + .step { margin-top: .3rem; }
 .ref-list > li b { color: #f0f5ef; }
 .ref-list > li > a { display: inline-block; color: var(--accent); font-size: .85rem; margin-top: .35rem; }
+#memo-list { list-style: none; padding: 0; margin: .75rem 0 0; }
+.memo-item { display: flex; align-items: flex-start; gap: .6rem; background: #1e3028; border: 1px solid #334d3c; border-radius: .75rem; padding: .65rem .75rem; margin-bottom: .5rem; }
+.memo-item.done { opacity: .5; }
+.memo-item.done .memo-text { text-decoration: line-through; }
+.memo-text { flex: 1; overflow-wrap: anywhere; color: #e8ede6; font-size: .95rem; padding-top: .05rem; }
+.memo-done { flex-shrink: 0; font-size: .75rem; font-weight: 700; padding: .25rem .55rem; border-radius: .4rem; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; font: inherit; }
+.memo-item.done .memo-done { background: var(--accent); color: #15231e; }
+.memo-del { flex-shrink: 0; font-size: .85rem; background: transparent; border: none; color: var(--muted); cursor: pointer; padding: .2rem .3rem; line-height: 1; }
+.memo-add { display: flex; gap: .5rem; }
+.memo-add input { flex: 1; background: #1e3028; border: 1px solid #3d6650; border-radius: .65rem; padding: .6rem .75rem; color: #e8ede6; font: inherit; font-size: .95rem; }
+.memo-add input::placeholder { color: var(--muted); }
+.memo-add button { flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -94,6 +106,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <a href="#login">ログイン時</a>
 <a href="#quest">クエスト前後</a>
 <a href="#tempered">歴戦解放後</a>
+<a href="#memo">メモ</a>
 </nav>
 <details>
 <summary>デイリーのリマインダー</summary>
@@ -157,6 +170,13 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <a href="https://game8.jp/mhwilds/674412">装飾品集めの候補</a></li>
 <li><strong>アーティア素材は、生産前に組み合わせを確認する。</strong> 歴戦でパーツが集まり始めたら、使う武器種・属性・生産ボーナスを決めてから投入する。武器ごとに欲しいボーナスが異なる。</li>
 </ul></section>
+<section id="memo"><h2>やること・メモ</h2>
+<div class="memo-add">
+  <input type="text" id="memo-input" placeholder="例：タリオスの鱗×3" maxlength="100">
+  <button type="button" id="memo-add-btn">追加</button>
+</div>
+<ul id="memo-list"></ul>
+</section>
 <section><h2>参考動画</h2><ul>
 <li><a href="https://www.youtube.com/watch?v=u-vP7Won_A0">上位で最初にやるべき事10選＋α</a></li>
 <li><a href="https://www.youtube.com/watch?v=2xjbdy-5nU8">上位以降で知っておきたい攻略方法10選</a></li>
@@ -204,6 +224,67 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
     <ul class="bounty-conditions">${condHtml}</ul>
     <p class="info-source"><a href="${target.source_url}" target="_blank" rel="noopener">詳細・報酬は元投稿を確認 →</a></p>
   </div>`;
+})();
+</script>
+<script>
+(function memoApp() {
+  const KEY = 'wilds-memo:items';
+  const list = document.getElementById('memo-list');
+  const input = document.getElementById('memo-input');
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
+  }
+  function persist(items) {
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
+  }
+
+  function render() {
+    const items = load();
+    const sorted = [...items.filter(i => !i.done), ...items.filter(i => i.done)];
+    list.innerHTML = sorted.map(item => `
+      <li class="memo-item${item.done ? ' done' : ''}" data-id="${item.id}">
+        <span class="memo-text">${item.text.replace(/</g, '&lt;')}</span>
+        <button class="memo-done" data-action="toggle">${item.done ? '✓ DONE' : 'DONE'}</button>
+        <button class="memo-del" data-action="del" aria-label="削除">✕</button>
+      </li>`).join('');
+  }
+
+  function add(text) {
+    const t = text.trim();
+    if (!t) return;
+    const items = load();
+    items.unshift({ id: Date.now(), text: t, done: false });
+    persist(items);
+    render();
+  }
+
+  list.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const id = Number(btn.closest('[data-id]').dataset.id);
+    const items = load();
+    if (btn.dataset.action === 'toggle') {
+      const item = items.find(i => i.id === id);
+      if (item) item.done = !item.done;
+    } else {
+      const idx = items.findIndex(i => i.id === id);
+      if (idx !== -1) items.splice(idx, 1);
+    }
+    persist(items);
+    render();
+  });
+
+  document.getElementById('memo-add-btn').addEventListener('click', () => {
+    add(input.value);
+    input.value = '';
+    input.focus();
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { add(input.value); input.value = ''; }
+  });
+
+  render();
 })();
 </script>
 </main>
