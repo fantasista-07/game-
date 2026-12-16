@@ -83,7 +83,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 .bounty-condition:first-child { border-top: none; }
 .bounty-label { display: flex; align-items: flex-start; gap: .5rem; padding: 0; cursor: pointer; flex: 1; }
 .bounty-check { flex-shrink: 0; width: 1.1rem; height: 1.1rem; margin-top: .1rem; accent-color: var(--accent); cursor: pointer; }
-.bounty-skip { flex-shrink: 0; align-self: flex-start; font-size: .75rem; background: transparent; border: 1px solid #3d4a44; border-radius: .4rem; color: #5a7066; cursor: pointer; padding: .1rem .4rem; line-height: 1.4; margin-left: .4rem; font: inherit; }
+.bounty-skip { flex-shrink: 0; align-self: flex-start; font-size: .75rem; background: transparent; border: 1px solid var(--muted); border-radius: .4rem; color: var(--muted); cursor: pointer; padding: .1rem .4rem; line-height: 1.4; margin-left: .4rem; font: inherit; }
 .bounty-skip:hover { border-color: #c47a52; color: #c47a52; }
 .bounty-condition.skipped { opacity: .35; }
 .bounty-condition.skipped .bounty-ctext { text-decoration: line-through; }
@@ -97,6 +97,8 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 .bounty-ocr-btn { font-size: .8rem; margin-top: .6rem; padding: .3rem .7rem; background: transparent; border: 1px solid #3d6650; border-radius: .5rem; color: var(--muted); cursor: pointer; display: block; font: inherit; }
 .bounty-ocr-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .bounty-ocr-btn:disabled { opacity: .5; cursor: default; }
+.bounty-reward-images { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; padding-top: .5rem; border-top: 1px solid #2d5240; }
+.bounty-reward-img { max-width: 100%; border-radius: .4rem; border: 1px solid #2d5240; display: block; }
 .ctype { font-size: .75rem; background: #1e3d2c; border: 1px solid #3d6650; border-radius: .4rem; padding: .1rem .4rem; color: var(--accent); flex-shrink: 0; }
 .bounty-meta { font-size: .8rem; color: var(--muted); display: block; margin-top: .1rem; }
 .info-source { font-size: .85rem; margin: .6rem 0 0; }
@@ -288,60 +290,46 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
   }
 
   async function geminiOcrBountyRewards(imageUrls, apiKey) {
-    // fileData でURLを直接渡す（Gemini側がフェッチ → ブラウザのCORSを回避）
-    const urlParts = imageUrls.slice(0, 4).map(url => ({
-      fileData: {mimeType: 'image/jpeg', fileUri: url}
-    }));
     const prompt = {text: 'この画像はモンスターハンターワイルズの配信バウンティ報酬のスクリーンショットです。入手できる報酬アイテムの名前と個数を全て読み取ってください。'};
     const schema = {type: 'ARRAY', items: {type: 'OBJECT',
       properties: {item: {type: 'STRING'}, count: {type: 'INTEGER'}},
       required: ['item', 'count']}};
 
-    const callGemini = async parts => {
-      const model = localStorage.getItem('geminiModel') || 'gemini-2.5-flash';
-      const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {method: 'POST', headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({
-            contents: [{parts: [...parts, prompt]}],
-            generationConfig: {responseMimeType: 'application/json', responseSchema: schema}
-          })}
-      );
-      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(`Gemini ${r.status}: ${e?.error?.message ?? r.statusText}`); }
-      const data = await r.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      return text ? JSON.parse(text) : null;
-    };
-
-    // まず fileData（URL直渡し）で試みる
-    try {
-      const result = await callGemini(urlParts);
-      if (Array.isArray(result)) return result;
-    } catch (e1) {
-      // fileData未対応の場合はフォールバック: fetch→base64
-      const b64Parts = [];
-      for (const url of imageUrls.slice(0, 4)) {
+    // canvas 経由で base64 取得（<img> は CORS なしで読み込めるため）
+    const b64Parts = await Promise.all(imageUrls.slice(0, 4).map(url => new Promise(resolve => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
         try {
-          const r = await fetch(url);
-          if (!r.ok) continue;
-          const blob = await r.blob();
-          const b64 = await new Promise((res, rej) => {
-            const rd = new FileReader();
-            rd.onload = e => res(e.target.result.split(',')[1]);
-            rd.onerror = rej;
-            rd.readAsDataURL(blob);
-          });
-          b64Parts.push({inlineData: {mimeType: blob.type || 'image/jpeg', data: b64}});
-        } catch {}
-      }
-      if (!b64Parts.length) throw e1;
-      const result = await callGemini(b64Parts);
-      if (Array.isArray(result)) return result;
-    }
-    return null;
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth; c.height = img.naturalHeight;
+          c.getContext('2d').drawImage(img, 0, 0);
+          const data = c.toDataURL('image/jpeg', 0.9).split(',')[1];
+          resolve({inlineData: {mimeType: 'image/jpeg', data}});
+        } catch { resolve(null); }
+      };
+      img.onerror = () => resolve(null);
+      img.src = url;
+    })));
+    const parts = b64Parts.filter(Boolean);
+    if (!parts.length) throw new Error('画像の読み込みに失敗しました');
+
+    const model = localStorage.getItem('geminiModel') || 'gemini-2.5-flash';
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          contents: [{parts: [...parts, prompt]}],
+          generationConfig: {responseMimeType: 'application/json', responseSchema: schema}
+        })}
+    );
+    if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(`Gemini ${r.status}: ${e?.error?.message ?? r.statusText}`); }
+    const data = await r.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    return text ? JSON.parse(text) : null;
   }
 
-  // JSON 内の報酬 → OCR キャッシュ → ボタン の順で表示
+  // JSON 内の報酬 → OCR キャッシュ → 画像インライン表示 の順
   if (Array.isArray(rewards) && rewards.length) {
     showRewards(rewards);
   } else {
@@ -349,31 +337,49 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
     try { cached = JSON.parse(localStorage.getItem(ocrCacheKey)); } catch {}
     if (Array.isArray(cached) && cached.length) {
       showRewards(cached);
-    } else if (target.reward_image_urls?.length) {
+    }
+  }
+
+  // 報酬画像があれば常にインライン表示（テキスト報酬と共存）
+  if (target.reward_image_urls?.length && !(Array.isArray(rewards) && rewards.length)) {
+    const card = el.querySelector('.info-card');
+    if (card) {
+      const imgDiv = document.createElement('div');
+      imgDiv.className = 'bounty-reward-images';
+      imgDiv.innerHTML = target.reward_image_urls.map(url =>
+        `<img src="${url}" alt="報酬画像" class="bounty-reward-img" loading="lazy">`
+      ).join('');
+      card.querySelector('.info-source')?.before(imgDiv);
+
       const geminiKey = localStorage.getItem('geminiApiKey');
       if (geminiKey) {
-        const btn = document.createElement('button');
-        btn.className = 'bounty-ocr-btn';
-        btn.textContent = '報酬をOCRで取得（Gemini）';
-        el.querySelector('.info-source')?.before(btn);
-        btn.addEventListener('click', async () => {
-          btn.disabled = true;
-          btn.textContent = '解析中…';
-          try {
-            const result = await geminiOcrBountyRewards(target.reward_image_urls, geminiKey);
-            if (result?.length) {
-              try { localStorage.setItem(ocrCacheKey, JSON.stringify(result)); } catch {}
-              showRewards(result);
-              btn.remove();
-            } else {
-              btn.textContent = '報酬情報を取得できませんでした';
+        let cached = null;
+        try { cached = JSON.parse(localStorage.getItem(ocrCacheKey)); } catch {}
+        if (!Array.isArray(cached) || !cached.length) {
+          const btn = document.createElement('button');
+          btn.className = 'bounty-ocr-btn';
+          btn.textContent = `報酬テキストをOCRで取得（画像${target.reward_image_urls.length}枚）`;
+          imgDiv.after(btn);
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            btn.textContent = `Gemini で解析中… (${target.reward_image_urls.length}枚)`;
+            try {
+              const result = await geminiOcrBountyRewards(target.reward_image_urls, geminiKey);
+              if (result?.length) {
+                try { localStorage.setItem(ocrCacheKey, JSON.stringify(result)); } catch {}
+                showRewards(result);
+                btn.remove();
+              } else {
+                btn.textContent = '報酬テキストを取得できませんでした（画像を直接確認してください）';
+                btn.disabled = false;
+              }
+            } catch (e) {
+              console.error('[Bounty OCR]', e);
+              btn.textContent = `エラー: ${e.message.slice(0, 80)}`;
+              btn.disabled = false;
             }
-          } catch (e) {
-            console.error('[Bounty OCR]', e);
-            btn.textContent = `エラー: ${e.message.slice(0, 60)}`;
-            btn.disabled = false;
-          }
-        });
+          });
+        }
       }
     }
   }
