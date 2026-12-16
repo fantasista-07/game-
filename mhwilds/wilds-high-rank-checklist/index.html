@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 上位で見落としやすい15項目</title>
+<title>ワイルズ 上位チェックリスト</title>
 <style>
 :root {
   color-scheme: dark;
@@ -66,16 +66,23 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 .bounty-meta { font-size: .8rem; color: var(--muted); display: block; margin-top: .1rem; }
 .info-source { font-size: .85rem; margin: .6rem 0 0; }
 .event-placeholder { background: #24372d; border: 1px solid #3d6650; border-radius: .85rem; padding: .75rem .85rem; }
+.ref-list { list-style: none; padding: 0; margin: 0; }
+.ref-list > li { background: #1e3028; border: 1px solid #334d3c; border-radius: .85rem; padding: .75rem .85rem; margin-bottom: .6rem; overflow-wrap: anywhere; }
+.ref-list > li strong { display: block; color: #f0f5ef; margin-bottom: .2rem; }
+.ref-list > li .step { display: block; color: var(--muted); font-size: .9rem; }
+.ref-list > li .step + .step { margin-top: .3rem; }
+.ref-list > li b { color: #f0f5ef; }
+.ref-list > li > a { display: inline-block; color: var(--accent); font-size: .85rem; margin-top: .35rem; }
 </style>
 </head>
 <body>
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ 上位で見落としやすい15項目</h1>
-<p>上位に入ったら、まず護符・素材採取依頼・支援船をチェック。進行度で解放されるものは、条件を満たしたときに戻って確認できます。</p>
-<output id="count" for="check-progress">0 / 19 完了</output>
-<progress id="check-progress" max="19" value="0" aria-label="チェック済みの項目数"></progress>
+<h1>ワイルズ 上位チェックリスト</h1>
+<p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
+<output id="count" for="check-progress">0 / 9 完了</output>
+<progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
 </header>
 <section id="today-info" aria-label="今日の情報">
 <h2>今日の情報</h2>
@@ -117,34 +124,38 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <li><label><input type="checkbox" id="gathering-5"><span><b>ライシャ（竜都の跡形）</b>｜チャプター5-1以降、タシンのフリークエスト「適応のかたち」をクリアし、ライシャと話す。解放した依頼先はナタからまとめて管理できる。</span></label></li>
 </ul>
 <a href="https://game8.jp/mhwilds/672502">素材採取依頼の場所と解放条件</a></li>
-<li><label><input type="checkbox" id="ship-unlock"><span><strong>支援船の次回のラインナップを指定する。</strong> チャプター3-5後、隔ての砂原のベースキャンプで利用可能。欲しい素材の種類を伝え、次の寄港に備える。</span></label><a href="https://game8.jp/mhwilds/673820">支援船の場所と仕組み</a></li>
 <li><label><input type="checkbox" id="palico"><span><strong>オトモのサイドミッションを進める。</strong> ベースキャンプのオトモアイルーに話しかけ、順に依頼をこなすとサポート行動が増える。ソロ中心なら早めに。</span></label></li>
 <li><label><input type="checkbox" id="camps"><span><strong>周回先の簡易キャンプを設営する。</strong>
 <span class="step">フィールドの「簡易キャンプ候補地」を見つけて、現地かベースキャンプの設営窓口から設営する。周回ルートの起点にするなら、まず安全な候補地を選ぶ。</span></span></label>
 <a href="https://game8.jp/mhwilds/635022">簡易キャンプの候補地</a></li>
 <li><label><input type="checkbox" id="hub"><span><strong>HR16になったら大集会所を解放する。</strong> スージャのテツザンに話しかける。解放後は全域マップから移動でき、闘技大会やタルコロチャレンジを利用できる。</span></label><a href="https://game8.jp/mhwilds/678868">大集会所の解放条件</a></li>
 </ul></section>
-<section id="login"><h2>ログイン時｜当日・週の更新を確認</h2><ul>
-<li><label><input type="checkbox" id="bonus"><span><strong>ログインボーナスと激運チケットを確認する。</strong>
-<span class="step">メニューの「ログインボーナス」から受け取る。毎日9時に切り替わる。激運チケットは、欲しい素材があるクエストの受注時に使う。</span></span></label>
+<section id="login"><h2>ログイン時｜毎回確認</h2><ul class="ref-list">
+<li><strong>ログインボーナスと激運チケットを確認する。</strong>
+<span class="step">メニューの「ログインボーナス」から受け取る。毎日9時に切り替わる。激運チケットは、欲しい素材があるクエストの受注時に使う。</span>
 <a href="https://game8.jp/mhwilds/671976">ログインボーナスの受け取り方</a></li>
-<li><label><input type="checkbox" id="bounty"><span><strong>配信バウンティを更新日に確認する。</strong> 通常は水曜9時更新。開催中の内容と期限を見て、周回予定と重なる条件を先に拾う。</span></label><a href="https://game8.jp/mhwilds/676900">配信バウンティの更新と内容</a></li>
-<li><label><input type="checkbox" id="ship-stock"><span><strong>支援船が寄港していたら在庫を見る。</strong> ゲーム内の時間で寄港する。ギルドポイントで買えるので、不足している素材や消耗品があれば確保する。</span></label><a href="https://game8.jp/mhwilds/673820">寄港と購入の仕組み</a></li>
-<li><label><input type="checkbox" id="meal"><span><strong>食事のお誘いが来ていたら、出発前に立ち寄る。</strong>
-<span class="step">全域マップでお誘いが来ている村を確認し、現地で招待してくれたNPCに話しかける。時間が経つと招待が消えるので、使うなら出発前に。</span></span></label>
+<li><strong>配信バウンティを更新日に確認する。</strong> 通常は水曜9時更新。開催中の内容と期限を見て、周回予定と重なる条件を先に拾う。
+<a href="https://game8.jp/mhwilds/676900">配信バウンティの更新と内容</a></li>
+<li><strong>支援船のラインナップを指定・寄港時に在庫を見る。</strong>
+<span class="step">チャプター3-5後、隔ての砂原のベースキャンプで利用可能。欲しい素材の種類を伝え次の寄港に備える。寄港したらギルドポイントで不足素材を確保。</span>
+<a href="https://game8.jp/mhwilds/673820">支援船の場所と仕組み</a></li>
+<li><strong>食事のお誘いが来ていたら、出発前に立ち寄る。</strong>
+<span class="step">全域マップでお誘いが来ている村を確認し、現地で招待してくれたNPCに話しかける。時間が経つと招待が消えるので、使うなら出発前に。</span>
 <a href="https://game8.jp/mhwilds/699079">食事のお誘いの発生条件と効果</a></li>
 </ul></section>
-<section id="quest"><h2>クエスト前後｜周回の合間に確認</h2><ul>
-<li><label><input type="checkbox" id="survey"><span><strong>環境サマリーで追加報酬を見て、当たりの調査を保存する。</strong>
+<section id="quest"><h2>クエスト前後｜周回の合間に確認</h2><ul class="ref-list">
+<li><strong>環境サマリーで追加報酬を見て、当たりの調査を保存する。</strong>
 <span class="step">マップの「環境サマリー」で個体を選び、追加報酬を確認。「クエスト化」から「調査クエストとして保存」を選ぶと、後で受注できる。</span>
-<span class="step">同じ個体を多く回したいときは、まず現地調査で1回狩り、その後にクエスト履歴から保存すると、調査としてさらに3回挑戦できる。</span></span></label>
+<span class="step">同じ個体を多く回したいときは、まず現地調査で1回狩り、その後にクエスト履歴から保存すると、調査としてさらに3回挑戦できる。</span>
 <a href="https://game8.jp/mhwilds/676996">調査クエストの保存手順</a></li>
-<li><label><input type="checkbox" id="collect"><span><strong>ナタの採取報告が届いたら受け取り、依頼を見直す。</strong> ハチミツや調合素材など、実際に減っているものへ切り替える。</span></label></li>
-<li><label><input type="checkbox" id="melding"><span><strong>周回が一区切りついたら、装飾品はマカ錬金も確認する。</strong> 解放済みなら、狙いの珠が指定して作れるかを見る。調査を回り直す前に必要な珠だけ揃えられる場合がある。</span></label><a href="https://game8.jp/mhwilds/674412">装飾品の錬金と周回</a></li>
+<li><strong>ナタの採取報告が届いたら受け取り、依頼を見直す。</strong> ハチミツや調合素材など、実際に減っているものへ切り替える。</li>
+<li><strong>周回が一区切りついたら、装飾品はマカ錬金も確認する。</strong> 解放済みなら、狙いの珠が指定して作れるかを見る。調査を回り直す前に必要な珠だけ揃えられる場合がある。
+<a href="https://game8.jp/mhwilds/674412">装飾品の錬金と周回</a></li>
 </ul></section>
-<section id="tempered"><h2>歴戦が出始めたら｜装飾品とアーティア</h2><ul>
-<li><label><input type="checkbox" id="decorations"><span><strong>報酬欄を見て、装飾品向けの調査を選ぶ。</strong> 歴戦や複数頭でも報酬の内訳は変わる。欲しいのが装飾品なら、珠の枠と一周にかかる時間で選ぶ。</span></label><a href="https://game8.jp/mhwilds/674412">装飾品集めの候補</a></li>
-<li><label><input type="checkbox" id="artian"><span><strong>アーティア素材は、生産前に組み合わせを確認する。</strong> 歴戦でパーツが集まり始めたら、使う武器種・属性・生産ボーナスを決めてから投入する。武器ごとに欲しいボーナスが異なる。</span></label></li>
+<section id="tempered"><h2>歴戦解放後｜装飾品とアーティア</h2><ul class="ref-list">
+<li><strong>報酬欄を見て、装飾品向けの調査を選ぶ。</strong> 歴戦や複数頭でも報酬の内訳は変わる。欲しいのが装飾品なら、珠の枠と一周にかかる時間で選ぶ。
+<a href="https://game8.jp/mhwilds/674412">装飾品集めの候補</a></li>
+<li><strong>アーティア素材は、生産前に組み合わせを確認する。</strong> 歴戦でパーツが集まり始めたら、使う武器種・属性・生産ボーナスを決めてから投入する。武器ごとに欲しいボーナスが異なる。</li>
 </ul></section>
 <section><h2>参考動画</h2><ul>
 <li><a href="https://www.youtube.com/watch?v=u-vP7Won_A0">上位で最初にやるべき事10選＋α</a></li>
