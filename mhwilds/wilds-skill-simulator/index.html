@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [v79]</title>
+<title>ワイルズ 装備シミュレーター [v80]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -115,12 +115,14 @@ thead { background: #e5eee7; }
 <script defer src="src/skill-combo.js"></script>
 <script defer src="src/build-ui.js?v=31"></script>
 <script defer src="src/artia-weapons.js"></script>
+<script defer src="data/monster-details.js"></script>
 <script defer src="src/skill-list.js?v=1"></script>
+<script defer src="src/monster-list.js?v=1"></script>
 <script defer src="src/navigation.js?v=2"></script>
 <script defer src="src/weapon-recipes.js"></script>
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v79]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v80]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -130,6 +132,7 @@ thead { background: #e5eee7; }
 <a href="#artia-view" data-page="artia-view">アーティア武器</a>
 <a href="#saved-builds" data-page="saved-builds-view">保存した構成</a>
 <a href="#skill-list" data-page="skill-list-view">スキル一覧</a>
+<a href="#monster-list" data-page="monster-list-view">モンスター</a>
 </nav></div></header>
 <main class="wrap">
 <section id="progress">
@@ -501,6 +504,13 @@ thead { background: #e5eee7; }
 </details>
 <p style="font-size:.82rem;color:#666;margin-top:.5rem">※ レア8の基礎攻撃力は暫定値（230）です。正確な値が判明次第更新します。</p>
 </section>
+</div>
+<div id="monster-list-view" data-view hidden>
+<section id="monster-list">
+<h2>モンスター一覧</h2>
+<p class="hint">弱点属性・使用属性・状態異常弱点・肉質を確認できます。モンスター名または「肉質 表示」をクリックすると詳細が展開されます。</p>
+</section>
+<div id="monster-list-content"></div>
 </div>
 <div id="skill-list-view" data-view hidden>
 <section id="skill-list">
