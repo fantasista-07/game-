@@ -15,7 +15,7 @@
   --accent: #52c48a;
 }
 * { box-sizing: border-box; }
-body { margin: 0 auto; max-width: 46rem; padding: 1rem clamp(1rem, 4vw, 2rem) 3rem; }
+body { margin: 0 auto; max-width: 72rem; padding: 1rem clamp(1rem, 4vw, 2rem) 3rem; }
 a { color: var(--accent); }
 nav { margin: .5rem 0 1rem; }
 header {
@@ -28,12 +28,23 @@ h1 { font-size: clamp(1.65rem, 5vw, 2.4rem); line-height: 1.25; margin: 0; }
 header p { color: var(--muted); margin: .9rem 0; }
 output { display: block; color: var(--accent); font-weight: 700; }
 progress { display: block; width: 100%; height: .75rem; margin-top: .4rem; accent-color: var(--accent); }
-section { margin-top: 1.5rem; scroll-margin-top: 1rem; background: #1b2d23; border: 1px solid #2d4a38; border-radius: 1.1rem; padding: 1rem 1.1rem; }
-h2 { font-size: 1.17rem; margin: 0 0 .75rem; color: var(--accent); }
-.section-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1.5rem; }
-.section-grid > section { margin-top: 0; }
-@media (min-width: 640px) {
-  .section-grid { grid-template-columns: 1fr 1fr; }
+section { scroll-margin-top: 1rem; background: #1b2d23; border: 1px solid #2d4a38; border-radius: 1.1rem; padding: 1rem 1.1rem; }
+h2 { font-size: 1.17rem; margin: 0 0 .75rem; color: var(--accent); cursor: grab; user-select: none; touch-action: none; }
+h2:active { cursor: grabbing; }
+.card-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1.5rem; align-items: start; }
+@media (min-width: 640px) { .card-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .card-grid { grid-template-columns: 1fr 1fr 1fr; } }
+.full-width { grid-column: 1 / -1; }
+.card-dragging { opacity: 0.35; pointer-events: none; }
+.card-drop-before { box-shadow: 0 -3px 0 0 var(--accent), 0 0 0 1px var(--accent); }
+.card-drop-after  { box-shadow: 0 3px 0 0 var(--accent), 0 0 0 1px var(--accent); }
+.card-drag-clone {
+  position: fixed; pointer-events: none; z-index: 9999;
+  opacity: .9; box-shadow: 0 10px 32px rgba(0,0,0,.6);
+  border-radius: 1.1rem; background: #1b2d23;
+  border: 1px solid var(--accent); padding: .7rem 1rem;
+  color: var(--accent); font-size: 1rem; font-weight: 700;
+  transform: rotate(1.5deg);
 }
 ul { list-style: none; padding: 0; margin: 0; }
 section li { background: #24372d; border: 1px solid #3d6650; border-radius: .85rem; margin-bottom: .6rem; }
@@ -49,7 +60,7 @@ li > a { display: inline-block; padding: .35rem .65rem; margin: 0 .85rem .55rem;
 .jump { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
 .jump a, button { background: #1e3d2c; border: 1px solid #3d6650; border-radius: .65rem; padding: .55rem .75rem; }
 button { color: #f0f5ef; font: inherit; cursor: pointer; }
-details { padding: .8rem; border: 1px solid #3d6650; border-radius: .85rem; }
+details { padding: .8rem; border: 1px solid #3d6650; border-radius: .85rem; margin-bottom: 0; }
 summary { cursor: pointer; color: var(--accent); }
 .reminder-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 input[type="time"] { font: inherit; min-height: 2.75rem; }
@@ -60,7 +71,6 @@ small { color: var(--muted); }
 section .sub-checks li { background: transparent; border: none; border-radius: 0; margin: 0; border-top: 1px solid #2d5240; }
 section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); border-color: #2d5240; }
 .sub-checks label { padding: .65rem .85rem; }
-#today-info { margin-top: 1.5rem; }
 .info-card { background: #24372d; border: 1px solid #3d6650; border-radius: .85rem; padding: .85rem; margin-bottom: .6rem; }
 .info-card strong { display: block; margin-bottom: .4rem; color: #f0f5ef; }
 .info-loading, .info-error, .info-placeholder { color: var(--muted); font-size: .9rem; margin: 0; }
@@ -101,12 +111,8 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
 </header>
-<section id="today-info" aria-label="今日の情報">
-<h2>今日の情報</h2>
-<div id="bounty-info"><p class="info-loading">バウンティ情報を読み込み中…</p></div>
-<div class="event-placeholder"><p class="info-placeholder">イベクエ情報：準備中</p></div>
-</section>
 <nav class="jump" aria-label="確認するタイミング">
+<a href="#today-info">今日の情報</a>
 <a href="#start">上位に入ったら</a>
 <a href="#login">ログイン時</a>
 <a href="#quest">クエスト前後</a>
@@ -125,7 +131,15 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 </div>
 <p id="reminder-status" role="status" hidden></p>
 </details>
-<section id="start"><h2>上位に入ったら｜一度やればOK</h2><ul>
+<div class="card-grid" id="card-grid">
+
+<section id="today-info" aria-label="今日の情報" data-card-id="today-info" class="full-width">
+<h2>今日の情報</h2>
+<div id="bounty-info"><p class="info-loading">バウンティ情報を読み込み中…</p></div>
+<div class="event-placeholder"><p class="info-placeholder">イベクエ情報：準備中</p></div>
+</section>
+
+<section id="start" data-card-id="start" class="full-width"><h2>上位に入ったら｜一度やればOK</h2><ul>
 <li><label><input type="checkbox" id="charms"><span><strong>力の護符・守りの護符を取ってポーチに入れる。</strong>
 <span class="step"><b>守りの護符</b>（防御力アップ）｜チャプター4-2「竜谷に潜む影」クリア後、交わりの峰スージャのコーディに話しかける。フリークエスト「竜谷の安全確保」でヒラバミ2頭を狩猟し、コーディに報告。</span>
 <span class="step"><b>力の護符</b>（攻撃力アップ）｜チャプター4-3「眠れる竜と薔薇の棘」クリア後、同じくスージャのレックスに話しかける。フリークエスト「門衛として」でアジャラカン2頭を狩猟し、レックスに報告。</span>
@@ -148,8 +162,8 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <a href="https://game8.jp/mhwilds/635022">簡易キャンプの候補地</a></li>
 <li><label><input type="checkbox" id="hub"><span><strong>HR16になったら大集会所を解放する。</strong> スージャのテツザンに話しかける。解放後は全域マップから移動でき、闘技大会やタルコロチャレンジを利用できる。</span></label><a href="https://game8.jp/mhwilds/678868">大集会所の解放条件</a></li>
 </ul></section>
-<div class="section-grid">
-<section id="login"><h2>ログイン時｜毎回確認</h2><ul class="ref-list">
+
+<section id="login" data-card-id="login"><h2>ログイン時｜毎回確認</h2><ul class="ref-list">
 <li><strong>ログインボーナスと激運チケットを確認する。</strong>
 <span class="step">メニューの「ログインボーナス」から受け取る。毎日9時に切り替わる。激運チケットは、欲しい素材があるクエストの受注時に使う。</span>
 <a href="https://game8.jp/mhwilds/671976">ログインボーナスの受け取り方</a></li>
@@ -162,7 +176,8 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <span class="step">全域マップでお誘いが来ている村を確認し、現地で招待してくれたNPCに話しかける。時間が経つと招待が消えるので、使うなら出発前に。</span>
 <a href="https://game8.jp/mhwilds/699079">食事のお誘いの発生条件と効果</a></li>
 </ul></section>
-<section id="quest"><h2>クエスト前後｜周回の合間に確認</h2><ul class="ref-list">
+
+<section id="quest" data-card-id="quest"><h2>クエスト前後｜周回の合間に確認</h2><ul class="ref-list">
 <li><strong>環境サマリーで追加報酬を見て、当たりの調査を保存する。</strong>
 <span class="step">マップの「環境サマリー」で個体を選び、追加報酬を確認。「クエスト化」から「調査クエストとして保存」を選ぶと、後で受注できる。</span>
 <span class="step">同じ個体を多く回したいときは、まず現地調査で1回狩り、その後にクエスト履歴から保存すると、調査としてさらに3回挑戦できる。</span>
@@ -171,24 +186,28 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <li><strong>周回が一区切りついたら、装飾品はマカ錬金も確認する。</strong> 解放済みなら、狙いの珠が指定して作れるかを見る。調査を回り直す前に必要な珠だけ揃えられる場合がある。
 <a href="https://game8.jp/mhwilds/674412">装飾品の錬金と周回</a></li>
 </ul></section>
-<section id="tempered"><h2>歴戦解放後｜装飾品とアーティア</h2><ul class="ref-list">
+
+<section id="tempered" data-card-id="tempered"><h2>歴戦解放後｜装飾品とアーティア</h2><ul class="ref-list">
 <li><strong>報酬欄を見て、装飾品向けの調査を選ぶ。</strong> 歴戦や複数頭でも報酬の内訳は変わる。欲しいのが装飾品なら、珠の枠と一周にかかる時間で選ぶ。
 <a href="https://game8.jp/mhwilds/674412">装飾品集めの候補</a></li>
 <li><strong>アーティア素材は、生産前に組み合わせを確認する。</strong> 歴戦でパーツが集まり始めたら、使う武器種・属性・生産ボーナスを決めてから投入する。武器ごとに欲しいボーナスが異なる。</li>
 </ul></section>
-</div>
-<section id="memo"><h2>やること・メモ</h2>
+
+<section id="memo" data-card-id="memo" class="full-width"><h2>やること・メモ</h2>
 <div class="memo-add">
   <input type="text" id="memo-input" placeholder="例：タリオスの鱗×3" maxlength="100">
   <button type="button" id="memo-add-btn">追加</button>
 </div>
 <ul id="memo-list"></ul>
 </section>
-<section><h2>参考動画</h2><ul>
+
+<section data-card-id="videos"><h2>参考動画</h2><ul>
 <li><a href="https://www.youtube.com/watch?v=u-vP7Won_A0">上位で最初にやるべき事10選＋α</a></li>
 <li><a href="https://www.youtube.com/watch?v=2xjbdy-5nU8">上位以降で知っておきたい攻略方法10選</a></li>
 <li><a href="https://www.youtube.com/watch?v=Gap4YKyGpTk">上位解放後にやるべきこと12選・Switch 2</a></li>
 </ul></section>
+
+</div>
 <script src="checklist.js" defer></script>
 <script>
 (async function loadTodayBounty() {
@@ -292,6 +311,129 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
   });
 
   render();
+})();
+</script>
+<script>
+(function cardDnD() {
+  const grid = document.getElementById('card-grid');
+  const ORDER_KEY = 'wilds-card-order';
+
+  function restoreOrder() {
+    try {
+      const order = JSON.parse(localStorage.getItem(ORDER_KEY));
+      if (!Array.isArray(order) || !order.length) return;
+      const cards = new Map([...grid.children].map(c => [c.dataset.cardId, c]));
+      order.forEach(id => {
+        const card = cards.get(id);
+        if (card) grid.appendChild(card);
+      });
+    } catch {}
+  }
+
+  function saveOrder() {
+    try {
+      const order = [...grid.children].map(c => c.dataset.cardId).filter(Boolean);
+      localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+    } catch {}
+  }
+
+  restoreOrder();
+
+  let dragging = null;
+  let clone = null;
+  let offsetX = 0, offsetY = 0;
+
+  function moveClone(x, y) {
+    if (!clone) return;
+    clone.style.left = (x - offsetX) + 'px';
+    clone.style.top = (y - offsetY) + 'px';
+  }
+
+  function clearIndicators() {
+    grid.querySelectorAll('.card-drop-before, .card-drop-after').forEach(c => {
+      c.classList.remove('card-drop-before', 'card-drop-after');
+    });
+  }
+
+  function cleanup() {
+    if (!dragging) return;
+    dragging.classList.remove('card-dragging');
+    if (clone) { clone.remove(); clone = null; }
+    clearIndicators();
+    dragging = null;
+    document.body.style.cursor = '';
+  }
+
+  grid.addEventListener('pointerdown', e => {
+    const h2 = e.target.closest('h2');
+    if (!h2) return;
+    const card = h2.closest('section[data-card-id]');
+    if (!card) return;
+
+    e.preventDefault();
+    dragging = card;
+
+    const rect = card.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+
+    clone = document.createElement('div');
+    clone.className = 'card-drag-clone';
+    clone.textContent = h2.textContent.trim();
+    document.body.appendChild(clone);
+    moveClone(e.clientX, e.clientY);
+
+    card.classList.add('card-dragging');
+    document.body.style.cursor = 'grabbing';
+    grid.setPointerCapture(e.pointerId);
+  });
+
+  grid.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    e.preventDefault();
+    moveClone(e.clientX, e.clientY);
+
+    clearIndicators();
+
+    const cards = [...grid.querySelectorAll('section[data-card-id]')].filter(c => c !== dragging);
+    let nearest = null;
+    let nearestDist = Infinity;
+    let insertBefore = true;
+
+    for (const card of cards) {
+      const rect = card.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+      if (dist < nearestDist) {
+        nearestDist = dist;
+        nearest = card;
+        insertBefore = e.clientY < cy;
+      }
+    }
+
+    if (nearest && nearestDist < 300) {
+      nearest.classList.add(insertBefore ? 'card-drop-before' : 'card-drop-after');
+    }
+  });
+
+  grid.addEventListener('pointerup', e => {
+    if (!dragging) return;
+
+    const before = grid.querySelector('.card-drop-before');
+    const after  = grid.querySelector('.card-drop-after');
+
+    if (before) {
+      grid.insertBefore(dragging, before);
+    } else if (after) {
+      after.after(dragging);
+    }
+
+    cleanup();
+    saveOrder();
+  });
+
+  grid.addEventListener('pointercancel', cleanup);
 })();
 </script>
 </main>
