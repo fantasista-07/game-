@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from src.collectors.bluesky import collect as collect_bluesky
+from src.collectors.ocr_rewards import extract_rewards
 from src.collectors.wilds_api import collect_all as collect_master
 from src.parsers.bounty import parse_posts, save_normalized
 
@@ -49,6 +50,50 @@ def main():
 
     save_normalized(today, parsed)
     print(f"\n      保存: data/normalized/bounties/{today}.json")
+
+    # 2b. 報酬 OCR（ANTHROPIC_API_KEY が設定されている場合のみ）
+    import json, os
+    from pathlib import Path
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        print("\n[2b] 報酬 OCR")
+        json_path = Path(f"mh-wilds-assistant/data/normalized/bounties/{today}.json")
+        if not json_path.exists():
+            json_path = Path(__file__).parent.parent / f"data/normalized/bounties/{today}.json"
+        with json_path.open(encoding="utf-8") as f:
+            day_data = json.load(f)
+        bounties = day_data.get("bounties", [])
+
+        # valid_until ごとに最も画像が多いエントリを1件だけ処理
+        processed: dict[str, list[dict]] = {}
+        for b in bounties:
+            key = b.get("valid_until", "")
+            if b.get("reward_image_urls") and b.get("rewards") is None:
+                if key not in processed or len(b["reward_image_urls"]) > len(processed[key][0]["reward_image_urls"]):
+                    processed[key] = [b]
+
+        ocr_count = 0
+        reward_cache: dict[str, list[dict]] = {}
+        for key, (target,) in processed.items():
+            print(f"      OCR: valid_until={key[:10]} ({len(target['reward_image_urls'])} 枚)")
+            rewards = extract_rewards(target["reward_image_urls"])
+            if rewards is not None:
+                reward_cache[key] = rewards
+                ocr_count += 1
+                print(f"        → {len(rewards)} アイテム取得")
+
+        # 同じ valid_until を持つすべてのエントリに反映
+        if reward_cache:
+            for b in bounties:
+                key = b.get("valid_until", "")
+                if key in reward_cache and b.get("rewards") is None:
+                    b["rewards"] = reward_cache[key]
+            with json_path.open("w", encoding="utf-8") as f:
+                json.dump(day_data, f, ensure_ascii=False, indent=2)
+            print(f"      OCR 完了: {ocr_count} 件処理, JSON 更新")
+        else:
+            print("      OCR 対象なし（処理済みまたは画像なし）")
+    else:
+        print("\n[2b] 報酬 OCR: ANTHROPIC_API_KEY 未設定、スキップ")
 
     # 3. Wilds API マスターデータ
     print("\n[3/3] Wilds API マスターデータ取得")

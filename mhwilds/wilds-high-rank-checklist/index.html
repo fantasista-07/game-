@@ -85,6 +85,9 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 .bounty-check { flex-shrink: 0; width: 1.1rem; height: 1.1rem; margin-top: .1rem; accent-color: var(--accent); cursor: pointer; }
 .bounty-condition.done { opacity: .5; }
 .bounty-condition.done .bounty-ctext { text-decoration: line-through; }
+.bounty-rewards { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .6rem; padding-top: .5rem; border-top: 1px solid #2d5240; }
+.bounty-rewards-label { font-size: .75rem; color: var(--muted); flex-shrink: 0; }
+.bounty-reward-item { font-size: .82rem; background: #1e3028; border: 1px solid #3d6650; border-radius: .4rem; padding: .1rem .45rem; color: #d4e8d0; }
 .ctype { font-size: .75rem; background: #1e3d2c; border: 1px solid #3d6650; border-radius: .4rem; padding: .1rem .4rem; color: var(--accent); flex-shrink: 0; }
 .bounty-meta { font-size: .8rem; color: var(--muted); display: block; margin-top: .1rem; }
 .info-source { font-size: .85rem; margin: .6rem 0 0; }
@@ -254,10 +257,17 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
   const until = target.valid_until ? `<span class="bounty-meta">〜 ${target.valid_until.slice(0, 10)}</span>` : '';
   const stateKey = 'wilds-bounty-checks:' + (target.valid_until?.slice(0, 10) ?? dates[0]);
 
+  const rewards = target.rewards;
+  const rewardHtml = Array.isArray(rewards) && rewards.length
+    ? `<div class="bounty-rewards"><span class="bounty-rewards-label">報酬</span>${rewards.map(r => `<span class="bounty-reward-item">${r.item}${r.count > 1 ? ` ×${r.count}` : ''}</span>`).join('')}</div>`
+    : '';
+  const sourceLabel = rewards ? '元投稿を確認 →' : '詳細・報酬は元投稿を確認 →';
+
   el.innerHTML = `<div class="info-card">
     <strong>今日のバウンティ</strong>${until}
     <ul class="bounty-conditions">${condHtml}</ul>
-    <p class="info-source"><a href="${target.source_url}" target="_blank" rel="noopener">詳細・報酬は元投稿を確認 →</a></p>
+    ${rewardHtml}
+    <p class="info-source"><a href="${target.source_url}" target="_blank" rel="noopener">${sourceLabel}</a></p>
   </div>`;
 
   try {
