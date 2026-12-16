@@ -257,15 +257,12 @@
 
     // ── シチュエーション別採取専用シミュレーション ────────────────────
     const GATHERING_SITUATIONS = {
-      gather: ['採取全般', [['先達の導き', 1, 5], ['地質学', 3, 4], ['植生学', 4, 4],
+      gather: ['全般', [['先達の導き', 1, 5], ['地質学', 3, 4], ['植生学', 4, 4],
         ['昆虫標本の達人', 1, 4], ['環境適応', 2, 1]]],
       fish: ['釣り', [['ハンター生活', 1, 5], ['環境適応', 2, 1], ['腹減り耐性', 3, 1]]],
       honey: ['ハチミツ', [['甲虫の知らせ', 1, 5]]],
-      egg: ['卵運搬', [['ハンター生活', 1, 5], ['ランナー', 3, 3], ['体術', 3, 1],
+      egg: ['運搬', [['ハンター生活', 1, 5], ['ランナー', 3, 3], ['体術', 3, 1],
         ['スタミナ急速回復', 2, 1], ['腹減り耐性', 3, 1]]],
-      vine: ['卵運搬・ツタあり', [['ハンター生活', 1, 5], ['クライマー', 1, 4], ['ランナー', 3, 3]]],
-      roar: ['卵運搬・妨害対策', [['ハンター生活', 1, 5], ['耳栓', 3, 4], ['ランナー', 3, 3],
-        ['威嚇', 1, 2], ['閃光強化', 1, 1]]],
     };
 
     function recommendGathering(situationKey) {
@@ -399,7 +396,7 @@
       button.type = 'button';
       button.textContent = name;
       button.addEventListener('click', () => recommendGathering(key));
-      byId(['egg', 'vine', 'roar'].includes(key) ? 'transport-buttons' : 'situation-buttons').append(button);
+      byId('situation-buttons').append(button);
     }
 
     byId('recommend-hr').addEventListener('click', () => recommend(null));
