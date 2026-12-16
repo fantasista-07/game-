@@ -1182,6 +1182,60 @@
       "conditions": [],
       "rewards": null,
       "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n4rlhcwsbk2h",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n4rlhcwsbk2h",
+      "fetched_at": "2026-12-16T20:44:14.339089+09:00",
+      "published_at": "2026-12-16T08:49:36.241Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-16",
+      "valid_until": "2026-12-17T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/16の内容になります。(12/17の09:00まで)\nフィールドは竜都の跡形、モンスターはアルシュベルドとランゴスタが指定されています。\n\n竜都の跡形のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のランゴスタを\n4匹討伐する。\n\n上位のアルシュベルドを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと28日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "竜都の跡形",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "竜都の跡形のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "アルシュベルド",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のアルシュベルドを 1頭狩猟する"
+        }
+      ],
+      "rewards": null,
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihqkghup5g5kqusuu4cppv47ucoa4hfijfvhsab3jxlvnwsibetxi@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigc3kzuqdyjtikmqjqyd5h6ufd3daxacvpyltzdwtq7ptrsmf66ji@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigky4dumt5q4cqidat4d3rr5mupg2xv4uiaen4w64qenaunnmkoaq@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreif7h2xziugxeljr6fnttk4b2zwbvnmeqmovx5zrlxpubzfs7f52km@jpeg"
+      ]
     }
   ]
 }
