@@ -174,8 +174,11 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
     return;
   }
 
+  const now = Date.now();
   const daily = data.bounties.filter(b => b.bounty_type === 'daily');
-  const target = (daily.length ? daily : data.bounties).at(-1);
+  const pool = daily.length ? daily : data.bounties;
+  const valid = pool.filter(b => b.valid_until && new Date(b.valid_until) > now);
+  const target = valid.length ? valid[0] : pool[0];
   const seen = new Set();
   const conditions = (target.conditions || []).filter(c => !seen.has(c.condition_text) && seen.add(c.condition_text));
 
