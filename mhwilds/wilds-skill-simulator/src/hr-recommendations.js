@@ -261,8 +261,8 @@
         ['昆虫標本の達人', 1, 4], ['環境適応', 2, 1]]],
       fish: ['釣り', [['ハンター生活', 1, 5], ['環境適応', 2, 1], ['腹減り耐性', 3, 1]]],
       honey: ['ハチミツ', [['甲虫の知らせ', 1, 5]]],
-      egg: ['運搬', [['ハンター生活', 1, 5], ['ランナー', 3, 3], ['体術', 3, 1],
-        ['スタミナ急速回復', 2, 1], ['腹減り耐性', 3, 1]]],
+      egg: ['運搬', [['ハンター生活', 1, 5], ['ランナー', 3, 3], ['整備', 5, 3],
+        ['威嚇', 3, 2], ['スタミナ急速回復', 2, 2], ['体術', 3, 1]]],
     };
 
     function recommendGathering(situationKey) {
@@ -279,6 +279,22 @@
       if (!Number.isInteger(hr) || hr < 1 || hr > 999) {
         status.textContent = 'HRを1〜999で入力してください。';
         return;
+      }
+      const transport = situationKey === 'egg';
+      if (transport) {
+        const guide = document.createElement('section');
+        line(guide, 'h3', 'ロイヤルアイルーの探しもの');
+        line(guide, 'p', 'HR9から。オトモンのタマゴ4個を納品。緋の森のエリア6（花咲く岩場）とエリア12（北東部）に簡易キャンプを設置しておくと、運搬距離を短くできます。');
+        line(guide, 'p', '卵を拾う前にルートを確認し、隠れ身の装衣や不動の装衣、スリンガー閃光弾を準備。整備は装衣の再使用を早めます。');
+        const source = document.createElement('a');
+        source.href = 'https://gamewith.jp/mhwilds/545382';
+        source.textContent = 'クエスト攻略とキャンプの位置';
+        guide.append(source);
+        output.append(guide);
+        if (hr < 9) {
+          status.textContent = '「ロイヤルアイルーの探しもの」の受注目安はHR9です。';
+          return;
+        }
       }
       const strictMode = byId('verified-gear-only').checked;
       const avail = (type, gear) => unlocks.available(type, gear, hr, strictMode);
@@ -310,7 +326,7 @@
       // 採取モード：採取・ユーティリティ系装飾品は常に利用可能扱い（高スロット防具を優先させるため）
       const stock = jewels
         .map(j => {
-          const isGatherJewel = skCats[j.skills[0]?.[0]] === 3;
+          const isGatherJewel = !transport && skCats[j.skills[0]?.[0]] === 3;
           const count = allowMissing || canMeld(j.id) || isGatherJewel ? 99 : owned.jewels[j.id] || 0;
           return {...j, count};
         })
