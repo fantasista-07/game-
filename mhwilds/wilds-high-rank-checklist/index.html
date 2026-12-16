@@ -81,8 +81,14 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 .bounty-conditions { list-style: none; padding: 0; margin: .5rem 0 0; }
 .bounty-condition { display: flex; align-items: flex-start; padding: .3rem 0; border-top: 1px solid #2d5240; font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
 .bounty-condition:first-child { border-top: none; }
-.bounty-label { display: flex; align-items: flex-start; gap: .5rem; padding: 0; cursor: pointer; width: 100%; }
+.bounty-label { display: flex; align-items: flex-start; gap: .5rem; padding: 0; cursor: pointer; flex: 1; }
 .bounty-check { flex-shrink: 0; width: 1.1rem; height: 1.1rem; margin-top: .1rem; accent-color: var(--accent); cursor: pointer; }
+.bounty-skip { flex-shrink: 0; align-self: flex-start; font-size: .75rem; background: transparent; border: 1px solid #3d4a44; border-radius: .4rem; color: #5a7066; cursor: pointer; padding: .1rem .4rem; line-height: 1.4; margin-left: .4rem; font: inherit; }
+.bounty-skip:hover { border-color: #c47a52; color: #c47a52; }
+.bounty-condition.skipped { opacity: .35; }
+.bounty-condition.skipped .bounty-ctext { text-decoration: line-through; }
+.bounty-condition.skipped .bounty-skip { border-color: #c47a52; color: #c47a52; }
+.bounty-condition.skipped .bounty-check { pointer-events: none; }
 .bounty-condition.done { opacity: .5; }
 .bounty-condition.done .bounty-ctext { text-decoration: line-through; }
 .bounty-rewards { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .6rem; padding-top: .5rem; border-top: 1px solid #2d5240; }
@@ -251,7 +257,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
   const conditions = (target.conditions || []).filter(c => !seen.has(c.condition_text) && seen.add(c.condition_text));
 
   const condHtml = conditions.map((c, i) =>
-    `<li class="bounty-condition" data-idx="${i}"><label class="bounty-label"><input type="checkbox" class="bounty-check"><span class="ctype">${ctypeLabel[c.condition_type] ?? c.condition_type}</span><span class="bounty-ctext">${c.condition_text}</span></label></li>`
+    `<li class="bounty-condition" data-idx="${i}"><label class="bounty-label"><input type="checkbox" class="bounty-check"><span class="ctype">${ctypeLabel[c.condition_type] ?? c.condition_type}</span><span class="bounty-ctext">${c.condition_text}</span></label><button class="bounty-skip" title="達成不可としてスキップ">－</button></li>`
   ).join('') || '<li class="bounty-condition">条件情報なし</li>';
 
   const until = target.valid_until ? `<span class="bounty-meta">〜 ${target.valid_until.slice(0, 10)}</span>` : '';
@@ -270,22 +276,49 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
     <p class="info-source"><a href="${target.source_url}" target="_blank" rel="noopener">${sourceLabel}</a></p>
   </div>`;
 
+  const skipKey = 'wilds-bounty-skips:' + (target.valid_until?.slice(0, 10) ?? dates[0]);
+
   try {
     for (const k of Object.keys(localStorage)) {
-      if (k.startsWith('wilds-bounty-checks:') && k !== stateKey) localStorage.removeItem(k);
+      if ((k.startsWith('wilds-bounty-checks:') || k.startsWith('wilds-bounty-skips:')) && k !== stateKey && k !== skipKey) localStorage.removeItem(k);
     }
   } catch {}
   let checked = [];
   try { checked = JSON.parse(localStorage.getItem(stateKey)) || []; } catch {}
+  let skipped = [];
+  try { skipped = JSON.parse(localStorage.getItem(skipKey)) || []; } catch {}
 
-  el.querySelectorAll('.bounty-check').forEach((cb, i) => {
-    cb.checked = checked.includes(i);
-    if (cb.checked) cb.closest('li').classList.add('done');
-    cb.addEventListener('change', () => {
-      cb.closest('li').classList.toggle('done', cb.checked);
-      const state = [...el.querySelectorAll('.bounty-check')]
-        .map((c, idx) => c.checked ? idx : -1).filter(n => n >= 0);
-      try { localStorage.setItem(stateKey, JSON.stringify(state)); } catch {}
+  function saveChecks() {
+    const state = [...el.querySelectorAll('.bounty-check')].map((c, i) => c.checked ? i : -1).filter(n => n >= 0);
+    try { localStorage.setItem(stateKey, JSON.stringify(state)); } catch {}
+  }
+  function saveSkips() {
+    const state = [...el.querySelectorAll('.bounty-condition')].map((li, i) => li.classList.contains('skipped') ? i : -1).filter(n => n >= 0);
+    try { localStorage.setItem(skipKey, JSON.stringify(state)); } catch {}
+  }
+
+  el.querySelectorAll('.bounty-condition').forEach((li, i) => {
+    const cb = li.querySelector('.bounty-check');
+    const skipBtn = li.querySelector('.bounty-skip');
+
+    if (skipped.includes(i)) {
+      li.classList.add('skipped');
+      if (cb) { cb.checked = false; cb.disabled = true; }
+    } else if (cb && checked.includes(i)) {
+      cb.checked = true;
+      li.classList.add('done');
+    }
+
+    cb?.addEventListener('change', () => {
+      li.classList.toggle('done', cb.checked);
+      saveChecks();
+    });
+
+    skipBtn?.addEventListener('click', () => {
+      const isSkipped = li.classList.toggle('skipped');
+      if (cb) { cb.disabled = isSkipped; if (isSkipped) { cb.checked = false; li.classList.remove('done'); } }
+      saveSkips();
+      saveChecks();
     });
   });
 })();
