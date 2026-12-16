@@ -344,14 +344,19 @@
       status.textContent = `採取モード：${name} ／ シミュレーション中...`;
 
       setTimeout(() => {
-        let best = null;
-        for (const charm of charmsForSearch) {
-          const result = findBuilds({
-            weapon: weaponForSearch, armor: armorCandidates, jewels: stock,
-            targets: requiredTargets, charm, offense: gatherScore, scoringSkills: goals, fillOffense: true,
-          }).results[0];
-          if (result && (!best || result.offenseScore > best.offenseScore)) best = {...result, charm};
+        function search(targets) {
+          let best = null;
+          for (const charm of charmsForSearch) {
+            const result = findBuilds({
+              weapon: weaponForSearch, armor: armorCandidates, jewels: stock,
+              targets, charm, offense: gatherScore, scoringSkills: goals, fillOffense: true,
+            }).results[0];
+            if (result && (!best || result.offenseScore > best.offenseScore)) best = {...result, charm};
+          }
+          return best;
         }
+        const preferred = search(requiredTargets);
+        const best = preferred || (transport ? search([]) : null);
 
         if (!best) {
           line(output, 'p', '指定スキルで組める構成が見つかりませんでした。「未所持の装飾品も含める」を有効にするか、HRを変更してください。');
@@ -361,6 +366,9 @@
 
         const article = document.createElement('article');
         line(article, 'h3', `${name}　おすすめ装備`);
+        if (!preferred && transport) {
+          line(article, 'p', '現条件ではハンター生活Lv1を発動できないため、手持ちで組める代替構成を表示しています。狩人珠【1】を入手・登録すると再検索できます。');
+        }
         const metrics = document.createElement('div');
         metrics.className = 'build-result-metrics';
         line(metrics, 'p', `基礎防御力　${best.defense}`);
