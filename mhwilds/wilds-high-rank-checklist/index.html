@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 上位チェックリスト</title>
+<title>ワイルズ ハンターメモ</title>
 <style>
 :root {
   color-scheme: dark;
@@ -28,8 +28,13 @@ h1 { font-size: clamp(1.65rem, 5vw, 2.4rem); line-height: 1.25; margin: 0; }
 header p { color: var(--muted); margin: .9rem 0; }
 output { display: block; color: var(--accent); font-weight: 700; }
 progress { display: block; width: 100%; height: .75rem; margin-top: .4rem; accent-color: var(--accent); }
-section { margin-top: 1.9rem; scroll-margin-top: 1rem; }
+section { margin-top: 1.5rem; scroll-margin-top: 1rem; background: #1b2d23; border: 1px solid #2d4a38; border-radius: 1.1rem; padding: 1rem 1.1rem; }
 h2 { font-size: 1.17rem; margin: 0 0 .75rem; color: var(--accent); }
+.section-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1.5rem; }
+.section-grid > section { margin-top: 0; }
+@media (min-width: 640px) {
+  .section-grid { grid-template-columns: 1fr 1fr; }
+}
 ul { list-style: none; padding: 0; margin: 0; }
 section li { background: #24372d; border: 1px solid #3d6650; border-radius: .85rem; margin-bottom: .6rem; }
 label { display: flex; gap: .85rem; padding: .85rem; cursor: pointer; }
@@ -91,7 +96,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ 上位チェックリスト</h1>
+<h1>ワイルズ ハンターメモ</h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -143,6 +148,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <a href="https://game8.jp/mhwilds/635022">簡易キャンプの候補地</a></li>
 <li><label><input type="checkbox" id="hub"><span><strong>HR16になったら大集会所を解放する。</strong> スージャのテツザンに話しかける。解放後は全域マップから移動でき、闘技大会やタルコロチャレンジを利用できる。</span></label><a href="https://game8.jp/mhwilds/678868">大集会所の解放条件</a></li>
 </ul></section>
+<div class="section-grid">
 <section id="login"><h2>ログイン時｜毎回確認</h2><ul class="ref-list">
 <li><strong>ログインボーナスと激運チケットを確認する。</strong>
 <span class="step">メニューの「ログインボーナス」から受け取る。毎日9時に切り替わる。激運チケットは、欲しい素材があるクエストの受注時に使う。</span>
@@ -170,6 +176,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <a href="https://game8.jp/mhwilds/674412">装飾品集めの候補</a></li>
 <li><strong>アーティア素材は、生産前に組み合わせを確認する。</strong> 歴戦でパーツが集まり始めたら、使う武器種・属性・生産ボーナスを決めてから投入する。武器ごとに欲しいボーナスが異なる。</li>
 </ul></section>
+</div>
 <section id="memo"><h2>やること・メモ</h2>
 <div class="memo-add">
   <input type="text" id="memo-input" placeholder="例：タリオスの鱗×3" maxlength="100">
