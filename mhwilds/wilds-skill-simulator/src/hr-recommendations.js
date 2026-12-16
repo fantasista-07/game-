@@ -257,71 +257,28 @@
 
     // ── シチュエーション別採取専用シミュレーション ────────────────────
     const GATHERING_SITUATIONS = {
-      gather: {
-        name: '採取全般',
-        note: '鉱石・骨・虫・特産品・鎧玉・植物すべてに対応。護石は整備の護石Ⅲ推奨（整備Lv5達成のため）。',
-        requiredCount: 2,
-        skills: [
-          {name: '地質学', level: 3},
-          {name: '植生学', level: 4},
-          {name: '整備', level: 5},
-          {name: '威嚇', level: 3},
-          {name: '耳栓', level: 3},
-          {name: '早食い', level: 3},
-          {name: '腹減り耐性', level: 3},
-          {name: 'ランナー', level: 3},
-          {name: 'ハンター生活', level: 1},
-          {name: '環境適応', level: 2},
-        ],
-      },
-      plant: {
-        name: '植物・きのこ採取',
-        note: '薬草などの消費アイテム取得数を増やし、特殊キノコを食べられます。護石は整備の護石Ⅲ推奨。',
-        requiredCount: 2,
-        skills: [
-          {name: '植生学', level: 4},
-          {name: 'キノコ大好き', level: 3},
-          {name: '整備', level: 5},
-          {name: '威嚇', level: 3},
-          {name: '耳栓', level: 3},
-          {name: '早食い', level: 3},
-          {name: '腹減り耐性', level: 3},
-          {name: 'ランナー', level: 3},
-        ],
-      },
-      fish: {
-        name: '魚素材採取',
-        note: '釣り・魚素材採取の技術が向上。護石は整備の護石Ⅲ推奨。',
-        requiredCount: 1,
-        skills: [
-          {name: 'ハンター生活', level: 1},
-          {name: '整備', level: 5},
-          {name: '威嚇', level: 3},
-          {name: '早食い', level: 3},
-          {name: 'ランナー', level: 3},
-          {name: '腹減り耐性', level: 3},
-          {name: '環境適応', level: 2},
-        ],
-      },
-      egg: {
-        name: '卵運搬',
-        note: '咆哮・震動を防ぎ、スタミナを維持して安全に運搬。護石は整備の護石Ⅲ推奨。',
-        requiredCount: 2,
-        skills: [
-          {name: '耳栓', level: 3},
-          {name: '体術', level: 5},
-          {name: 'ハンター生活', level: 1},
-          {name: '整備', level: 5},
-          {name: 'ランナー', level: 3},
-          {name: '威嚇', level: 3},
-          {name: '腹減り耐性', level: 3},
-          {name: '早食い', level: 3},
-        ],
-      },
+      ore: ['鉱石', [['地質学', 3, 5], ['先達の導き', 1, 2], ['環境適応', 2, 1]]],
+      bone: ['骨', [['地質学', 1, 5], ['先達の導き', 1, 2]]],
+      plant: ['植物・きのこ', [['植生学', 4, 5], ['先達の導き', 1, 2], ['キノコ大好き', 3, 1]]],
+      herb: ['草・薬草', [['植生学', 1, 5], ['先達の導き', 1, 2]]],
+      fish: ['釣り', [['ハンター生活', 1, 5], ['環境適応', 2, 1], ['腹減り耐性', 3, 1]]],
+      insect: ['虫の採取', [['植生学', 3, 5], ['先達の導き', 1, 2]]],
+      carve: ['昆虫の剥ぎ取り', [['昆虫標本の達人', 1, 5]]],
+      honey: ['ハチミツ', [['甲虫の知らせ', 1, 5]]],
+      specialty: ['特産品', [['地質学', 2, 5], ['先達の導き', 1, 2], ['環境適応', 2, 1]]],
+      egg: ['卵運搬', [['ハンター生活', 1, 5], ['ランナー', 3, 3], ['体術', 3, 1],
+        ['スタミナ急速回復', 2, 1], ['腹減り耐性', 3, 1]]],
+      vine: ['卵運搬・ツタあり', [['ハンター生活', 1, 5], ['クライマー', 1, 4], ['ランナー', 3, 3]]],
+      roar: ['卵運搬・妨害対策', [['ハンター生活', 1, 5], ['耳栓', 3, 4], ['ランナー', 3, 3],
+        ['威嚇', 1, 2], ['閃光強化', 1, 1]]],
     };
 
     function recommendGathering(situationKey) {
-      const def = GATHERING_SITUATIONS[situationKey];
+      const [name, skills] = GATHERING_SITUATIONS[situationKey];
+      const goals = skills.map(([name, level, weight]) => ({
+        name, level, weight, pieces: sets[name]?.find(rank => rank.level === level)?.pieces,
+      }));
+      const requiredTargets = goals.slice(0, 1);
       if (!def) return;
       const output = byId('hr-recommend-results');
       const status = byId('hr-recommend-status');
@@ -339,7 +296,7 @@
       const armorCandidates = armor.filter(p => avail('armor', p));
 
       if (new Set(armorCandidates.map(p => p.kind)).size < partNames.length) {
-        status.textContent = `採取モード：${def.name} ／ HR${hr}で防具の5部位がそろいません。`;
+        status.textContent = `採取モード：${name} ／ HR${hr}で防具の5部位がそろいません。`;
         return;
       }
 
@@ -353,13 +310,6 @@
         status.textContent = '利用可能な武器が見つかりません。HRや武器種を確認してください。';
         return;
       }
-
-      // 優先度の高いN個を必須スキルとして設定、残りはスコアリングで最大化
-      const reqCount = def.requiredCount ?? 2;
-      const requiredTargets = def.skills
-        .slice(0, reqCount)
-        .map(({name, level}) => ({name, level, pieces: sets[name]?.find(r => r.level === level)?.pieces}))
-        .filter(({name}) => caps[name] || sets[name]);
 
       const owned = inventory();
       const meldingHr = hr === 40 && byId('melding-chapter-cleared')?.checked ? 41 : hr;
@@ -377,38 +327,32 @@
       const charmsForSearch = charmId === 'all' ? [null, ...owned.charms] :
         [owned.charms.find(c => c.id === charmId) || null];
 
-      // 採取スキルカバレッジで採点（戦闘スキルは加点なし）
-      const targetNames = new Set(def.skills.map(s => s.name));
-      const gatherScore = skills => Object.entries(skills).reduce((sum, [name, level]) => {
-        return sum + (targetNames.has(name) ? level * 10 : skCats[name] === 3 ? level : 0);
+      const gatherScore = levels => goals.reduce((sum, goal) => {
+        const level = levels[goal.name] || 0;
+        const completion = goal.pieces ? Number(level >= goal.pieces) : Math.min(level, goal.level) / goal.level;
+        return sum + goal.weight * completion;
       }, 0);
 
-      status.textContent = `採取モード：${def.name} ／ シミュレーション中...`;
+      status.textContent = `採取モード：${name} ／ シミュレーション中...`;
 
       setTimeout(() => {
         let best = null;
         for (const charm of charmsForSearch) {
           const result = findBuilds({
             weapon: weaponForSearch, armor: armorCandidates, jewels: stock,
-            targets: requiredTargets, charm, offense: gatherScore, fillOffense: false,
-            extraJewels: jewels.flatMap(j => owned.jewels[j.id] ? [{...j, count: owned.jewels[j.id]}] : []),
+            targets: requiredTargets, charm, offense: gatherScore, scoringSkills: goals, fillOffense: true,
           }).results[0];
           if (result && (!best || result.offenseScore > best.offenseScore)) best = {...result, charm};
         }
 
         if (!best) {
           line(output, 'p', '指定スキルで組める構成が見つかりませんでした。「未所持の装飾品も含める」を有効にするか、HRを変更してください。');
-          status.textContent = `採取モード：${def.name} ／ 構成が見つかりませんでした`;
+          status.textContent = `採取モード：${name} ／ 構成が見つかりませんでした`;
           return;
         }
 
         const article = document.createElement('article');
-        line(article, 'h3', `${def.name}　おすすめ装備`);
-        const noteP = document.createElement('p');
-        noteP.textContent = def.note;
-        noteP.style.cssText = 'font-size:.88rem;color:#555;margin:.2rem 0 .6rem';
-        article.append(noteP);
-
+        line(article, 'h3', `${name}　おすすめ装備`);
         const metrics = document.createElement('div');
         metrics.className = 'build-result-metrics';
         line(metrics, 'p', `基礎防御力　${best.defense}`);
@@ -428,14 +372,14 @@
         skillTitle.textContent = '目標スキルの達成状況：';
         skillTitle.style.cssText = 'font-weight:bold;font-size:.88rem;margin:0 0 .3rem';
         skillDiv.append(skillTitle);
-        for (const {name, level} of def.skills) {
+        for (const {name, level, pieces, weight} of goals) {
           const achieved = achievedSkills[name] || 0;
           const p = document.createElement('p');
           p.style.margin = '.15rem 0';
           p.style.fontSize = '.88rem';
-          p.textContent = achieved >= level ? `✅ ${name} Lv${level}`
-            : achieved > 0 ? `⚡ ${name} Lv${level}（Lv${achieved}まで達成）`
-            : `— ${name} Lv${level}（未達成）`;
+          const target = pieces ? `${pieces}部位` : `Lv${level}`;
+          p.textContent = `${name} ${target}（優先度${weight}） · ${achieved >= level ? '達成' :
+            achieved > 0 ? `Lv${achieved}まで達成` : '未達成'}`;
           skillDiv.append(p);
         }
         article.append(skillDiv);
@@ -449,47 +393,18 @@
           return `${jewels.find(j => j.id === id).name} ×${qty}${missing ? `（${acq} ${missing}）` : ''}`;
         }).join('、') || 'なし'}`);
 
-        // 空きスロットには採取系のみ補充
-        const remaining = [...best.slotPool];
-        for (const {kind: dk, size} of best.decorations) {
-          const idx = remaining.findIndex(([k, s]) => k === dk && s === size);
-          if (idx >= 0) remaining.splice(idx, 1);
-        }
-        if (remaining.length) {
-          const fillPool = jewels
-            .filter(j => (owned.jewels[j.id] || 0) > 0 && skCats[j.skills[0]?.[0]] === 3)
-            .sort((a, b) => b.slot - a.slot);
-          const fillUsed = new Map();
-          const fills = [];
-          for (const [dk, size] of [...remaining].sort(([, a2], [, b2]) => b2 - a2)) {
-            const fb = fillPool.find(j => j.kind === dk && j.slot <= size &&
-              (fillUsed.get(j.id) || 0) < (owned.jewels[j.id] || 0));
-            if (fb) { fillUsed.set(fb.id, (fillUsed.get(fb.id) || 0) + 1); fills.push(fb.id); }
-          }
-          if (fills.length) {
-            const fc = new Map();
-            for (const id of fills) fc.set(id, (fc.get(id) || 0) + 1);
-            line(article, 'p', `空きスロットへの追加提案（採取・ユーティリティ系のみ）　${[...fc].map(([id, qty]) =>
-              `${jewels.find(j => j.id === id).name} ×${qty}`).join('、')}`);
-          }
-        }
-
         compareCurrent(article, details, () => NaN);
         output.append(article);
-        status.textContent = `採取モード：${def.name} ／ HR${hr}`;
+        status.textContent = `採取モード：${name} ／ HR${hr}`;
       }, 0);
     }
 
-    for (const [btnId, key] of [
-      ['situation-gather', 'gather'], ['situation-plant', 'plant'],
-      ['situation-fish', 'fish'], ['situation-egg', 'egg'],
-    ]) {
-      byId(btnId)?.addEventListener('click', () => {
-        const def = GATHERING_SITUATIONS[key];
-        const noteEl = byId('situation-note');
-        if (noteEl && def) noteEl.textContent = def.note;
-        recommendGathering(key);
-      });
+    for (const [key, [name]] of Object.entries(GATHERING_SITUATIONS)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.addEventListener('click', () => recommendGathering(key));
+      byId('situation-buttons').append(button);
     }
 
     byId('recommend-hr').addEventListener('click', () => recommend(null));

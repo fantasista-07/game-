@@ -38,14 +38,15 @@
     return visit(0, start);
   }
 
-  function findBuilds({weapon, armor, jewels, charm, targets, fixed = {}, priority = '', defenseFirst = false, offense = null, rankOffense = true, fillOffense = false, extraJewels = jewels, exactBudget = null}) {
-    const offenseNames = offense ? [...new Set(['攻撃', '見切り', '超会心', '弱点特効', '業物', '達人芸', '匠', '剛刃研磨',
+  function findBuilds({weapon, armor, jewels, charm, targets, fixed = {}, priority = '', defenseFirst = false, offense = null, scoringSkills = null, rankOffense = true, fillOffense = false, extraJewels = jewels, exactBudget = null}) {
+    const offenseNames = scoringSkills?.map(({name}) => name) ?? (offense ? [...new Set(['攻撃', '見切り', '超会心', '弱点特効', '業物', '達人芸', '匠', '剛刃研磨',
       ...(weapon.elements || []).map(({element}) =>
-        `${{fire: '火', water: '水', thunder: '雷', ice: '氷', dragon: '龍'}[element]}属性攻撃強化`)])] : [];
-    const offenseTargets = offenseNames.map(name => ({name}));
-    const offenseCaps = offenseNames.map(name => name === '達人芸' ? 1 : ['業物', '剛刃研磨'].includes(name) || name.endsWith('属性攻撃強化') ? 3 : 5);
+        `${{fire: '火', water: '水', thunder: '雷', ice: '氷', dragon: '龍'}[element]}属性攻撃強化`)])] : []);
+    const offenseTargets = scoringSkills ?? offenseNames.map(name => ({name}));
+    const offenseCaps = scoringSkills?.map(({pieces, level}) => pieces || level) ?? offenseNames.map(name => name === '達人芸' ? 1 : ['業物', '剛刃研磨'].includes(name) || name.endsWith('属性攻撃強化') ? 3 : 5);
     const offenseVector = skills => levels(skills, offenseTargets);
-    const offenseWeight = boosts => boosts.reduce((total, level) => total + level, 0);
+    const offenseWeight = boosts => scoringSkills ? offense(Object.fromEntries(
+      offenseNames.map((name, index) => [name, boosts[index]]))) : boosts.reduce((total, level) => total + level, 0);
     const goals = targets.map(target => target.pieces || target.level);
     const score = state => state.levels.reduce((sum, level) => sum + level, 0);
     const capacity = state => state.slots.reduce((sum, size) => sum + size, 0);
@@ -68,6 +69,9 @@
         const boost = targets.map(({name, pieces}, i) =>
           pieces ? Number(piece.groups?.includes(name)) || 0 : ordinary[i]);
         const offenseBoost = offenseVector(piece.skills);
+        if (scoringSkills) scoringSkills.forEach(({pieces, name}, index) => {
+          if (pieces && piece.groups?.includes(name)) offenseBoost[index] = 1;
+        });
         const key = [boost.join(','), piece.slots.toSorted().join(','), offenseBoost.join(',')].join('|');
         const resistance = piece.resists?.[priority] || 0;
         const option = {piece, boost, offenseBoost, resistance, defense: piece.defense};
