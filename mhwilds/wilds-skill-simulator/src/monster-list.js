@@ -5,7 +5,7 @@
   const elemLabel  = {fire:'火', water:'水', thunder:'雷', ice:'氷', dragon:'龍'};
   const elemColor  = {fire:'#d64', water:'#49c', thunder:'#c90', ice:'#5be', dragon:'#90d'};
   const statusLabel = {poison:'毒', paralysis:'麻痺', sleep:'睡眠', blastblight:'爆破'};
-  const effectLabel = {flash:'閃光', noise:'音爆', stun:'気絶', exhaust:'減気'};
+  const effectLabel = {flash:'閃光', noise:'音爆', stun:'気絶', exhaust:'減気', 'shock-trap':'シビレ罠', 'pitfall-trap':'落とし穴'};
   const physKeys   = ['slash','blunt','pierce'];
   const elemKeys   = ['fire','water','thunder','ice','dragon'];
   const physNames  = {slash:'斬', blunt:'打', pierce:'弾'};
