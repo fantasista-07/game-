@@ -913,7 +913,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
     try { return await action(); } finally { busy = false; updateControls(); }
   }
 
-  function report() { statusEl.textContent = '同期エラー。通信状態を確認してください。'; }
+  function report(err) { console.error('[checklist-sync]', err); statusEl.textContent = '同期エラー: ' + (err?.message || err); }
 
   async function push() {
     if (!user) return;
