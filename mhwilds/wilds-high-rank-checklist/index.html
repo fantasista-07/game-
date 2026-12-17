@@ -678,15 +678,17 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
         }
       }
       if (!files.length) {
-        statusEl.textContent = 'クリップボードに画像がありません。';
-        setTimeout(() => { statusEl.textContent = ''; }, 3000);
+        const allTypes = clipItems.flatMap(i => [...i.types]).join(', ');
+        statusEl.textContent = `画像が見つかりません（検出型: ${allTypes || 'なし'}）`;
+        setTimeout(() => { statusEl.textContent = ''; }, 6000);
         return;
       }
       statusEl.textContent = `クリップボードから${files.length}枚取得…`;
       await processFiles(files);
     } catch (e) {
-      statusEl.textContent = 'クリップボードへのアクセスが拒否されました。';
-      setTimeout(() => { statusEl.textContent = ''; }, 3000);
+      console.error('[paste-btn]', e);
+      statusEl.textContent = `クリップボードエラー: ${e.message}`;
+      setTimeout(() => { statusEl.textContent = ''; }, 5000);
     }
   });
 
