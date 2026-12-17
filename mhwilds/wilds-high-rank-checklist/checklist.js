@@ -116,3 +116,10 @@ document.querySelector('#calendar').addEventListener('click', () => {
 checkReminder();
 setInterval(checkReminder, 30_000);
 document.addEventListener('visibilitychange', checkReminder);
+
+window._reloadChecklist = function() {
+  for (const check of checks) {
+    check.checked = read(check.id) === '1';
+  }
+  updateProgress();
+};

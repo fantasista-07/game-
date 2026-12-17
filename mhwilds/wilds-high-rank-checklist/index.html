@@ -878,7 +878,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 <script src="../wilds-skill-simulator/data/sync-config.js"></script>
 <script>
 (function checklistSync() {
-  const SYNC_PREFIXES = ['wilds-game-bounty:', 'wilds-game-bounty-checks:', 'wilds-game-bounty-skips:', 'wilds-memo:items'];
+  const SYNC_PREFIXES = ['wilds-high-rank:', 'wilds-game-bounty:', 'wilds-game-bounty-checks:', 'wilds-game-bounty-skips:', 'wilds-memo:items'];
   const TABLE = 'wilds_checklist';
 
   const statusEl = document.getElementById('checklist-sync-status');
@@ -937,6 +937,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
       try { localStorage.setItem(key, value); } catch {}
     }
     statusEl.textContent = '同期しました。';
+    if (typeof window._reloadChecklist === 'function') window._reloadChecklist();
     if (typeof window._renderGameBountyCards === 'function') window._renderGameBountyCards();
   }
 
