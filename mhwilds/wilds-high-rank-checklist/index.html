@@ -170,7 +170,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 <div id="bounty-info"><p class="info-loading">バウンティ情報を読み込み中…</p></div>
 <div id="game-bounty-cards"></div>
 <div class="game-bounty-upload-area">
-  <label for="game-bounty-file-input" class="game-bounty-upload-btn">📷 ゲーム内スクショからOCR（複数可）</label>
+  <label for="game-bounty-file-input" class="game-bounty-upload-btn">📷 スクショ選択 or ペースト（Cmd+V）</label>
   <input type="file" id="game-bounty-file-input" accept="image/*" multiple style="display:none">
   <span id="game-bounty-ocr-status"></span>
 </div>
@@ -605,14 +605,13 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
     </div>`;
   }
 
-  fileInput.addEventListener('change', async e => {
+  async function processFiles(files) {
     const geminiKey = localStorage.getItem('geminiApiKey');
     if (!geminiKey) { alert('Gemini APIキーが設定されていません（スキルシミュレーターで設定してください）'); return; }
-    const files = [...e.target.files];
     if (!files.length) return;
     let done = 0, errors = 0;
     for (const file of files) {
-      statusEl.textContent = `解析中… ${done+1}/${files.length}`;
+      statusEl.textContent = `解析中… ${done+errors+1}/${files.length}`;
       try {
         const result = await ocrFile(file, geminiKey);
         if (result?.category) {
@@ -624,10 +623,27 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
         errors++;
       }
     }
-    fileInput.value = '';
     statusEl.textContent = errors ? `${done}枚完了、${errors}枚エラー` : `${done}枚 OCR完了`;
     renderCards();
     setTimeout(() => { statusEl.textContent = ''; }, 4000);
+  }
+
+  fileInput.addEventListener('change', async e => {
+    const files = [...e.target.files];
+    fileInput.value = '';
+    await processFiles(files);
+  });
+
+  // ページ上でのペースト（Cmd+V / Ctrl+V）に対応
+  document.addEventListener('paste', async e => {
+    const section = document.getElementById('today-info');
+    if (!section) return;
+    const items = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/'));
+    if (!items.length) return;
+    e.preventDefault();
+    const files = items.map(i => i.getAsFile()).filter(Boolean);
+    statusEl.textContent = `クリップボードから${files.length}枚取得…`;
+    await processFiles(files);
   });
 
   renderCards();
