@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 44;
+  const VERSION = 45;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -705,36 +705,36 @@ window.wildsJewelOcr = (() => {
     }
 
     let url;
+    const progress = get('jewel-ocr-progress');
+    const progressBar = get('jewel-ocr-progress-bar');
+    const notify = get('jewel-ocr-notify');
+    const notifyStatus = get('jewel-ocr-notify-status');
+    if (typeof window.Notification === 'function' && Notification.permission === 'default') {
+      notify.hidden = false;
+      notify.addEventListener('click', async () => {
+        try {
+          const permission = await Notification.requestPermission();
+          notify.hidden = permission !== 'default';
+          notifyStatus.hidden = false;
+          notifyStatus.textContent = permission === 'granted' ? '完了通知を有効にしました。' :
+            'OCR完了時はこの画面に結果を表示します。';
+        } catch {
+          notifyStatus.hidden = false;
+          notifyStatus.textContent = 'OCR完了時はこの画面に結果を表示します。';
+        }
+      });
+    }
+
     paste.addEventListener('beforeinput', event => event.preventDefault());
-    paste.addEventListener('paste', async event => {
+    paste.addEventListener('paste', event => {
       event.preventDefault();
-      if (busy) return;
       const clipboard = event.clipboardData;
-      const imageFile = [...(clipboard?.items || [])].find(item => item.type.startsWith('image/'))?.getAsFile() ||
-        [...(clipboard?.files || [])].find(file => file.type.startsWith('image/'));
-      if (!imageFile) {
-        status.textContent = 'クリップボードから画像を受け取れませんでした。';
-        return;
-      }
-      busy = true;
-      saveStatus.textContent = '';
-      if (rowConfirm) { rowConfirm.textContent = ''; rowConfirm.hidden = true; }
-      updateDraft();
-      status.textContent = '解析中…';
-      try {
-        if (url) URL.revokeObjectURL(url);
-        url = URL.createObjectURL(imageFile);
-        preview.src = url;
-        preview.hidden = false;
-        await preview.decode();
-        const {result, diagSteps, geminiDone} = await runOcrOnImage(preview);
-        showOcrResult(result, diagSteps, geminiDone);
-      } catch {
-        status.textContent = '画像を解析できませんでした。表示された画像を見ながら入力できます。';
-      } finally {
-        busy = false;
-        updateDraft();
-      }
+      const images = [...(clipboard?.files || [])].filter(file => file.type.startsWith('image/'));
+      const files = images.length ? images : [...(clipboard?.items || [])]
+        .filter(item => item.type.startsWith('image/')).map(item => item.getAsFile()).filter(Boolean);
+      if (busy) return;
+      if (files.length) processFiles(files);
+      else status.textContent = 'クリップボードから画像を受け取れませんでした。';
     });
 
     const fileInput = get('jewel-file-input');
@@ -781,67 +781,80 @@ window.wildsJewelOcr = (() => {
       }
     }
 
-    fileInput?.addEventListener('change', async () => {
-      const files = [...(fileInput.files || [])].filter(f => {
-        if (f.type.startsWith('image/') || f.type === 'application/pdf') return true;
-        const name = f.name.toLowerCase();
-        return /\.(png|jpg|jpeg|gif|webp|heic|heif|bmp|pdf)$/.test(name);
-      });
+    async function processFiles(files) {
       if (busy) return;
-      if (!files.length) {
-        status.textContent = '対応形式のファイルが選択されませんでした（PNG/JPG/PDF）。';
-        return;
-      }
       busy = true;
+      if (fileInput) fileInput.disabled = true;
+      const fileButton = get('jewel-file-btn');
+      if (fileButton) fileButton.disabled = true;
       saveStatus.textContent = '';
       if (rowConfirm) { rowConfirm.textContent = ''; rowConfirm.hidden = true; }
       updateDraft();
-      status.textContent = 'ファイルを読み込み中…';
+      progress.hidden = progressBar.hidden = false;
+      progressBar.removeAttribute('value');
+      status.textContent = '';
       const allImages = [];
-      let failed = 0;
-      for (const file of files) {
-        try {
-          const imgs = await fileToImages(file);
-          allImages.push(...imgs);
-        } catch {
-          failed++;
-        }
-      }
-      if (!allImages.length) {
-        status.textContent = 'ファイルを読み込めませんでした。';
-        busy = false;
-        updateDraft();
-        fileInput.value = '';
-        return;
-      }
-      for (let i = 0; i < allImages.length; i++) {
-        status.textContent = `${i + 1}/${allImages.length}枚処理中…`;
-        const {img, url: imgUrl} = allImages[i];
-        try {
-          if (url) URL.revokeObjectURL(url);
-          url = imgUrl;
-          preview.src = url;
-          preview.hidden = false;
-          const {result} = await runOcrOnImage(img);
-          if (result.count > 0) {
-            rowsInput.value = mergeRows(rowsInput.value, result.rows);
-          } else {
-            failed++;
+      let failedFiles = 0;
+      let failedImages = 0;
+      try {
+        for (const [index, file] of files.entries()) {
+          progress.textContent = `ファイル ${index + 1}/${files.length} を準備中 · 展開済み ${allImages.length}枚`;
+          try {
+            allImages.push(...await fileToImages(file));
+          } catch {
+            failedFiles++;
           }
-          updateDraft();
-        } catch {
-          failed++;
+        }
+
+        progressBar.max = allImages.length || 1;
+        progressBar.value = 0;
+        for (const [index, {img, url: imgUrl}] of allImages.entries()) {
+          progress.textContent = `画像 ${index + 1}/${allImages.length}枚目をOCR中 · ${index}枚処理済み`;
+          try {
+            if (url) URL.revokeObjectURL(url);
+            url = imgUrl;
+            preview.src = url;
+            preview.hidden = false;
+            const {result, diagSteps, geminiDone} = await runOcrOnImage(img);
+            if (allImages.length === 1) showOcrResult(result, diagSteps, geminiDone);
+            else rowsInput.value = mergeRows(rowsInput.value, result.rows);
+            if (!result.count) failedImages++;
+          } catch {
+            failedImages++;
+          }
+          progressBar.value = index + 1;
+        }
+      } finally {
+        const totalCount = rowsInput.value.split(/\r?\n/).filter(line => line.trim()).length;
+        const succeeded = allImages.length - failedImages;
+        const summary = `OCR完了 · ${allImages.length}枚処理（読み取りあり ${succeeded}枚、なし ${failedImages}枚）` +
+          (failedFiles ? ` · 展開できなかったファイル ${failedFiles}件` : '') +
+          ` · 確認欄に累計 ${totalCount}種類`;
+        progress.textContent = summary;
+        if (allImages.length !== 1 || failedImages || failedFiles) {
+          status.textContent = succeeded ? '画像と照らし合わせ、確認・修正してから保存してください。' :
+            '読み取れた装飾品がありませんでした。';
+        }
+        busy = false;
+        if (fileInput) {
+          fileInput.disabled = false;
+          fileInput.value = '';
+        }
+        if (fileButton) fileButton.disabled = false;
+        updateDraft();
+        if (typeof window.Notification === 'function' && Notification.permission === 'granted') {
+          try { new Notification('装飾品OCRが完了しました', {body: summary}); } catch {}
         }
       }
-      const totalCount = rowsInput.value.split(/\r?\n/).filter(l => l.trim()).length;
-      if (rowConfirm) {
-        rowConfirm.textContent = `【一括OCR完了】${allImages.length}枚処理 / 累計${totalCount}種類${failed ? `（${failed}枚は読み取り失敗）` : ''}`;
-        rowConfirm.hidden = false;
-      }
-      status.textContent = `${allImages.length}枚の処理が完了しました。${failed ? `${failed}枚は読み取れませんでした。` : ''}累計 ${totalCount}種類。確認・修正してから保存してください。 [v${VERSION}]`;
-      busy = false;
-      updateDraft();
-      fileInput.value = '';
+    }
+
+    fileInput?.addEventListener('change', () => {
+      if (busy) return;
+      const files = [...(fileInput.files || [])].filter(file =>
+        file.type.startsWith('image/') || file.type === 'application/pdf' ||
+        /\.(png|jpe?g|gif|webp|hei[cf]|bmp|pdf)$/i.test(file.name));
+      if (files.length) processFiles(files);
+      else status.textContent = '対応形式のファイルが選択されませんでした（PNG/JPG/PDF）。';
     });
   }
   return {mount, parse};
