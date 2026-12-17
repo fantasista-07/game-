@@ -1,5 +1,5 @@
 const prefix = 'wilds-high-rank:';
-const checks = [...document.querySelectorAll('input[type="checkbox"]')];
+const checks = [...document.querySelectorAll('input[type="checkbox"][id]')];
 const time = document.querySelector('#reminder-time');
 const status = document.querySelector('#reminder-status');
 const clear = document.querySelector('#clear-reminder');
