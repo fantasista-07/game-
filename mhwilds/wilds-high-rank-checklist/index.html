@@ -498,12 +498,18 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
     return _iconMap;
   }
 
+  const KIND_JA = {
+    'armor-sphere':'鎧玉系', 'certificate':'証/券系', 'ore':'鉱石系',
+    'consumable':'消耗品', 'monster-part':'素材', 'fish':'魚系',
+    'bug':'虫系', 'plant':'植物系', 'mushroom':'キノコ系',
+  };
   function resolveIcon(kind, color, iconMap) {
     if (!kind) return null;
     const candidates = iconMap[`${kind}:${color}`] || [];
+    if (candidates.length === 0) return KIND_JA[kind] ? `${KIND_JA[kind]}` : null;
     if (candidates.length === 1) return candidates[0];
-    if (candidates.length <= 3) return candidates.join(' or ');
-    return `[${kind}系]`;
+    if (candidates.length <= 3) return candidates.join('/');
+    return KIND_JA[kind] || `[${kind}系]`;
   }
 
   const OCR_SCHEMA = {type:'OBJECT',properties:{
