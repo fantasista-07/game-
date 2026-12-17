@@ -659,37 +659,35 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
     await processFiles(files);
   });
 
-  // 貼り付けボタン（iPhone対応: navigator.clipboard.read() を使用）
-  document.getElementById('game-bounty-paste-btn').addEventListener('click', async () => {
-    if (!navigator.clipboard?.read) {
-      statusEl.textContent = 'このブラウザはクリップボード読み取りに対応していません。スクショ選択をお使いください。';
-      setTimeout(() => { statusEl.textContent = ''; }, 4000);
-      return;
-    }
-    try {
-      const clipItems = await navigator.clipboard.read();
-      const files = [];
-      for (const item of clipItems) {
-        for (const type of item.types) {
-          if (type.startsWith('image/')) {
-            const blob = await item.getType(type);
-            files.push(new File([blob], `paste.${type.split('/')[1]}`, {type}));
-          }
-        }
-      }
-      if (!files.length) {
-        const allTypes = clipItems.flatMap(i => [...i.types]).join(', ');
-        statusEl.textContent = `画像が見つかりません（検出型: ${allTypes || 'なし'}）`;
-        setTimeout(() => { statusEl.textContent = ''; }, 6000);
+  // 貼り付けボタン: オーバーレイを表示してペーストを受け付ける（iPhone長押し・PC Cmd+V 両対応）
+  document.getElementById('game-bounty-paste-btn').addEventListener('click', () => {
+    if (document.getElementById('paste-overlay')) return;
+    const overlay = document.createElement('div');
+    overlay.id = 'paste-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;';
+    const box = document.createElement('div');
+    box.contentEditable = 'true';
+    box.style.cssText = 'width:min(320px,90vw);padding:1.5rem 1.2rem;background:#fff;border:2.5px dashed #2a7a50;border-radius:1.2rem;text-align:center;font-size:.95rem;color:#2a7a50;outline:none;line-height:1.6;';
+    box.innerHTML = '<strong>ここをタップして長押し→「ペースト」</strong><br><small style="color:#62796f">（PCはここをクリック後 Cmd+V）</small>';
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    box.focus();
+
+    box.addEventListener('paste', async e => {
+      e.preventDefault();
+      overlay.remove();
+      const items = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/'));
+      if (!items.length) {
+        statusEl.textContent = 'クリップボードに画像がありませんでした。';
+        setTimeout(() => { statusEl.textContent = ''; }, 3000);
         return;
       }
-      statusEl.textContent = `クリップボードから${files.length}枚取得…`;
+      const files = items.map(i => i.getAsFile()).filter(Boolean);
+      statusEl.textContent = `${files.length}枚取得中…`;
       await processFiles(files);
-    } catch (e) {
-      console.error('[paste-btn]', e);
-      statusEl.textContent = `クリップボードエラー: ${e.message}`;
-      setTimeout(() => { statusEl.textContent = ''; }, 5000);
-    }
+    });
+
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
   });
 
   window._renderGameBountyCards = renderCards;
