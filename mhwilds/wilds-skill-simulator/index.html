@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [v90]</title>
+<title>ワイルズ 装備シミュレーター [v91]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -103,7 +103,7 @@ thead { background: #e5eee7; }
 <script defer src="src/matchups.js"></script>
 <script defer src="src/build-search.js?v=3"></script>
 <script defer src="src/charm-ocr.js?v=2"></script>
-<script defer src="src/jewel-ocr.js?v=49"></script>
+<script defer src="src/jewel-ocr.js?v=50"></script>
 <script defer src="data/weapon-unlocks.js?v=2"></script>
 <script defer src="data/unlocks.js?v=6"></script>
 <script defer src="src/unlocks.js?v=4"></script>
@@ -120,9 +120,10 @@ thead { background: #e5eee7; }
 <script defer src="src/monster-list.js?v=3"></script>
 <script defer src="src/navigation.js?v=2"></script>
 <script defer src="src/weapon-recipes.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v90]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v91]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">装備検索</a>
 <a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
@@ -395,6 +396,11 @@ thead { background: #e5eee7; }
 </details>
 <button type="button" id="jewel-ocr-notify" hidden>完了通知を有効にする</button>
 <p id="jewel-ocr-notify-status" role="status" hidden></p>
+<dialog id="jewel-ocr-complete" aria-labelledby="jewel-ocr-complete-title">
+<h2 id="jewel-ocr-complete-title">装飾品OCRが完了しました</h2>
+<p id="jewel-ocr-complete-summary"></p>
+<form method="dialog"><button>確認する</button></form>
+</dialog>
 <p id="jewel-ocr-progress" role="status" aria-atomic="true" hidden></p>
 <progress id="jewel-ocr-progress-bar" aria-label="装飾品OCRの進捗" hidden></progress>
 <p id="jewel-ocr-status" role="status"></p>

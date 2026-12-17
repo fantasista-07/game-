@@ -1,7 +1,7 @@
 'use strict';
 
 window.wildsJewelOcr = (() => {
-  const VERSION = 45;
+  const VERSION = 46;
   const normalize = value => value.normalize('NFKC').replace(/【/g, '[').replace(/】/g, ']').replace(/\s/g, '');
 
   function parse(text, jewels, {allowNoBracket = true} = {}) {
@@ -709,21 +709,55 @@ window.wildsJewelOcr = (() => {
     const progressBar = get('jewel-ocr-progress-bar');
     const notify = get('jewel-ocr-notify');
     const notifyStatus = get('jewel-ocr-notify-status');
-    if (typeof window.Notification === 'function' && Notification.permission === 'default') {
-      notify.hidden = false;
-      notify.addEventListener('click', async () => {
-        try {
-          const permission = await Notification.requestPermission();
-          notify.hidden = permission !== 'default';
-          notifyStatus.hidden = false;
-          notifyStatus.textContent = permission === 'granted' ? '完了通知を有効にしました。' :
-            'OCR完了時はこの画面に結果を表示します。';
-        } catch {
-          notifyStatus.hidden = false;
-          notifyStatus.textContent = 'OCR完了時はこの画面に結果を表示します。';
-        }
-      });
+    const hasNotifications = typeof window.Notification === 'function';
+    const complete = get('jewel-ocr-complete');
+    function updateNotificationStatus() {
+      const permission = hasNotifications ? window.Notification.permission : 'unsupported';
+      notify.hidden = permission !== 'default';
+      notifyStatus.hidden = permission === 'default';
+      notifyStatus.textContent = permission === 'granted' ? '端末通知の許可済み' :
+        permission === 'denied' ? '端末通知がブロックされています。完了は画面内に表示します。' :
+          '完了は画面内に表示します。iPhoneで端末通知を使う場合は、ホーム画面に追加して開いてください。';
     }
+
+    async function sendNotification(title, body) {
+      try {
+        if (navigator.serviceWorker) {
+          const registration = await navigator.serviceWorker.register('./ocr-notifications-sw.js');
+          if (registration.active) {
+            await registration.showNotification(title, {body});
+            return true;
+          }
+          const ready = await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise(resolve => setTimeout(() => resolve(null), 3000)),
+          ]);
+          if (ready?.active) {
+            await ready.showNotification(title, {body});
+            return true;
+          }
+        }
+        new window.Notification(title, {body});
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    updateNotificationStatus();
+    notify.addEventListener('click', async () => {
+      try {
+        await window.Notification.requestPermission();
+        updateNotificationStatus();
+        if (window.Notification.permission === 'granted') {
+          const sent = await sendNotification('装飾品OCRの通知テスト', 'OCRの完了時にも通知します。');
+          if (!sent) notifyStatus.textContent = '端末通知を送れませんでした。完了は画面内に表示します。';
+        }
+      } catch {
+        notifyStatus.hidden = false;
+        notifyStatus.textContent = '端末通知を設定できませんでした。完了は画面内に表示します。';
+      }
+    });
 
     paste.addEventListener('beforeinput', event => event.preventDefault());
     paste.addEventListener('paste', event => {
@@ -842,8 +876,11 @@ window.wildsJewelOcr = (() => {
         }
         if (fileButton) fileButton.disabled = false;
         updateDraft();
-        if (typeof window.Notification === 'function' && Notification.permission === 'granted') {
-          try { new Notification('装飾品OCRが完了しました', {body: summary}); } catch {}
+        get('jewel-ocr-complete-summary').textContent = summary;
+        if (!complete.open) complete.showModal();
+        if (hasNotifications && window.Notification.permission === 'granted') {
+          const sent = await sendNotification('装飾品OCRが完了しました', summary);
+          if (!sent) notifyStatus.textContent = '端末通知を送れませんでした。';
         }
       }
     }

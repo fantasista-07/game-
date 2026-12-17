@@ -1,0 +1,7 @@
+{
+  "name": "ワイルズ 装備シミュレーター",
+  "short_name": "ワイルズ装備",
+  "start_url": "./#owned-jewels",
+  "scope": "./",
+  "display": "standalone"
+}
