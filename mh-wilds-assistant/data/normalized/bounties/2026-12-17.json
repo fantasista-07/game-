@@ -47,7 +47,12 @@
           "condition_text": "上位のアルシュベルドを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "竜都の跡形",
+          "count": 3
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihqkghup5g5kqusuu4cppv47ucoa4hfijfvhsab3jxlvnwsibetxi@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigc3kzuqdyjtikmqjqyd5h6ufd3daxacvpyltzdwtq7ptrsmf66ji@jpeg",
@@ -109,7 +114,12 @@
           "condition_text": "上位のジン·ダハドを 1頭討伐する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "報酬アイテム名なし",
+          "count": 0
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihdjektblafg644zs3kt5ukhizntgkijrwfodtekxjkm33xuu6toe@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifz4kyeymioh3v5frguijjj7gugt5ip4hegc2c5zpckjdrpmmjbjm@jpeg",
@@ -233,7 +243,56 @@
           "condition_text": "上位のタマミツネを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "緋の森のクエスト",
+          "count": 3
+        },
+        {
+          "item": "イベントクエスト",
+          "count": 1
+        },
+        {
+          "item": "上位のドシャグマ",
+          "count": 1
+        },
+        {
+          "item": "上位のタマミツネ",
+          "count": 1
+        },
+        {
+          "item": "★9ランク以上のクエスト",
+          "count": 1
+        },
+        {
+          "item": "闘技大会クエスト",
+          "count": 1
+        },
+        {
+          "item": "釣り竿で環境生物（魚）",
+          "count": 3
+        },
+        {
+          "item": "ウェイト20以上のキレアジ",
+          "count": 1
+        },
+        {
+          "item": "大食いマグロ",
+          "count": 1
+        },
+        {
+          "item": "光る環境生物",
+          "count": 1
+        },
+        {
+          "item": "脚が10本以下の環境生物",
+          "count": 1
+        },
+        {
+          "item": "キザシャンマ",
+          "count": 1
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidaof7jwssmohzloulxl6la53ogssawaoin57rvojeoa4vkdlyrum@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreif44kqpslg6fuclzxcjz5k4avcyp6anyhbbgxovior5j4543djx2i@jpeg",
@@ -287,7 +346,7 @@
           "condition_text": "上位のレ·ダウを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreig5sd3rn5yinj7vkc4ldu3wzysk37cca64zfitfiufe6f5p2s5h6i@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifktdxlyim5pl4bojrnofxo4ygwoqz4ptw4iboaxhegxssv3ip63i@jpeg",
@@ -349,7 +408,12 @@
           "condition_text": "上位のアルシュベルドを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "竜都の跡形",
+          "count": 3
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreig7yqv3qrpdak7mngmu5nz2jir2uhte2rhoxe4vwdr7oennnl3wdi@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigwdkg5ulvrb3orpgixfveostudxq3tpu3d4o4wgjlizdgoq4w3gi@jpeg",
@@ -403,7 +467,7 @@
           "condition_text": "上位のゴア·マガラを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreid7v5kjuaatypwxuf6ennkr3l5imzcc4bggsbmaznaisx6hj2aebq@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigh2w3grirg6siv3ppn3u2jbavezwvcwrwab5pgihxlx4oz2yjsdq@jpeg",
@@ -465,7 +529,56 @@
           "condition_text": "上位のヌ·エグドラを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "油湧き谷のクエストを3回クリアする。",
+          "count": 3
+        },
+        {
+          "item": "イベントクエストを1回クリアする。",
+          "count": 1
+        },
+        {
+          "item": "上位のアジャラカンを1頭狩猟する。",
+          "count": 1
+        },
+        {
+          "item": "上位のヌ・エグドラを1頭狩猟する。",
+          "count": 1
+        },
+        {
+          "item": "★9ランク以上のクエストを1回クリアする。",
+          "count": 1
+        },
+        {
+          "item": "闘技大会クエストを1回クリアする。",
+          "count": 1
+        },
+        {
+          "item": "釣り竿で環境生物（魚）を3回釣る。",
+          "count": 3
+        },
+        {
+          "item": "ウェイト20以上のキレアジを1匹釣る。",
+          "count": 1
+        },
+        {
+          "item": "大食いマグロを1匹釣る。",
+          "count": 1
+        },
+        {
+          "item": "光る環境生物を1匹捕獲する。",
+          "count": 1
+        },
+        {
+          "item": "脚が10本以下の環境生物を1匹捕獲する。",
+          "count": 1
+        },
+        {
+          "item": "キザシヤンマを1匹捕獲する。",
+          "count": 1
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifslaxulujcij7jw2fgeqf3ggtnvok5ik75tiptnur2fjed7e22x4@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigevyo7tbiawusu3tcnyhhkygp6td3d5rm2q4h3co434bwvzmvd6e@jpeg",
@@ -527,7 +640,12 @@
           "condition_text": "上位のラギアクルスを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "ラギアクルス(歴戦の個体の調査)",
+          "count": 2
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieuqzdmop4ugkr7dsughq3sbdh6mssxlhvbnx5nr5uperrj56mcya@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidqv4q2s3ywct4kulp7uqwx4ecwmm5f7o3kmj4fmzhfzusf4ia7oe@jpeg",
@@ -589,7 +707,12 @@
           "condition_text": "上位のセルレギオスを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "金剛の卵",
+          "count": 1
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreid35s4niq2sln3kfovse5qgsubhh4dnb6xoaedezmb7yc76z4p3g4@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreic3ayuh5vy5bkdo53nkaeofwocdd4y2gmslfff5jz5wzvzjtvjuwi@jpeg",
@@ -651,7 +774,7 @@
           "condition_text": "上位のアルシュベルドを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidwmz44fyergha32cdynrl6azfqw4fkrfpa5kk3gej2nwu2u2qo7i@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihe4mypfjgd3qbfnok3yam27ywc26zvk7ldly6wc3tj7x53ok75ai@jpeg",
@@ -713,7 +836,16 @@
           "condition_text": "上位のジン·ダハドを 1頭討伐する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "蒼星の欠片",
+          "count": 5
+        },
+        {
+          "item": "白髭の剛毛",
+          "count": 3
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreibarcpytnmepsagnpbckoqpuihgqjpukn54h7z5qywvbnxrykehfa@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreibipb3j2bnwpcjwrygipomzvyywbjshgizqb7sleohgofpzntjzna@jpeg",
@@ -775,7 +907,7 @@
           "condition_text": "上位のヌ·エグドラを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifs6x3sossphrfyotoql5labf3cud6b6as7bbf24uvn3aqsvcyff4@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihsebralpyp3jazhg3dwzhwxq6m6fxj5vcv6isd2gibwnlmg5jabm@jpeg",
@@ -837,7 +969,7 @@
           "condition_text": "上位のウズ·トゥナを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieeb3sph5sqojezazryttgrztn77g2n6vqbvitnnym4vfxcux6mc4@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiffeowrm4tccxwyb53rck6f2q3tuvbck2n7kn5ntjwds6fqt64q7i@jpeg",
@@ -899,7 +1031,7 @@
           "condition_text": "上位のレ·ダウを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidlvh4vv75hgas26vwe6idw7lmhftuelf6ppphqipj3w7jshfpu2m@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreichizd3fdf4sb77emqeks3dftu5v2zz7g2ma4ulp22revrfpy5dxm@jpeg",
@@ -920,7 +1052,7 @@
       "schema_version": "1",
       "raw_text": "【今週のバウンティ】\nバウンティ終了まであと24時間！\n12/02の09:00までの内容となります。\n海竜種だとジン・ダハドも対象ですね♪\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
       "conditions": [],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": []
     },
     {
@@ -936,7 +1068,7 @@
       "schema_version": "1",
       "raw_text": "【今週のバウンティ】\nバウンティ終了まであと2日！\n12/02の09:00までの内容となります。\n指定モンスターはウズ・トゥナです\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
       "conditions": [],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": []
     },
     {
@@ -952,7 +1084,7 @@
       "schema_version": "1",
       "raw_text": "【今週のバウンティ】\nバウンティ終了まであと3日！\n12/02の09:00までの内容となります。\n緋の森だとラギアクルスも現れます。\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
       "conditions": [],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": []
     },
     {
@@ -968,7 +1100,7 @@
       "schema_version": "1",
       "raw_text": "【今週のバウンティ】\nバウンティ終了まであと4日！\n12/02の09:00までの内容となります。\n緋の森でタマミツネがおすすめ！\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
       "conditions": [],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": []
     },
     {
@@ -984,7 +1116,7 @@
       "schema_version": "1",
       "raw_text": "【今週のバウンティ】\nバウンティ終了まであと5日！\n12/02の09:00までの内容となります。\n緋の森だとタマミツネも現れます。\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
       "conditions": [],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": []
     },
     {
@@ -1000,7 +1132,7 @@
       "schema_version": "1",
       "raw_text": "【今週のバウンティ】\nバウンティ終了まであと6日！\n12/02の09:00までの内容となります。\n海竜種だとバーラハーラも対象ですね♪\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
       "conditions": [],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": []
     },
     {
@@ -1057,7 +1189,7 @@
           "condition_text": "トゥナ(歴戦の個体)を 5頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreih3544mnmgllmeypxlv45hefww5pium5wso32dd5guab6nuq22vku@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreic3jgjytchrdbpvoxnll2l2nwp22stblf2wfpicopkh2wnovc5y5u@jpeg",
@@ -1077,7 +1209,7 @@
       "schema_version": "1",
       "raw_text": "【今週のバウンティ】\nバウンティ終了まであと24時間！\n11/25の09:00までの内容となります。\n隔ての砂原でリオレイアがおすすめ！\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
       "conditions": [],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": []
     },
     {
@@ -1093,7 +1225,7 @@
       "schema_version": "1",
       "raw_text": "【今週のバウンティ】\nバウンティ終了まであと2日！\n11/25の09:00までの内容となります。\n隔ての砂原だとアルシュベルドも現れます。\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
       "conditions": [],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": []
     },
     {
@@ -1109,7 +1241,7 @@
       "schema_version": "1",
       "raw_text": "【今週のバウンティ】\nバウンティ終了まであと3日！\n11/25の09:00までの内容となります。\n飛竜種だとアルシュベルドも対象ですね♪\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
       "conditions": [],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": []
     },
     {
@@ -1125,7 +1257,7 @@
       "schema_version": "1",
       "raw_text": "【今週のバウンティ】\nバウンティ終了まであと4日！\n11/25の09:00までの内容となります。\n隔ての砂原でセルレギオスがおすすめ！\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
       "conditions": [],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": []
     },
     {
@@ -1141,7 +1273,7 @@
       "schema_version": "1",
       "raw_text": "【今週のバウンティ】\nバウンティ終了まであと5日！\n11/25の09:00までの内容となります。\n隔ての砂原だとケマトリスも現れます。\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
       "conditions": [],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": []
     },
     {
@@ -1157,7 +1289,7 @@
       "schema_version": "1",
       "raw_text": "【今週のバウンティ】\nバウンティ終了まであと6日！\n11/25の09:00までの内容となります。\n指定モンスターはレ・ダウです\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
       "conditions": [],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": []
     },
     {
@@ -1214,7 +1346,7 @@
           "condition_text": "·ダウ(歴戦の個体)を 5頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigy7bopu6gv6mmam4ixihw3p75ejjwdnczcrmmoezmirokebcdnqy@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihyclwuml3cqry5gprksevy37j5fueoyvcpw7xeb7fwphl2pq52ca@jpeg",
