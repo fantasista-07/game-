@@ -182,8 +182,9 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 <div id="bounty-info"><p class="info-loading">バウンティ情報を読み込み中…</p></div>
 <div id="game-bounty-cards"></div>
 <div class="game-bounty-upload-area">
-  <label for="game-bounty-file-input" class="game-bounty-upload-btn">📷 スクショ選択 or ペースト（Cmd+V）</label>
+  <label for="game-bounty-file-input" class="game-bounty-upload-btn">📷 スクショ選択</label>
   <input type="file" id="game-bounty-file-input" accept="image/*" multiple style="display:none">
+  <button id="game-bounty-paste-btn" class="game-bounty-upload-btn">📋 貼り付け</button>
   <span id="game-bounty-ocr-status"></span>
 </div>
 <div class="event-placeholder"><p class="info-placeholder">イベクエ情報：準備中</p></div>
@@ -656,6 +657,37 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
     const files = items.map(i => i.getAsFile()).filter(Boolean);
     statusEl.textContent = `クリップボードから${files.length}枚取得…`;
     await processFiles(files);
+  });
+
+  // 貼り付けボタン（iPhone対応: navigator.clipboard.read() を使用）
+  document.getElementById('game-bounty-paste-btn').addEventListener('click', async () => {
+    if (!navigator.clipboard?.read) {
+      statusEl.textContent = 'このブラウザはクリップボード読み取りに対応していません。スクショ選択をお使いください。';
+      setTimeout(() => { statusEl.textContent = ''; }, 4000);
+      return;
+    }
+    try {
+      const clipItems = await navigator.clipboard.read();
+      const files = [];
+      for (const item of clipItems) {
+        for (const type of item.types) {
+          if (type.startsWith('image/')) {
+            const blob = await item.getType(type);
+            files.push(new File([blob], `paste.${type.split('/')[1]}`, {type}));
+          }
+        }
+      }
+      if (!files.length) {
+        statusEl.textContent = 'クリップボードに画像がありません。';
+        setTimeout(() => { statusEl.textContent = ''; }, 3000);
+        return;
+      }
+      statusEl.textContent = `クリップボードから${files.length}枚取得…`;
+      await processFiles(files);
+    } catch (e) {
+      statusEl.textContent = 'クリップボードへのアクセスが拒否されました。';
+      setTimeout(() => { statusEl.textContent = ''; }, 3000);
+    }
   });
 
   window._renderGameBountyCards = renderCards;
