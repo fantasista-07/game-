@@ -85,6 +85,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 .bounty-condition:first-child { border-top: none; }
 .bounty-label { display: flex; align-items: flex-start; gap: .5rem; padding: 0; cursor: pointer; flex: 1; }
 .bounty-check { flex-shrink: 0; width: 1.1rem; height: 1.1rem; margin-top: .1rem; accent-color: var(--accent); cursor: pointer; }
+.bounty-rewards-inline { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; flex-shrink: 0; }
 .bounty-skip { flex-shrink: 0; align-self: flex-start; font-size: .75rem; background: transparent; border: 1px solid var(--muted); border-radius: .4rem; color: var(--muted); cursor: pointer; padding: .1rem .4rem; line-height: 1.4; margin-left: .4rem; font: inherit; }
 .bounty-skip:hover { border-color: #b05020; color: #b05020; }
 .bounty-condition.skipped { opacity: .4; }
@@ -115,6 +116,9 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 .game-bounty-del { font-size: .7rem; background: transparent; border: 1px solid #c8d4d0; border-radius: .3rem; color: #8a9e98; cursor: pointer; padding: .1rem .35rem; flex-shrink: 0; }
 .game-bounty-reward { font-size: .75rem; color: #1a3828; background: #e8f2ed; border: 1px solid #b8d4c8; border-radius: .3rem; padding: .1rem .35rem; white-space: nowrap; flex-shrink: 0; }
 .event-placeholder { background: var(--surface-2); border: 1px solid var(--border); border-radius: .85rem; padding: .75rem .85rem; }
+.info-card.is-expired { opacity: .65; }
+.bounty-expired-notice { font-size: .8rem; color: #b05020; background: #fdf0ea; border: 1px solid #e8c4a8; border-radius: .5rem; padding: .3rem .65rem; margin: .2rem 0 .4rem; }
+#event-quest-cards { margin-top: .5rem; }
 .checklist-sync-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .5rem 0 .2rem; border-top: 1px solid var(--border); margin-top: .5rem; font-size: .82rem; }
 .checklist-sync-bar button { font-size: .78rem; padding: .2rem .55rem; }
 #checklist-sync-status { color: var(--muted); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -187,7 +191,16 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
   <button id="game-bounty-paste-btn" class="game-bounty-upload-btn">📋 貼り付け</button>
   <span id="game-bounty-ocr-status"></span>
 </div>
-<div class="event-placeholder"><p class="info-placeholder">イベクエ情報：準備中</p></div>
+<div id="event-quest-section">
+  <h3 style="font-size:.95rem;margin:.8rem 0 .3rem;color:var(--accent);">イベントクエスト</h3>
+  <div id="event-quest-cards"></div>
+  <div class="game-bounty-upload-area">
+    <label for="event-quest-file-input" class="game-bounty-upload-btn">📷 スクショ選択</label>
+    <input type="file" id="event-quest-file-input" accept="image/*" multiple style="display:none">
+    <button id="event-quest-paste-btn" class="game-bounty-upload-btn">📋 貼り付け</button>
+    <span id="event-quest-ocr-status"></span>
+  </div>
+</div>
 </section>
 
 <section id="start" data-card-id="start" class="full-width"><h2>上位に入ったら｜一度やればOK<button class="section-toggle" aria-label="折りたたむ" aria-expanded="true">▾</button></h2><div class="section-body"><ul>
@@ -469,19 +482,51 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
   const fileInput = document.getElementById('game-bounty-file-input');
   const statusEl = document.getElementById('game-bounty-ocr-status');
 
+  let _iconMap = null;
+  async function getIconMap() {
+    if (_iconMap) return _iconMap;
+    try {
+      const r = await fetch('https://wilds.mhdb.io/ja/items');
+      const items = await r.json();
+      const map = {};
+      for (const item of items) {
+        const k = item.icon?.kind, c = item.icon?.color;
+        if (k && c) { const key = `${k}:${c}`; (map[key] = map[key] || []).push(item.name); }
+      }
+      _iconMap = map;
+    } catch { _iconMap = {}; }
+    return _iconMap;
+  }
+
+  function resolveIcon(kind, color, iconMap) {
+    if (!kind) return null;
+    const candidates = iconMap[`${kind}:${color}`] || [];
+    if (candidates.length === 1) return candidates[0];
+    if (candidates.length <= 3) return candidates.join(' or ');
+    return `[${kind}系]`;
+  }
+
   const OCR_SCHEMA = {type:'OBJECT',properties:{
     category:{type:'STRING'},
     remaining_time:{type:'STRING'},
     conditions:{type:'ARRAY',items:{type:'OBJECT',properties:{
       text:{type:'STRING'},pts:{type:'INTEGER'},
-      reward_item:{type:'STRING'},reward_count:{type:'INTEGER'}
+      rewards:{type:'ARRAY',items:{type:'OBJECT',properties:{
+        icon_kind:{type:'STRING'},
+        icon_color:{type:'STRING'},
+        count:{type:'INTEGER'},
+        text_name:{type:'STRING'}
+      },required:['icon_kind','icon_color','count']}}
     },required:['text','pts']}}
   },required:['category','conditions']};
 
   const OCR_PROMPT = 'モンスターハンターワイルズの配信バウンティ画面のスクリーンショットです。'
-    + 'カテゴリ名（調査協力：〇〇）、残り期間、各条件のテキスト・pts・'
-    + '右パネルに表示されているアイテム名と個数を抽出してください。'
-    + '右パネルにアイテムが表示されていない条件はreward_itemを省略してください。';
+    + 'カテゴリ名（調査協力：〇〇）、残り期間、各条件のテキスト・ptsを抽出し、'
+    + '右パネルの各スロットについてicon_kind・icon_color・countを識別してください。'
+    + 'icon_kindの例: armor-sphere, certificate, ore, monster-part, consumable, fish, bug。'
+    + 'icon_colorの例: orange, blue, purple, red, green, yellow, white, gray, pink。'
+    + 'アイテム名がテキストで読める場合はtext_nameに記入し、読めない場合は省略してください。'
+    + '報酬スロットが空のマスは含めないでください。';
 
   function parseExpiry(remaining) {
     const d = (remaining.match(/(\d+)日/) || [0,0])[1]|0;
@@ -597,23 +642,32 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
       ? `<span class="game-bounty-expires${expiry.expired?' expired':''}">${expiry.text}</span>`
       : '';
     const condHtml = (data.conditions||[]).map((c,i) => {
-      const reward = c.reward_item ? `<span class="game-bounty-reward">${c.reward_item}${c.reward_count>1?` ×${c.reward_count}`:''}</span>` : '';
+      // 新形式（rewards配列）と旧形式（reward_item単体）の両方に対応
+      const rewardList = c.rewards?.length ? c.rewards
+        : c.reward_item ? [{name: c.reward_item, count: c.reward_count || 1}] : [];
+      const rewardsHtml = rewardList.map(r =>
+        `<span class="game-bounty-reward">${r.name || r.icon_kind || '?'}${(r.count||1)>1?` ×${r.count}`:''}</span>`
+      ).join('');
       return `<li class="bounty-condition" data-idx="${i}">
         <label class="bounty-label">
           <input type="checkbox" class="bounty-check">
           <span class="bounty-ctext">${c.text}</span>
         </label>
-        ${reward}
+        <div class="bounty-rewards-inline">${rewardsHtml}</div>
         <button class="bounty-skip" title="スキップ">－</button>
       </li>`;
     }).join('');
-    return `<div class="info-card game-bounty-card" data-category="${cat}">
+    const expiredBanner = expiry?.expired
+      ? `<p class="bounty-expired-notice">期限切れ — 新しいスクショを撮って更新してください</p>`
+      : '';
+    return `<div class="info-card game-bounty-card${expiry?.expired?' is-expired':''}" data-category="${cat}">
       <div class="game-bounty-card-header">
         <span class="game-bounty-category">${cat}</span>
         ${expiryHtml}
         <button class="game-bounty-del" title="削除">✕</button>
       </div>
       <span class="bounty-meta">OCR取得: ${capturedDate}</span>
+      ${expiredBanner}
       <ul class="bounty-conditions">${condHtml}</ul>
     </div>`;
   }
@@ -626,6 +680,9 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
     // 通知許可を事前に取得
     if (Notification.permission === 'default') Notification.requestPermission();
 
+    statusEl.textContent = 'アイテムDBを取得中…';
+    const iconMap = await getIconMap();
+
     let done = 0, errors = 0;
     for (const file of files) {
       const idx = done + errors + 1;
@@ -633,6 +690,12 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
       try {
         const result = await ocrFile(file, geminiKey);
         if (result?.category) {
+          // icon kind+color → アイテム名に解決
+          for (const cond of result.conditions || []) {
+            for (const r of cond.rewards || []) {
+              r.name = r.text_name || resolveIcon(r.icon_kind, r.icon_color, iconMap) || `[${r.icon_kind}:${r.icon_color}]`;
+            }
+          }
           try { localStorage.setItem(DATA_PFX + result.category, JSON.stringify(result)); } catch {}
           done++;
           statusEl.textContent = `✅ ${idx} / ${files.length}：${result.category} 取得`;
@@ -709,8 +772,134 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
     overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
   });
 
+  // 期限切れ前通知
+  const WARNED_PFX = 'wilds-game-bounty-warned:';
+  function checkExpiryAlerts() {
+    if (Notification.permission !== 'granted') return;
+    const now = Date.now();
+    const WARN_WINDOW = 2 * 3600 * 1000; // 2時間前から警告
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(DATA_PFX)) continue;
+      const cat = key.slice(DATA_PFX.length);
+      const data = loadData(cat);
+      if (!data?.valid_until) continue;
+      const expiresAt = new Date(data.valid_until).getTime();
+      const timeLeft = expiresAt - now;
+      if (timeLeft <= 0 || timeLeft > WARN_WINDOW) continue;
+      const warnKey = WARNED_PFX + data.valid_until + ':' + cat;
+      if (localStorage.getItem(warnKey)) continue;
+      const checks = loadChecks(cat);
+      const skips = loadSkips(cat);
+      const incomplete = (data.conditions || []).filter((_, j) => !checks.includes(j) && !skips.includes(j)).length;
+      if (incomplete > 0) {
+        const h = Math.floor(timeLeft / 3600000);
+        const m = Math.floor((timeLeft % 3600000) / 60000);
+        const tStr = h > 0 ? `${h}時間${m}分` : `${m}分`;
+        new Notification(`⏰ バウンティ期限まで${tStr}`, { body: `${cat}：未達成 ${incomplete}件` });
+      }
+      try { localStorage.setItem(warnKey, '1'); } catch {}
+    }
+  }
+  setInterval(checkExpiryAlerts, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkExpiryAlerts(); });
+
   window._renderGameBountyCards = renderCards;
   renderCards();
+})();
+</script>
+<script>
+(function eventQuestOcr() {
+  const EQ_PFX = 'wilds-event-quest:';
+  const cardsEl = document.getElementById('event-quest-cards');
+  const fileInput = document.getElementById('event-quest-file-input');
+  const statusEl = document.getElementById('event-quest-ocr-status');
+
+  const EQ_SCHEMA = {type:'OBJECT',properties:{
+    quest_name:{type:'STRING'},valid_until:{type:'STRING'},difficulty:{type:'STRING'},
+    rewards:{type:'ARRAY',items:{type:'OBJECT',properties:{name:{type:'STRING'},count:{type:'INTEGER'}},required:['name','count']}}
+  },required:['quest_name']};
+
+  const EQ_PROMPT = 'モンスターハンターワイルズのイベントクエスト画面のスクリーンショットです。'
+    + 'クエスト名、開催期限（valid_until）、難易度、報酬アイテムと個数を抽出してください。';
+
+  async function ocrEqFile(file, apiKey) {
+    const b64 = await new Promise((res,rej) => { const rd=new FileReader(); rd.onload=e=>res(e.target.result.split(',')[1]); rd.onerror=rej; rd.readAsDataURL(file); });
+    const model = localStorage.getItem('geminiModel') || 'gemini-3.5-flash-lite';
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        contents:[{parts:[{inlineData:{mimeType:file.type||'image/jpeg',data:b64}},{text:EQ_PROMPT}]}],
+        generationConfig:{responseMimeType:'application/json',responseSchema:EQ_SCHEMA}})});
+    if (!r.ok) { const e=await r.json().catch(()=>({})); throw new Error(`Gemini ${r.status}: ${e?.error?.message??r.statusText}`); }
+    const data=await r.json(); const text=data.candidates?.[0]?.content?.parts?.[0]?.text;
+    return text ? JSON.parse(text) : null;
+  }
+
+  function renderEqCards() {
+    const keys = Object.keys(localStorage).filter(k => k.startsWith(EQ_PFX));
+    if (!keys.length) { cardsEl.innerHTML = ''; return; }
+    cardsEl.innerHTML = keys.map(k => {
+      const data = JSON.parse(localStorage.getItem(k)||'{}');
+      const rewardsHtml = (data.rewards||[]).map(r=>`<span class="game-bounty-reward">${r.name}${r.count>1?` ×${r.count}`:''}</span>`).join('');
+      return `<div class="info-card" data-key="${k}">
+        <div class="game-bounty-card-header">
+          <span class="game-bounty-category">${data.quest_name||k.slice(EQ_PFX.length)}</span>
+          ${data.valid_until?`<span class="game-bounty-expires">${data.valid_until}まで</span>`:''}
+          ${data.difficulty?`<span class="ctype">${data.difficulty}</span>`:''}
+          <button class="game-bounty-del" title="削除">✕</button>
+        </div>
+        ${rewardsHtml?`<div class="bounty-rewards">${rewardsHtml}</div>`:''}
+      </div>`;
+    }).join('');
+    cardsEl.querySelectorAll('.game-bounty-del').forEach(btn => {
+      const key=btn.closest('[data-key]')?.dataset.key;
+      btn.addEventListener('click',()=>{ if(!key||!confirm('削除しますか？')) return; localStorage.removeItem(key); renderEqCards(); });
+    });
+  }
+
+  async function processEqFiles(files) {
+    const geminiKey = localStorage.getItem('geminiApiKey');
+    if (!geminiKey) { alert('Gemini APIキーが設定されていません'); return; }
+    if (Notification.permission==='default') Notification.requestPermission();
+    let done=0, errors=0;
+    for (const file of files) {
+      const idx=done+errors+1;
+      statusEl.textContent=`📡 解析中… ${idx} / ${files.length} 枚目`;
+      try {
+        const result=await ocrEqFile(file,geminiKey);
+        if (result?.quest_name) {
+          result.captured_at=new Date().toISOString();
+          try { localStorage.setItem(EQ_PFX+result.quest_name,JSON.stringify(result)); } catch {}
+          done++; statusEl.textContent=`✅ ${idx} / ${files.length}：${result.quest_name}`;
+        } else { errors++; statusEl.textContent=`⚠️ ${idx} / ${files.length}：取得失敗`; }
+      } catch(err) { console.error('[EqOCR]',err); errors++; statusEl.textContent=`❌ ${idx} / ${files.length}：エラー`; }
+    }
+    renderEqCards();
+    const summary=errors?`${done}枚完了・${errors}枚エラー`:`${done}枚完了`;
+    statusEl.textContent=summary;
+    setTimeout(()=>{ statusEl.textContent=''; },4000);
+    if (Notification.permission==='granted') new Notification('イベクエOCR完了',{body:summary});
+  }
+
+  fileInput.addEventListener('change',async e=>{ const files=[...e.target.files]; fileInput.value=''; await processEqFiles(files); });
+
+  document.getElementById('event-quest-paste-btn').addEventListener('click',()=>{
+    if (document.getElementById('eq-paste-overlay')) return;
+    const overlay=document.createElement('div'); overlay.id='eq-paste-overlay';
+    overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;';
+    const box=document.createElement('div'); box.contentEditable='true';
+    box.style.cssText='width:min(320px,90vw);padding:1.5rem 1.2rem;background:#fff;border:2.5px dashed #2a7a50;border-radius:1.2rem;text-align:center;font-size:.95rem;color:#2a7a50;outline:none;line-height:1.6;';
+    box.innerHTML='<strong>ここをタップして長押し→「ペースト」</strong><br><small style="color:#62796f">（PCはここをクリック後 Cmd+V）</small>';
+    overlay.appendChild(box); document.body.appendChild(overlay); box.focus();
+    box.addEventListener('paste',async e=>{ e.preventDefault(); overlay.remove();
+      const items=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));
+      if (!items.length) { statusEl.textContent='クリップボードに画像がありません'; return; }
+      await processEqFiles(items.map(i=>i.getAsFile()).filter(Boolean));
+    });
+    overlay.addEventListener('click',e=>{ if(e.target===overlay) overlay.remove(); });
+  });
+
+  renderEqCards();
 })();
 </script>
 <script>
