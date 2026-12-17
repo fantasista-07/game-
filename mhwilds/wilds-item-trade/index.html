@@ -33,10 +33,14 @@ main > section, main > details { margin-bottom: 1.5rem; }
 .featured-grid h4, .featured-grid p { margin: 0 0 .45rem; }
 .featured-grid ul { margin: 0 0 .65rem; padding-left: 1.35rem; }
 .featured-grid li + li { margin-top: .45rem; }
+.material-progress { display: flex; align-items: end; gap: .75rem; margin: .65rem 0; }
+.material-progress input { width: 6rem; }
+.material-progress output { font-weight: bold; padding-bottom: .45rem; }
+.material-progress output[data-complete] { color: #1d6041; }
 </style>
 <script defer src="../wilds-material-notebook/data/catalog.js"></script>
-<script defer src="../wilds-material-notebook/data/rest-conditions.js?v=14"></script>
-<script defer src="trade.js?v=2"></script>
+<script defer src="../wilds-material-notebook/data/rest-conditions.js?v=18"></script>
+<script defer src="trade.js?v=3"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -53,12 +57,18 @@ main > section, main > details { margin-bottom: 1.5rem; }
 
 <section aria-labelledby="featured">
 <h2 id="featured">優先して確保したい交換品</h2>
-<h3>採取装備の素材</h3>
-<p>各カードに、防具1部位を作るのに必要な交換素材の個数と、渡す特産品の探し方を掲載しています。</p>
+<h3 id="gathering-materials">採取装備の素材</h3>
+<p>各カードの所持数を入力すると、防具1部位の生産にあと何個必要か表示します。所持数はこのブラウザーに保存されます。</p>
 <div class="featured-grid">
 <article>
 <h4>アズズのなめし革</h4>
 <p>アズズパンツα（脚）に <strong>1個</strong></p>
+<div class="material-progress" data-material="560" data-required="1">
+<label for="owned-560">所持数
+<input id="owned-560" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="アズズのなめし革の所持数">
+</label>
+<output for="owned-560">あと1個</output>
+</div>
 <ul>
 <li><a href="../wilds-material-notebook/?item=220">上質なアンティマ石</a>をドガードに×1。油涌き谷の「骸晶化した鉱物」から低確率で採取。</li>
 <li><a href="../wilds-material-notebook/?item=231">リュウヌ玉石</a>をヤブランに×1。隔ての砂原・油涌き谷・竜都の跡形。豊穣期に活性化した「乳白色の玉石」から採取。 <a href="https://gamewith.jp/mhwilds/488858">採取場所</a></li>
@@ -68,6 +78,12 @@ main > section, main > details { margin-bottom: 1.5rem; }
 <article>
 <h4>シルドコットン</h4>
 <p>シルドフードα（頭）に <strong>2個</strong></p>
+<div class="material-progress" data-material="562" data-required="2">
+<label for="owned-562">所持数
+<input id="owned-562" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="シルドコットンの所持数">
+</label>
+<output for="owned-562">あと2個</output>
+</div>
 <ul>
 <li><a href="../wilds-material-notebook/?item=227">超熟リュウトホオズキ</a>をレンに×1。竜都の跡形の「不思議な果物」から低確率で採取。</li>
 </ul>
@@ -76,14 +92,27 @@ main > section, main > details { margin-bottom: 1.5rem; }
 <article>
 <h4>ドスビスカス</h4>
 <p>メルホアトロンコα（胴）に <strong>1個</strong></p>
+<div class="material-progress" data-material="558" data-required="1">
+<label for="owned-558">所持数
+<input id="owned-558" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="ドスビスカスの所持数">
+</label>
+<output for="owned-558">あと1個</output>
+</div>
 <ul>
-<li><a href="../wilds-material-notebook/?item=240">化石の美色オパール</a>をレンに×3。隔ての砂原・油涌き谷。活性化した「きれいな化石」から採取。 <a href="https://gamewith.jp/mhwilds/488770">採取場所</a></li>
+<li><a href="../wilds-material-notebook/?item=240">化石の美色オパール</a>×1をレンに渡すとドスビスカス×1。隔ての砂原・油涌き谷の活性化した「きれいな化石」から採取。 <a href="https://gamewith.jp/mhwilds/488770">採取場所</a></li>
 </ul>
+<p><small>交換に必要なオパールは攻略サイト間で1個と3個の記載があります。交換時はゲーム内の表示を確認してください。 <a href="https://mh.mtwildwood.net/ja/wilds/shops/">1個の資料</a> · <a href="https://game8.jp/mhwilds/673544">3個の資料</a></small></p>
 <a href="?item=558&amp;direction=receive#trade-list">すべての交換ルートを見る</a>
 </article>
 <article>
 <h4>禍々しい布</h4>
 <p>デスギアナーベルα（腰）に <strong>1個</strong></p>
+<div class="material-progress" data-material="201" data-required="1">
+<label for="owned-201">所持数
+<input id="owned-201" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="禍々しい布の所持数">
+</label>
+<output for="owned-201">あと1個</output>
+</div>
 <ul>
 <li><a href="../wilds-material-notebook/?item=205">ドスヘダテアロエ</a>をキラマに×1。隔ての砂原の豊穣期。環境サマリーで「ドスヘダテアロエの出現」を確認。</li>
 </ul>

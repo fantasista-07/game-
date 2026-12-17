@@ -1,5 +1,36 @@
 'use strict';
 
+for (const tracker of document.querySelectorAll('[data-material][data-required]')) {
+    const input = tracker.querySelector('input');
+    const status = tracker.querySelector('output');
+    const required = Number(tracker.dataset.required);
+    const key = `wilds.gathering-materials.owned.${tracker.dataset.material}`;
+    try {
+        input.value = localStorage.getItem(key) ?? '0';
+    } catch {
+        // The tracker still works for this page visit if storage is unavailable.
+    }
+    const update = () => {
+        const owned = Number(input.value);
+        const valid = Number.isSafeInteger(owned) && owned >= 0;
+        const remaining = Math.max(0, required - (valid ? owned : 0));
+        status.textContent = remaining ? `あと${remaining}個` : '入手済み';
+        status.toggleAttribute('data-complete', remaining === 0);
+        return valid ? owned : 0;
+    };
+    update();
+    input.addEventListener('input', update);
+    input.addEventListener('change', () => {
+        const owned = update();
+        input.value = owned;
+        try {
+            localStorage.setItem(key, String(owned));
+        } catch {
+            // The entered quantity remains visible for this page visit.
+        }
+    });
+}
+
 const locations = {
     キラマ: '隔ての砂原・クナファ',
     キラメカン: '緋の森・モリバーのアジト',
