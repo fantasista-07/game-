@@ -1,0 +1,1369 @@
+{
+  "date": "2026-12-18",
+  "bounties": [
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n4u3fmkeyk2l",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n4u3fmkeyk2l",
+      "fetched_at": "2026-12-18T00:46:38.890295+09:00",
+      "published_at": "2026-12-17T08:40:19.741Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-17",
+      "valid_until": "2026-12-18T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/17の内容になります。(12/18の09:00まで)\nフィールドは隔ての砂原、モンスターはセルレギオスとケマトリスが指定されています。\n\n隔ての砂原のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のケマトリスを\n1頭狩猟する。\n\n上位のセルレギオスを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと27日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "隔ての砂原",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "隔ての砂原のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ケマトリス",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のケマトリスを 1頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "セルレギオス",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のセルレギオスを 1頭狩猟する"
+        }
+      ],
+      "rewards": [],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidy4ggahc5vkcrvxjyounzn4tj5otesxmibylb4uzda4ordnwe5dy@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifzuz7h7bp2utjmo3ihoxyyqrguu5v4vw33g4hiwaxwnarw6333g4@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifzpdobsfk57khanxrbwp4twg5sruh37bwkgtuztlzp62lnf57d4u@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiamnbynrblcsuzkjryuemmkdco7ct4dj4arhykqgay3j5ki45nyhm@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n4rlhcwsbk2h",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n4rlhcwsbk2h",
+      "fetched_at": "2026-12-18T00:46:38.890354+09:00",
+      "published_at": "2026-12-16T08:49:36.241Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-16",
+      "valid_until": "2026-12-17T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/16の内容になります。(12/17の09:00まで)\nフィールドは竜都の跡形、モンスターはアルシュベルドとランゴスタが指定されています。\n\n竜都の跡形のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のランゴスタを\n4匹討伐する。\n\n上位のアルシュベルドを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと28日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "竜都の跡形",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "竜都の跡形のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "アルシュベルド",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のアルシュベルドを 1頭狩猟する"
+        }
+      ],
+      "rewards": [
+        {
+          "item": "竜都の跡形のクエストを3回クリアする。",
+          "count": 3
+        },
+        {
+          "item": "イベントクエストを1回クリアする。",
+          "count": 1
+        },
+        {
+          "item": "上位のランゴスタを4匹討伐する。",
+          "count": 4
+        },
+        {
+          "item": "上位のアルシュベルドを1頭狩猟する。",
+          "count": 1
+        },
+        {
+          "item": "★9ランク以上のクエストを1回クリアする。",
+          "count": 1
+        },
+        {
+          "item": "闘技大会クエストを1回クリアする。",
+          "count": 1
+        },
+        {
+          "item": "釣り竿で環境生物（魚）を3回釣る。",
+          "count": 3
+        },
+        {
+          "item": "ウェイト2以上の小金魚を1匹釣る。",
+          "count": 1
+        },
+        {
+          "item": "ドストレバリーパーチを1匹釣る。",
+          "count": 1
+        },
+        {
+          "item": "光らない環境生物を1匹捕獲する。",
+          "count": 1
+        },
+        {
+          "item": "脚が4本以上の環境生物を1匹捕獲する。",
+          "count": 1
+        },
+        {
+          "item": "ゴールデンヘラクレスを1匹捕獲する。",
+          "count": 1
+        }
+      ],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihqkghup5g5kqusuu4cppv47ucoa4hfijfvhsab3jxlvnwsibetxi@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigc3kzuqdyjtikmqjqyd5h6ufd3daxacvpyltzdwtq7ptrsmf66ji@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigky4dumt5q4cqidat4d3rr5mupg2xv4uiaen4w64qenaunnmkoaq@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreif7h2xziugxeljr6fnttk4b2zwbvnmeqmovx5zrlxpubzfs7f52km@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n4p36ifjv22t",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n4p36ifjv22t",
+      "fetched_at": "2026-12-18T00:46:38.890398+09:00",
+      "published_at": "2026-12-15T08:53:00.747Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-15",
+      "valid_until": "2026-12-16T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/15の内容になります。(12/16の09:00まで)\nフィールドは氷霧の断崖、モンスターはジン・ダハドとヒラバミが指定されています。\n\n氷霧の断崖のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のヒラバミを\n1頭狩猟する。\n\n上位のジン·ダハドを\n1頭討伐する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\nジン・ダハドで氷霧の断崖は埋まらないので注意！\n【祝謡の儀】終了まであと29日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "氷霧の断崖",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "氷霧の断崖のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ヒラバミ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のヒラバミを 1頭狩猟する"
+        },
+        {
+          "condition_type": "討伐",
+          "target_field": null,
+          "target_monster": "ジン·ダハド",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のジン·ダハドを 1頭討伐する"
+        }
+      ],
+      "rewards": [
+        {
+          "item": "placeholder",
+          "count": 1
+        }
+      ],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihdjektblafg644zs3kt5ukhizntgkijrwfodtekxjkm33xuu6toe@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifz4kyeymioh3v5frguijjj7gugt5ip4hegc2c5zpckjdrpmmjbjm@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigk57bjmevf26cmwug27xoqdforxddfjrzyo64a5ifkvpryaq3sg4@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreih7lsbpclyqexuctax6qbicbelmbfdqbk535imv3y5kkmbnkhkqyi@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n4mhrmv3nc2l",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n4mhrmv3nc2l",
+      "fetched_at": "2026-12-18T00:46:38.890436+09:00",
+      "published_at": "2026-12-14T08:00:39.145Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-14",
+      "valid_until": "2026-12-15T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/14の内容になります。(12/15の09:00まで)\nフィールドは油涌き谷、モンスターはヌ・エグドラとクラノダスが指定されています。\n\n油涌き谷のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のクラノダスを\n4頭討伐する。\n\n上位のヌ·エグドラを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと30日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "油涌き谷",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "油涌き谷のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "討伐",
+          "target_field": null,
+          "target_monster": "クラノダス",
+          "required_count": 4,
+          "quest_rank": "上位",
+          "condition_text": "上位のクラノダスを 4頭討伐する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ヌ·エグドラ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のヌ·エグドラを 1頭狩猟する"
+        }
+      ],
+      "rewards": [],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieiwvmcthblavdoe27bkoiodium6qu7nkpjncbq54jj3oizdwhwbq@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigblvbfhk36oe5dfp45omvnggqthwhi5zp6f454efqqjcca5pjnlm@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigj63b5widujohnuufsdejuyakyf2aekpkctsrgquqktcofw367hy@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiayjavjku3j6kt4dhhmirzjfiliew3uv5mhtq5qmuidzdwtow56qu@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n4j4ufe2ms2e",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n4j4ufe2ms2e",
+      "fetched_at": "2026-12-18T00:46:38.890473+09:00",
+      "published_at": "2026-12-13T00:07:12.053Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-13",
+      "valid_until": "2026-12-14T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/13の内容になります。(12/14の09:00まで)\nフィールドは緋の森、モンスターはタマミツネとドシャグマが指定されています。\n\n緋の森のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のドシャグマを\n1頭狩猟する。\n\n上位のタマミツネを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと31日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "緋の森",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "緋の森のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ドシャグマ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のドシャグマを 1頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "タマミツネ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のタマミツネを 1頭狩猟する"
+        }
+      ],
+      "rewards": null,
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidaof7jwssmohzloulxl6la53ogssawaoin57rvojeoa4vkdlyrum@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreif44kqpslg6fuclzxcjz5k4avcyp6anyhbbgxovior5j4543djx2i@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihijjrg3mrpnmoiivtdg5ms4f6brjvomaj3njebew3mtvlalgsgle@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreibojfuxij2natqtqfaq4fn5czyrxx3iwsunudbua444zlo3srqpku@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n4gmiwkxn22l",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n4gmiwkxn22l",
+      "fetched_at": "2026-12-18T00:46:38.890509+09:00",
+      "published_at": "2026-12-12T00:09:08.043Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-12",
+      "valid_until": "2026-12-13T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/12の内容になります。(12/13の09:00まで)\nフィールドは隔ての砂原、モンスターはレ・ダウとブブラチカが指定されています。\n\n隔ての砂原のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のブブラチカを\n4匹討伐する。\n\n上位のレ·ダウを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと32日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "隔ての砂原",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "隔ての砂原のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "レ·ダウ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のレ·ダウを 1頭狩猟する"
+        }
+      ],
+      "rewards": null,
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreig5sd3rn5yinj7vkc4ldu3wzysk37cca64zfitfiufe6f5p2s5h6i@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifktdxlyim5pl4bojrnofxo4ygwoqz4ptw4iboaxhegxssv3ip63i@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidaqmt53skm7cjjskdotum4nhokw7o6ra62hlszqili4rrhxk2tsi@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigqfmk5pmkolvxduupzfp6wbew5qylhyvylow7bkupfm5b33237cm@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n4ez6buxfk2q",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n4ez6buxfk2q",
+      "fetched_at": "2026-12-18T00:46:38.890545+09:00",
+      "published_at": "2026-12-11T08:50:29.642Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-11",
+      "valid_until": "2026-12-12T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/11の内容になります。(12/12の09:00まで)\nフィールドは竜都の跡形、モンスターは護竜ドシャグマとアルシュベルドが指定されています。\n\n竜都の跡形のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位の護竜ドシャグマを\n1頭狩猟する。\n\n上位のアルシュベルドを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと33日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "竜都の跡形",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "竜都の跡形のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "護竜ドシャグマ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位の護竜ドシャグマを 1頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "アルシュベルド",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のアルシュベルドを 1頭狩猟する"
+        }
+      ],
+      "rewards": null,
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreig7yqv3qrpdak7mngmu5nz2jir2uhte2rhoxe4vwdr7oennnl3wdi@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigwdkg5ulvrb3orpgixfveostudxq3tpu3d4o4wgjlizdgoq4w3gi@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreienhdtdm46vp5t2kwt6obleclnnf42wcu2mguf3jrhk5uhwg6sfaa@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiejuujw7jjppmll6ek2bdo6w3ljlhchx6cuc6ktdar22r5cdm4ic4@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n4cjasvq322w",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n4cjasvq322w",
+      "fetched_at": "2026-12-18T00:46:38.890580+09:00",
+      "published_at": "2026-12-10T09:00:15.344Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-10",
+      "valid_until": "2026-12-11T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/10の内容になります。(12/11の09:00まで)\nフィールドは氷霧の断崖、モンスターはゴア・マガラとネマラチカが指定されています。\n\n氷霧の断崖のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のネマラチカを\n4匹討伐する。\n\n上位のゴア·マガラを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと34日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "氷霧の断崖",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "氷霧の断崖のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ゴア·マガラ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のゴア·マガラを 1頭狩猟する"
+        }
+      ],
+      "rewards": null,
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreid7v5kjuaatypwxuf6ennkr3l5imzcc4bggsbmaznaisx6hj2aebq@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigh2w3grirg6siv3ppn3u2jbavezwvcwrwab5pgihxlx4oz2yjsdq@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreialmswzg3aufqpj3th5m4vpfpmgxvve4eo4l7nrboholu6ynvh7ru@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreia6h4trqoyz7ii2drydvkwy7ruyoqh5wo5mwmx4modhayjwifod4y@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n47y3a3gk22l",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n47y3a3gk22l",
+      "fetched_at": "2026-12-18T00:46:38.890614+09:00",
+      "published_at": "2026-12-09T08:47:35.142Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-09",
+      "valid_until": "2026-12-10T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/09の内容になります。(12/10の09:00まで)\nフィールドは油涌き谷、モンスターはヌ・エグドラとアジャラカンが指定されています。\n\n油涌き谷のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のアジャラカンを\n1頭狩猟する。\n\n上位のヌ·エグドラを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと35日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "油涌き谷",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "油涌き谷のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "アジャラカン",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のアジャラカンを 1頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ヌ·エグドラ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のヌ·エグドラを 1頭狩猟する"
+        }
+      ],
+      "rewards": null,
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifslaxulujcij7jw2fgeqf3ggtnvok5ik75tiptnur2fjed7e22x4@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigevyo7tbiawusu3tcnyhhkygp6td3d5rm2q4h3co434bwvzmvd6e@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreibn4ntjwtd2vdez6scbqvem25n5mga3ijc3nh2jpwdxdhpqxu6e3m@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihiofphmelgtgviqlokgc2xqongz7dmn2mo76tl3dvwy722ufbdtu@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n45jb6tydk27",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n45jb6tydk27",
+      "fetched_at": "2026-12-18T00:46:38.890648+09:00",
+      "published_at": "2026-12-08T09:17:08.944Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-08",
+      "valid_until": "2026-12-09T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/08の内容になります。(12/09の09:00まで)\nフィールドは緋の森、モンスターはラギアクルスとピラギルが指定されています。\n\n緋の森のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のピラギルを\n4頭討伐する。\n\n上位のラギアクルスを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと36日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "緋の森",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "緋の森のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "討伐",
+          "target_field": null,
+          "target_monster": "ピラギル",
+          "required_count": 4,
+          "quest_rank": "上位",
+          "condition_text": "上位のピラギルを 4頭討伐する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ラギアクルス",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のラギアクルスを 1頭狩猟する"
+        }
+      ],
+      "rewards": null,
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieuqzdmop4ugkr7dsughq3sbdh6mssxlhvbnx5nr5uperrj56mcya@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidqv4q2s3ywct4kulp7uqwx4ecwmm5f7o3kmj4fmzhfzusf4ia7oe@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihdgd472h5yu4eeecpcmyassgjyv7f5ctsiw5sp5qsot3eubburoq@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihpvmfpjy7vh63qc42g6525yx2hv5ugm52l4ifm57olhlw7lnn2su@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n42xrosb422y",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n42xrosb422y",
+      "fetched_at": "2026-12-18T00:46:38.890683+09:00",
+      "published_at": "2026-12-07T08:58:56.045Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-07",
+      "valid_until": "2026-12-08T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/07の内容になります。(12/08の09:00まで)\nフィールドは隔ての砂原、モンスターはセルレギオスとチャタカブラが指定されています。\n\n隔ての砂原のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のチャタカブラを\n1頭狩猟する。\n\n上位のセルレギオスを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと37日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "隔ての砂原",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "隔ての砂原のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "チャタカブラ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のチャタカブラを 1頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "セルレギオス",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のセルレギオスを 1頭狩猟する"
+        }
+      ],
+      "rewards": [
+        {
+          "item": "報酬アイテム名なし",
+          "count": 0
+        }
+      ],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreid35s4niq2sln3kfovse5qgsubhh4dnb6xoaedezmb7yc76z4p3g4@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreic3ayuh5vy5bkdo53nkaeofwocdd4y2gmslfff5jz5wzvzjtvjuwi@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifzbb7nvemx4eshazhcvlscqxugx5sbgctd4gw626rcszqkxbxybq@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreicsosisvaqaac2qw7uh73whfcwxzf2zs5rsdzszq34ehljyc2eo5u@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n3xjogzwqs25",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n3xjogzwqs25",
+      "fetched_at": "2026-12-18T00:46:38.890719+09:00",
+      "published_at": "2026-12-06T00:08:36.143Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-06",
+      "valid_until": "2026-12-07T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/06の内容になります。(12/07の09:00まで)\nフィールドは竜都の跡形、モンスターはアルシュベルドと護竜セクレトが指定されています。\n\n竜都の跡形のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位の護竜セクレトを\n4頭討伐する。\n\n上位のアルシュベルドを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと38日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "竜都の跡形",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "竜都の跡形のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "討伐",
+          "target_field": null,
+          "target_monster": "護竜セクレト",
+          "required_count": 4,
+          "quest_rank": "上位",
+          "condition_text": "上位の護竜セクレトを 4頭討伐する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "アルシュベルド",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のアルシュベルドを 1頭狩猟する"
+        }
+      ],
+      "rewards": [],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidwmz44fyergha32cdynrl6azfqw4fkrfpa5kk3gej2nwu2u2qo7i@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihe4mypfjgd3qbfnok3yam27ywc26zvk7ldly6wc3tj7x53ok75ai@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreig4aqnee4ukktayxu7vaban2f45muvydauxcqalv47mam3e2eqfom@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifgiytlhxtf3xveqe23v4bw2b4soaem53v2w5u2lahwgckmebsbdi@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n3v4dw2lsk2a",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n3v4dw2lsk2a",
+      "fetched_at": "2026-12-18T00:46:38.890756+09:00",
+      "published_at": "2026-12-05T01:04:43.743Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-05",
+      "valid_until": "2026-12-06T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/05の内容になります。(12/06の09:00まで)\nフィールドは氷霧の断崖、モンスターはジン・ダハドとドドブランゴが指定されています。\n\n氷霧の断崖のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のドドブランゴを\n1頭狩猟する。\n\n上位のジン·ダハドを\n1頭討伐する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\nジン・ダハドで氷霧の断崖は埋まらないので注意！\n【祝謡の儀】終了まであと39日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "氷霧の断崖",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "氷霧の断崖のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ドドブランゴ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のドドブランゴを 1頭狩猟する"
+        },
+        {
+          "condition_type": "討伐",
+          "target_field": null,
+          "target_monster": "ジン·ダハド",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のジン·ダハドを 1頭討伐する"
+        }
+      ],
+      "rewards": [
+        {
+          "item": "プラチナ竜玉",
+          "count": 1
+        },
+        {
+          "item": "竜玉の原石",
+          "count": 1
+        }
+      ],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreibarcpytnmepsagnpbckoqpuihgqjpukn54h7z5qywvbnxrykehfa@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreibipb3j2bnwpcjwrygipomzvyywbjshgizqb7sleohgofpzntjzna@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiccpzartz4tdz4w2l6xhzxzk65kwizifm5zfh73766i3nzzns5d2y@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreicaqr7yuhst7oka7rmeoivp6zw6xiajn7gqnvb7omhgxganadqsdq@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n3tg2a6fwk22",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n3tg2a6fwk22",
+      "fetched_at": "2026-12-18T00:46:38.890790+09:00",
+      "published_at": "2026-12-04T08:52:56.444Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-04",
+      "valid_until": "2026-12-05T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/04の内容になります。(12/05の09:00まで)\nフィールドは油涌き谷、モンスターはヌ・エグドラとクラノダスが指定されています。\n\n油涌き谷のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のクラノダスを\n4頭討伐する。\n\n上位のヌ·エグドラを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと40日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "油涌き谷",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "油涌き谷のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "討伐",
+          "target_field": null,
+          "target_monster": "クラノダス",
+          "required_count": 4,
+          "quest_rank": "上位",
+          "condition_text": "上位のクラノダスを 4頭討伐する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ヌ·エグドラ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のヌ·エグドラを 1頭狩猟する"
+        }
+      ],
+      "rewards": [],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifs6x3sossphrfyotoql5labf3cud6b6as7bbf24uvn3aqsvcyff4@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihsebralpyp3jazhg3dwzhwxq6m6fxj5vcv6isd2gibwnlmg5jabm@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreib7hedvzkhqzyqqo7i3mh2xxjj5xrp6u4bz3dlndd6mnpwqhonu2y@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihtap7nm2p2rm2dh7c6l6bww7pdpxpcj5p3bzrjzpb3em2qrhwmdi@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n3qtvdplqc2h",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n3qtvdplqc2h",
+      "fetched_at": "2026-12-18T00:46:38.890833+09:00",
+      "published_at": "2026-12-03T08:22:45.641Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-03",
+      "valid_until": "2026-12-04T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/03の内容になります。(12/04の09:00まで)\nフィールドは緋の森、モンスターはウズ・トゥナとババコンガが指定されています。\n\n緋の森のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のババコンガを\n1頭狩猟する。\n\n上位のウズ·トゥナを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと41日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "緋の森",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "緋の森のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ババコンガ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のババコンガを 1頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ウズ·トゥナ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のウズ·トゥナを 1頭狩猟する"
+        }
+      ],
+      "rewards": [
+        {
+          "item": "蒼星の証",
+          "count": 1
+        },
+        {
+          "item": "蒼星の破片",
+          "count": 2
+        }
+      ],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieeb3sph5sqojezazryttgrztn77g2n6vqbvitnnym4vfxcux6mc4@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiffeowrm4tccxwyb53rck6f2q3tuvbck2n7kn5ntjwds6fqt64q7i@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreih7jvq56vxt42hu7xf3x63qacdpk6pdef2cylnmnr5hmdy6zypfia@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiaqktfzb7qs3qqpai57mxrhf3slevdyxla5u2euigtnsqt3zcwqza@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n3of6usyk22y",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n3of6usyk22y",
+      "fetched_at": "2026-12-18T00:46:38.890867+09:00",
+      "published_at": "2026-12-02T08:54:21.243Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-02",
+      "valid_until": "2026-12-03T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/02の内容になります。(12/03の09:00まで)\nフィールドは隔ての砂原、モンスターはレ・ダウとタリオスが指定されています。\n\n隔ての砂原のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のタリオスを\n4頭討伐する。\n\n上位のレ·ダウを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと42日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "隔ての砂原",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "隔ての砂原のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "討伐",
+          "target_field": null,
+          "target_monster": "タリオス",
+          "required_count": 4,
+          "quest_rank": "上位",
+          "condition_text": "上位のタリオスを 4頭討伐する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "レ·ダウ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のレ·ダウを 1頭狩猟する"
+        }
+      ],
+      "rewards": [
+        {
+          "item": "祝誕の儀",
+          "count": 42
+        }
+      ],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidlvh4vv75hgas26vwe6idw7lmhftuelf6ppphqipj3w7jshfpu2m@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreichizd3fdf4sb77emqeks3dftu5v2zz7g2ma4ulp22revrfpy5dxm@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigtkdarrfroakalhowcbjwaka6c237zgtmbiicucwxj2rnv35cfjm@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreicfuzyignl34bxhm4vgp3lxbzzquuvexfvo4dxeezr6bgqa76iqoe@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n3ltzsxoyc2o",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n3ltzsxoyc2o",
+      "fetched_at": "2026-12-18T00:46:38.890893+09:00",
+      "published_at": "2026-12-01T08:41:53.346Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-12-02T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\nバウンティ終了まであと24時間！\n12/02の09:00までの内容となります。\n海竜種だとジン・ダハドも対象ですね♪\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
+      "conditions": [],
+      "rewards": null,
+      "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n3iggp34oq2v",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n3iggp34oq2v",
+      "fetched_at": "2026-12-18T00:46:38.890917+09:00",
+      "published_at": "2026-11-30T00:00:34.441Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-12-02T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\nバウンティ終了まであと2日！\n12/02の09:00までの内容となります。\n指定モンスターはウズ・トゥナです\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
+      "conditions": [],
+      "rewards": null,
+      "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n3fvxsq2ao2m",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n3fvxsq2ao2m",
+      "fetched_at": "2026-12-18T00:46:38.890940+09:00",
+      "published_at": "2026-11-29T00:00:35.447Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-12-02T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\nバウンティ終了まであと3日！\n12/02の09:00までの内容となります。\n緋の森だとラギアクルスも現れます。\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
+      "conditions": [],
+      "rewards": null,
+      "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n3dfjpkox62v",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n3dfjpkox62v",
+      "fetched_at": "2026-12-18T00:46:38.890964+09:00",
+      "published_at": "2026-11-28T00:01:03.050Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-12-02T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\nバウンティ終了まであと4日！\n12/02の09:00までの内容となります。\n緋の森でタマミツネがおすすめ！\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
+      "conditions": [],
+      "rewards": null,
+      "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n3auzvm3jl23",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n3auzvm3jl23",
+      "fetched_at": "2026-12-18T00:46:38.890986+09:00",
+      "published_at": "2026-11-27T00:00:33.145Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-12-02T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\nバウンティ終了まであと5日！\n12/02の09:00までの内容となります。\n緋の森だとタマミツネも現れます。\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
+      "conditions": [],
+      "rewards": null,
+      "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n36elzqhv52m",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n36elzqhv52m",
+      "fetched_at": "2026-12-18T00:46:38.891008+09:00",
+      "published_at": "2026-11-26T00:01:09.143Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-12-02T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\nバウンティ終了まであと6日！\n12/02の09:00までの内容となります。\n海竜種だとバーラハーラも対象ですね♪\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
+      "conditions": [],
+      "rewards": null,
+      "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n34tlgurpc2p",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n34tlgurpc2p",
+      "fetched_at": "2026-12-18T00:46:38.891044+09:00",
+      "published_at": "2026-11-25T09:23:58.448Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-12-02T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\n12/02の09:00までの内容となります。\n緋の森と海竜種が主な対象で、モンスターはウズ・トゥナが指定されています。\n\n★1ランク以上のクエストを\n5回クリアする。\n\n緋の森のクエストを\n3回クリアする。\n\n上位の海竜種の大型モンスターを\n5頭狩猟する。\n\n★6以上の歴戦の個体を\n3頭狩猟する。\n\n★9以上のウズ·トゥナ(歴戦の個体)を\n5頭狩猟する。\n\n今週も一狩り行こうぜ！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "緋の森",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "緋の森のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 5,
+          "quest_rank": "★1以上",
+          "condition_text": "★1ランク以上のクエストを 5回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "竜種の大型モンスター",
+          "required_count": 5,
+          "quest_rank": null,
+          "condition_text": "竜種の大型モンスターを 5頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "★6以上の歴戦の個体",
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "★6以上の歴戦の個体を 3頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "トゥナ(歴戦の個体)",
+          "required_count": 5,
+          "quest_rank": null,
+          "condition_text": "トゥナ(歴戦の個体)を 5頭狩猟する"
+        }
+      ],
+      "rewards": null,
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreih3544mnmgllmeypxlv45hefww5pium5wso32dd5guab6nuq22vku@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreic3jgjytchrdbpvoxnll2l2nwp22stblf2wfpicopkh2wnovc5y5u@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreicrbkjvf34it32cys55were77kzzez3xrzgwu22mhe7jvdxy4y4c4@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n2zdnkmmbz2r",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n2zdnkmmbz2r",
+      "fetched_at": "2026-12-18T00:46:38.891068+09:00",
+      "published_at": "2026-11-24T00:00:47.151Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-11-25T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\nバウンティ終了まであと24時間！\n11/25の09:00までの内容となります。\n隔ての砂原でリオレイアがおすすめ！\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
+      "conditions": [],
+      "rewards": null,
+      "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n2wt6lz7hm2t",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n2wt6lz7hm2t",
+      "fetched_at": "2026-12-18T00:46:38.891090+09:00",
+      "published_at": "2026-11-23T00:00:46.353Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-11-25T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\nバウンティ終了まであと2日！\n11/25の09:00までの内容となります。\n隔ての砂原だとアルシュベルドも現れます。\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
+      "conditions": [],
+      "rewards": null,
+      "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n2ucp7xwbe26",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n2ucp7xwbe26",
+      "fetched_at": "2026-12-18T00:46:38.891113+09:00",
+      "published_at": "2026-11-22T00:00:31.145Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-11-25T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\nバウンティ終了まであと3日！\n11/25の09:00までの内容となります。\n飛竜種だとアルシュベルドも対象ですね♪\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
+      "conditions": [],
+      "rewards": null,
+      "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n2rsapoen427",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n2rsapoen427",
+      "fetched_at": "2026-12-18T00:46:38.891136+09:00",
+      "published_at": "2026-11-21T00:00:44.453Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-11-25T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\nバウンティ終了まであと4日！\n11/25の09:00までの内容となります。\n隔ての砂原でセルレギオスがおすすめ！\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
+      "conditions": [],
+      "rewards": null,
+      "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n2pbsnq5tj2d",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n2pbsnq5tj2d",
+      "fetched_at": "2026-12-18T00:46:38.891159+09:00",
+      "published_at": "2026-11-20T00:01:13.444Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-11-25T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\nバウンティ終了まであと5日！\n11/25の09:00までの内容となります。\n隔ての砂原だとケマトリスも現れます。\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
+      "conditions": [],
+      "rewards": null,
+      "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n2mrel2pcp27",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n2mrel2pcp27",
+      "fetched_at": "2026-12-18T00:46:38.891181+09:00",
+      "published_at": "2026-11-19T00:01:42.243Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-11-25T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\nバウンティ終了まであと6日！\n11/25の09:00までの内容となります。\n指定モンスターはレ・ダウです\n拡散お願いします！ #モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ\nbsky.app/profile/magu...",
+      "conditions": [],
+      "rewards": null,
+      "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n2l6v5hr4s2z",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n2l6v5hr4s2z",
+      "fetched_at": "2026-12-18T00:46:38.891215+09:00",
+      "published_at": "2026-11-18T08:58:28.649Z",
+      "bounty_type": "weekly",
+      "valid_from": null,
+      "valid_until": "2026-11-25T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今週のバウンティ】\n11/25の09:00までの内容となります。\n隔ての砂原と飛竜種が主な対象で、モンスターはレ・ダウが指定されています。\n\n★1ランク以上のクエストを\n5回クリアする。\n\n隔ての砂原のクエストを\n3回クリアする。\n\n上位の飛竜種の大型モンスターを\n5頭狩猟する。\n\n★5以上の歴戦の個体を\n3頭狩猟する。\n\n★9以上のレ·ダウ(歴戦の個体)を\n5頭狩猟する。\n\n今週も一狩り行こうぜ！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #一狩り行こうぜ",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "隔ての砂原",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "隔ての砂原のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 5,
+          "quest_rank": "★1以上",
+          "condition_text": "★1ランク以上のクエストを 5回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "竜種の大型モンスター",
+          "required_count": 5,
+          "quest_rank": null,
+          "condition_text": "竜種の大型モンスターを 5頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "★5以上の歴戦の個体",
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "★5以上の歴戦の個体を 3頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "·ダウ(歴戦の個体)",
+          "required_count": 5,
+          "quest_rank": null,
+          "condition_text": "·ダウ(歴戦の個体)を 5頭狩猟する"
+        }
+      ],
+      "rewards": null,
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigy7bopu6gv6mmam4ixihw3p75ejjwdnczcrmmoezmirokebcdnqy@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihyclwuml3cqry5gprksevy37j5fueoyvcpw7xeb7fwphl2pq52ca@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidtuhkr2jcrcbo3ggakg7jdo4lqfcbxpar2ebf7aiwl34evvway5q@jpeg"
+      ]
+    }
+  ]
+}
