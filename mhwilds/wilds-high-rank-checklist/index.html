@@ -622,23 +622,42 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
     const geminiKey = localStorage.getItem('geminiApiKey');
     if (!geminiKey) { alert('Gemini APIキーが設定されていません（スキルシミュレーターで設定してください）'); return; }
     if (!files.length) return;
+
+    // 通知許可を事前に取得
+    if (Notification.permission === 'default') Notification.requestPermission();
+
     let done = 0, errors = 0;
     for (const file of files) {
-      statusEl.textContent = `解析中… ${done+errors+1}/${files.length}`;
+      const idx = done + errors + 1;
+      statusEl.textContent = `📡 解析中… ${idx} / ${files.length} 枚目`;
       try {
         const result = await ocrFile(file, geminiKey);
         if (result?.category) {
           try { localStorage.setItem(DATA_PFX + result.category, JSON.stringify(result)); } catch {}
           done++;
-        } else { errors++; }
+          statusEl.textContent = `✅ ${idx} / ${files.length}：${result.category} 取得`;
+        } else {
+          errors++;
+          statusEl.textContent = `⚠️ ${idx} / ${files.length}：カテゴリ不明`;
+        }
       } catch (err) {
         console.error('[GameBountyOCR]', err);
         errors++;
+        statusEl.textContent = `❌ ${idx} / ${files.length}：エラー`;
       }
     }
-    statusEl.textContent = errors ? `${done}枚完了、${errors}枚エラー` : `${done}枚 OCR完了`;
+
     renderCards();
-    setTimeout(() => { statusEl.textContent = ''; }, 4000);
+
+    const summary = errors
+      ? `${done}枚完了・${errors}枚エラー`
+      : `${done}枚すべて完了`;
+    statusEl.textContent = summary;
+    setTimeout(() => { statusEl.textContent = ''; }, 5000);
+
+    if (Notification.permission === 'granted') {
+      new Notification('バウンティOCR完了', { body: summary });
+    }
   }
 
   fileInput.addEventListener('change', async e => {
