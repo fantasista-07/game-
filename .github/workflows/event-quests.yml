@@ -1,0 +1,26 @@
+name: Event Quest Fetcher
+
+on:
+  schedule:
+    - cron: '0 0,6,12,18 * * *'   # 09:00, 15:00, 21:00, 03:00 JST
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Fetch event quests
+        run: python3 mh-wilds-assistant/scripts/fetch_event_quests.py
+
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add mhwilds/wilds-high-rank-checklist/data/event-quests.json
+          git diff --staged --quiet || git commit -m "chore: update event quest data [skip ci]"
+          git push

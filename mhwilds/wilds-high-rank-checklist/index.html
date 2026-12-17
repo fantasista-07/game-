@@ -192,14 +192,8 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
   <span id="game-bounty-ocr-status"></span>
 </div>
 <div id="event-quest-section">
-  <h3 style="font-size:.95rem;margin:.8rem 0 .3rem;color:var(--accent);">イベントクエスト</h3>
-  <div id="event-quest-cards"></div>
-  <div class="game-bounty-upload-area">
-    <label for="event-quest-file-input" class="game-bounty-upload-btn">📷 スクショ選択</label>
-    <input type="file" id="event-quest-file-input" accept="image/*" multiple style="display:none">
-    <button id="event-quest-paste-btn" class="game-bounty-upload-btn">📋 貼り付け</button>
-    <span id="event-quest-ocr-status"></span>
-  </div>
+  <h3 style="font-size:.95rem;margin:.8rem 0 .3rem;color:var(--accent);">イベントクエスト <small id="event-quest-fetch-time" style="font-size:.75rem;color:var(--muted);font-weight:normal;"></small></h3>
+  <div id="event-quest-cards"><p id="event-quest-loading" style="color:var(--muted);font-size:.85rem;">読み込み中…</p></div>
 </div>
 </section>
 
@@ -815,97 +809,79 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 })();
 </script>
 <script>
-(function eventQuestOcr() {
-  const EQ_PFX = 'wilds-event-quest:';
+(function eventQuestLoader() {
   const cardsEl = document.getElementById('event-quest-cards');
-  const fileInput = document.getElementById('event-quest-file-input');
-  const statusEl = document.getElementById('event-quest-ocr-status');
+  const fetchTimeEl = document.getElementById('event-quest-fetch-time');
+  const DATA_URL = 'data/event-quests.json';
+  const OFFICIAL_URL = 'https://info.monsterhunter.com/wilds/event-quest/ja/schedule';
 
-  const EQ_SCHEMA = {type:'OBJECT',properties:{
-    quest_name:{type:'STRING'},valid_until:{type:'STRING'},difficulty:{type:'STRING'},
-    rewards:{type:'ARRAY',items:{type:'OBJECT',properties:{name:{type:'STRING'},count:{type:'INTEGER'}},required:['name','count']}}
-  },required:['quest_name']};
-
-  const EQ_PROMPT = 'モンスターハンターワイルズのイベントクエスト画面のスクリーンショットです。'
-    + 'クエスト名、開催期限（valid_until）、難易度、報酬アイテムと個数を抽出してください。';
-
-  async function ocrEqFile(file, apiKey) {
-    const b64 = await new Promise((res,rej) => { const rd=new FileReader(); rd.onload=e=>res(e.target.result.split(',')[1]); rd.onerror=rej; rd.readAsDataURL(file); });
-    const model = localStorage.getItem('geminiModel') || 'gemini-3.5-flash-lite';
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-        contents:[{parts:[{inlineData:{mimeType:file.type||'image/jpeg',data:b64}},{text:EQ_PROMPT}]}],
-        generationConfig:{responseMimeType:'application/json',responseSchema:EQ_SCHEMA}})});
-    if (!r.ok) { const e=await r.json().catch(()=>({})); throw new Error(`Gemini ${r.status}: ${e?.error?.message??r.statusText}`); }
-    const data=await r.json(); const text=data.candidates?.[0]?.content?.parts?.[0]?.text;
-    return text ? JSON.parse(text) : null;
+  function daysLeft(endAt) {
+    if (!endAt) return null;
+    const diff = new Date(endAt) - Date.now();
+    if (diff <= 0) return 0;
+    return Math.ceil(diff / 86400000);
   }
 
-  function renderEqCards() {
-    const keys = Object.keys(localStorage).filter(k => k.startsWith(EQ_PFX));
-    if (!keys.length) { cardsEl.innerHTML = ''; return; }
-    cardsEl.innerHTML = keys.map(k => {
-      const data = JSON.parse(localStorage.getItem(k)||'{}');
-      const rewardsHtml = (data.rewards||[]).map(r=>`<span class="game-bounty-reward">${r.name}${r.count>1?` ×${r.count}`:''}</span>`).join('');
-      return `<div class="info-card" data-key="${k}">
+  function formatEnd(endAt) {
+    if (!endAt) return '常設';
+    const d = new Date(endAt);
+    const days = daysLeft(endAt);
+    const mm = String(d.getMonth()+1).padStart(2,'0');
+    const dd = String(d.getDate()).padStart(2,'0');
+    if (days === 0) return `本日終了`;
+    if (days <= 3) return `残り${days}日（${mm}/${dd}まで）`;
+    return `${mm}/${dd}まで`;
+  }
+
+  function renderQuests(quests) {
+    const now = Date.now();
+    const active = quests.filter(q => !q.end_at || new Date(q.end_at) > now);
+    if (!active.length) {
+      cardsEl.innerHTML = '<p style="color:var(--muted);font-size:.85rem;">開催中のイベントクエストはありません。</p>';
+      return;
+    }
+    // Sort: ending soon first, then by end date, then no-end-date last
+    active.sort((a, b) => {
+      if (!a.end_at && !b.end_at) return 0;
+      if (!a.end_at) return 1;
+      if (!b.end_at) return -1;
+      return new Date(a.end_at) - new Date(b.end_at);
+    });
+
+    cardsEl.innerHTML = active.map(q => {
+      const days = daysLeft(q.end_at);
+      const urgent = days !== null && days <= 3;
+      const endStr = formatEnd(q.end_at);
+      const collab = q.is_collab ? '<span class="ctype" style="background:#c0392b;color:#fff;">コラボ</span>' : '';
+      return `<div class="info-card${urgent?' is-expired':''}">
         <div class="game-bounty-card-header">
-          <span class="game-bounty-category">${data.quest_name||k.slice(EQ_PFX.length)}</span>
-          ${data.valid_until?`<span class="game-bounty-expires">${data.valid_until}まで</span>`:''}
-          ${data.difficulty?`<span class="ctype">${data.difficulty}</span>`:''}
-          <button class="game-bounty-del" title="削除">✕</button>
+          <span class="game-bounty-category">${q.name}</span>
+          <span style="font-size:.8rem;color:${urgent?'#b05020':'var(--muted)'};">${endStr}</span>
+          <span class="ctype">${q.level}</span>${collab}
         </div>
-        ${rewardsHtml?`<div class="bounty-rewards">${rewardsHtml}</div>`:''}
+        ${q.clear_condition?`<div style="font-size:.82rem;color:var(--muted);margin:.15rem 0 0 .1rem;">🎯 ${q.clear_condition}</div>`:''}
+        ${q.field?`<div style="font-size:.8rem;color:var(--muted);margin-top:.1rem;">📍 ${q.field}</div>`:''}
       </div>`;
     }).join('');
-    cardsEl.querySelectorAll('.game-bounty-del').forEach(btn => {
-      const key=btn.closest('[data-key]')?.dataset.key;
-      btn.addEventListener('click',()=>{ if(!key||!confirm('削除しますか？')) return; localStorage.removeItem(key); renderEqCards(); });
-    });
   }
 
-  async function processEqFiles(files) {
-    const geminiKey = localStorage.getItem('geminiApiKey');
-    if (!geminiKey) { alert('Gemini APIキーが設定されていません'); return; }
-    if (Notification.permission==='default') Notification.requestPermission();
-    let done=0, errors=0;
-    for (const file of files) {
-      const idx=done+errors+1;
-      statusEl.textContent=`📡 解析中… ${idx} / ${files.length} 枚目`;
-      try {
-        const result=await ocrEqFile(file,geminiKey);
-        if (result?.quest_name) {
-          result.captured_at=new Date().toISOString();
-          try { localStorage.setItem(EQ_PFX+result.quest_name,JSON.stringify(result)); } catch {}
-          done++; statusEl.textContent=`✅ ${idx} / ${files.length}：${result.quest_name}`;
-        } else { errors++; statusEl.textContent=`⚠️ ${idx} / ${files.length}：取得失敗`; }
-      } catch(err) { console.error('[EqOCR]',err); errors++; statusEl.textContent=`❌ ${idx} / ${files.length}：エラー`; }
+  async function load() {
+    try {
+      const r = await fetch(`${DATA_URL}?t=${Date.now()}`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = await r.json();
+      renderQuests(data.quests || []);
+      if (data.fetched_at) {
+        const d = new Date(data.fetched_at);
+        fetchTimeEl.textContent = `更新: ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      }
+    } catch(err) {
+      cardsEl.innerHTML = `<p style="font-size:.82rem;color:var(--muted);">データを読み込めませんでした。<a href="${OFFICIAL_URL}" target="_blank" rel="noopener">公式サイトで確認</a></p>`;
+      console.error('[EventQuest]', err);
     }
-    renderEqCards();
-    const summary=errors?`${done}枚完了・${errors}枚エラー`:`${done}枚完了`;
-    statusEl.textContent=summary;
-    setTimeout(()=>{ statusEl.textContent=''; },4000);
-    if (Notification.permission==='granted') new Notification('イベクエOCR完了',{body:summary});
   }
 
-  fileInput.addEventListener('change',async e=>{ const files=[...e.target.files]; fileInput.value=''; await processEqFiles(files); });
-
-  document.getElementById('event-quest-paste-btn').addEventListener('click',()=>{
-    if (document.getElementById('eq-paste-overlay')) return;
-    const overlay=document.createElement('div'); overlay.id='eq-paste-overlay';
-    overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;';
-    const box=document.createElement('div'); box.contentEditable='true';
-    box.style.cssText='width:min(320px,90vw);padding:1.5rem 1.2rem;background:#fff;border:2.5px dashed #2a7a50;border-radius:1.2rem;text-align:center;font-size:.95rem;color:#2a7a50;outline:none;line-height:1.6;';
-    box.innerHTML='<strong>ここをタップして長押し→「ペースト」</strong><br><small style="color:#62796f">（PCはここをクリック後 Cmd+V）</small>';
-    overlay.appendChild(box); document.body.appendChild(overlay); box.focus();
-    box.addEventListener('paste',async e=>{ e.preventDefault(); overlay.remove();
-      const items=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));
-      if (!items.length) { statusEl.textContent='クリップボードに画像がありません'; return; }
-      await processEqFiles(items.map(i=>i.getAsFile()).filter(Boolean));
-    });
-    overlay.addEventListener('click',e=>{ if(e.target===overlay) overlay.remove(); });
-  });
-
-  renderEqCards();
+  load();
 })();
 </script>
 <script>
