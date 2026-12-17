@@ -7,7 +7,7 @@ from typing import Optional
 import requests
 
 HEADERS = {"User-Agent": "mh-wilds-assistant/1.0"}
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_ENDPOINT = (
     "https://generativelanguage.googleapis.com/v1beta/models"
     "/{model}:generateContent?key={key}"

@@ -159,7 +159,7 @@ window.wildsJewelOcr = (() => {
   }
 
 
-  async function recognizeWithGemini(image, jewels, apiKey, modelName = 'gemini-2.0-flash') {
+  async function recognizeWithGemini(image, jewels, apiKey, modelName = 'gemini-3.5-flash-lite') {
     const sc = Math.min(1, 1920 / Math.max(image.naturalWidth, image.naturalHeight));
     const c = document.createElement('canvas');
     c.width = Math.round(image.naturalWidth * sc);
@@ -561,7 +561,7 @@ window.wildsJewelOcr = (() => {
     const geminiModelInput = get('gemini-model-input');
     const geminiModelList = get('gemini-model-list');
     if (geminiModelInput) {
-      geminiModelInput.value = localStorage.getItem('geminiModel') || 'gemini-2.0-flash';
+      geminiModelInput.value = localStorage.getItem('geminiModel') || 'gemini-3.5-flash-lite';
       geminiModelInput.addEventListener('change', () => {
         const m = geminiModelInput.value.trim();
         if (m) localStorage.setItem('geminiModel', m);
@@ -605,7 +605,7 @@ window.wildsJewelOcr = (() => {
         if (geminiApiKey) {
           status.textContent = 'Gemini AIで解析中…';
           try {
-            const geminiModel = localStorage.getItem('geminiModel') || 'gemini-2.0-flash';
+            const geminiModel = localStorage.getItem('geminiModel') || 'gemini-3.5-flash-lite';
             const gr = await recognizeWithGemini(img, jewels, geminiApiKey, geminiModel);
             if (gr.count >= 1) {
               result = gr;
