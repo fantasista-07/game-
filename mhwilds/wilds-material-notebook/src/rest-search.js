@@ -88,6 +88,16 @@ if (!restCatalog) {
         route.append(source);
         details.append(route);
       }
+      if (entry.shelteredFishingSpot) {
+        const {description, source} = entry.shelteredFishingSpot;
+        const route = document.createElement("div");
+        route.textContent = `キャンプ近くの釣り場：${description} `;
+        const reference = document.createElement("a");
+        reference.href = source;
+        reference.textContent = "釣り場の出典";
+        route.append(reference);
+        details.append(route);
+      }
       row.append(title, details);
       const trades = Object.entries(window.wildsTrades || {}).flatMap(([partner, entries]) =>
         entries.filter(([given, , received]) => given === id || received === id)

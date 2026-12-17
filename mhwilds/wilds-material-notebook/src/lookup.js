@@ -327,6 +327,11 @@ function renderFieldEntry(entry, card) {
         const route = node('p', `エリア・目印：${entry.locationDetail} `, card);
         node('a', '場所の出典', route).href = entry.locationSource;
     }
+    if (entry.shelteredFishingSpot) {
+        const {description, source} = entry.shelteredFishingSpot;
+        const route = node('p', `キャンプ近くの釣り場：${description} `, card);
+        node('a', '釣り場の出典', route).href = source;
+    }
     const rewards = fieldItems(entry);
     if (rewards.length) {
         const list = detail(card, '入手できるアイテム');
@@ -352,10 +357,14 @@ function render() {
         $('more').hidden = true;
         return;
     }
-    const fieldRows = view === 'items' && selected === null
-        ? (window.wildsFieldEntries || []).filter(entry =>
-            (!category || category === (entry.category === '魚' ? '魚素材' : entry.category)) &&
-            [entry.name, ...(entry.aliases || []), ...fieldItems(entry).map(item => item[1])].some(matches))
+    const fieldRows = view !== 'recipes' && selected === null
+        ? (window.wildsFieldEntries || []).filter(entry => {
+            const smallMonster = entry.category === '小型モンスター';
+            if (view === 'monsters') return smallMonster && matches(entry.name);
+            const fieldCategory = {'魚': '魚素材', '小型モンスター': '虫素材'}[entry.category] ?? entry.category;
+            return (!category || category === fieldCategory) &&
+                [entry.name, ...(entry.aliases || []), ...fieldItems(entry).map(item => item[1])].some(matches);
+        })
         : [];
     const rows = view === 'recipes' ?
         recipes.filter(({item, inputs, number}) => {
@@ -372,7 +381,7 @@ function render() {
         const card = node('article', '', $('results'));
         if (fieldRows.includes(entry)) renderFieldEntry(entry, card);
         else if (view === 'items') renderItem(entry, card);
-        if (view === 'monsters') renderMonster(entry, card);
+        else if (view === 'monsters') renderMonster(entry, card);
         if (view === 'recipes') {
             node('h3', entry.number ? `No.${entry.number} ${entry.item[1]}` : entry.item[1], card);
             renderItemIcon(card, entry.item[0]);

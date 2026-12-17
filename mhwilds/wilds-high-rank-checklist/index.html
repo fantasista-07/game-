@@ -113,6 +113,9 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 .game-bounty-del { font-size: .7rem; background: transparent; border: 1px solid #3d4a44; border-radius: .3rem; color: #5a7066; cursor: pointer; padding: .1rem .35rem; flex-shrink: 0; }
 .game-bounty-reward { font-size: .75rem; color: #d4e8d0; background: #1e3028; border: 1px solid #3d6650; border-radius: .3rem; padding: .1rem .35rem; white-space: nowrap; flex-shrink: 0; }
 .event-placeholder { background: #24372d; border: 1px solid #3d6650; border-radius: .85rem; padding: .75rem .85rem; }
+.checklist-sync-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .5rem 0 .2rem; border-top: 1px solid #2d5240; margin-top: .5rem; font-size: .82rem; }
+.checklist-sync-bar button { font-size: .78rem; padding: .2rem .55rem; }
+#checklist-sync-status { color: var(--muted); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-list { list-style: none; padding: 0; margin: 0; }
 .ref-list > li { background: #1e3028; border: 1px solid #334d3c; border-radius: .85rem; padding: .75rem .85rem; margin-bottom: .6rem; overflow-wrap: anywhere; }
 .ref-list > li strong { display: block; color: #f0f5ef; margin-bottom: .2rem; }
@@ -167,6 +170,13 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
 
 <section id="today-info" aria-label="今日の情報" data-card-id="today-info" class="full-width">
 <h2>今日の情報</h2>
+<div id="checklist-sync-bar" class="checklist-sync-bar">
+  <span id="checklist-sync-status" class="checklist-sync-status">読み込み中…</span>
+  <button id="checklist-sync-login" class="checklist-sync-btn" disabled>Googleでログイン</button>
+  <button id="checklist-sync-refresh" class="checklist-sync-btn" hidden>同期</button>
+  <button id="checklist-sync-import" class="checklist-sync-btn" hidden>端末→クラウドへ保存</button>
+  <button id="checklist-sync-logout" class="checklist-sync-btn" hidden>ログアウト</button>
+</div>
 <div id="bounty-info"><p class="info-loading">バウンティ情報を読み込み中…</p></div>
 <div id="game-bounty-cards"></div>
 <div class="game-bounty-upload-area">
@@ -646,6 +656,7 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
     await processFiles(files);
   });
 
+  window._renderGameBountyCards = renderCards;
   renderCards();
 })();
 </script>
@@ -860,6 +871,120 @@ section .sub-checks li:has(input:checked) { background: rgba(27, 48, 38, 0.7); b
   });
 
   grid.addEventListener('pointercancel', cleanup);
+})();
+</script>
+<script src="../wilds-skill-simulator/data/sync-config.js"></script>
+<script>
+(function checklistSync() {
+  const SYNC_PREFIXES = ['wilds-game-bounty:', 'wilds-game-bounty-checks:', 'wilds-game-bounty-skips:', 'wilds-memo:items'];
+  const TABLE = 'wilds_checklist';
+
+  const statusEl = document.getElementById('checklist-sync-status');
+  const loginBtn = document.getElementById('checklist-sync-login');
+  const logoutBtn = document.getElementById('checklist-sync-logout');
+  const refreshBtn = document.getElementById('checklist-sync-refresh');
+  const importBtn = document.getElementById('checklist-sync-import');
+
+  const config = window.wildsSyncConfig;
+  let client, user, busy = false;
+
+  function getLocalEntries() {
+    const entries = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (SYNC_PREFIXES.some(p => key === p || key.startsWith(p))) {
+        entries[key] = localStorage.getItem(key);
+      }
+    }
+    return entries;
+  }
+
+  function updateControls() {
+    loginBtn.hidden = !!user;
+    loginBtn.disabled = !client || busy;
+    logoutBtn.hidden = !user; logoutBtn.disabled = busy;
+    refreshBtn.hidden = !user; refreshBtn.disabled = busy;
+    importBtn.hidden = !user; importBtn.disabled = busy;
+  }
+
+  async function run(action) {
+    if (busy) return;
+    busy = true; updateControls();
+    try { return await action(); } finally { busy = false; updateControls(); }
+  }
+
+  function report() { statusEl.textContent = '同期エラー。通信状態を確認してください。'; }
+
+  async function push() {
+    if (!user) return;
+    const rows = Object.entries(getLocalEntries()).map(([key, value]) => ({
+      owner_id: user.id, entry_key: key, value,
+    }));
+    if (!rows.length) return;
+    const {error} = await client.from(TABLE).upsert(rows, {onConflict: 'owner_id,entry_key'});
+    if (error) throw error;
+  }
+
+  async function pull() {
+    const current = user;
+    if (!current) return;
+    const {data, error} = await client.from(TABLE).select('entry_key,value').eq('owner_id', current.id);
+    if (error) throw error;
+    if (user?.id !== current.id) return;
+    for (const {entry_key: key, value} of data) {
+      try { localStorage.setItem(key, value); } catch {}
+    }
+    statusEl.textContent = '同期しました。';
+    if (typeof window._renderGameBountyCards === 'function') window._renderGameBountyCards();
+  }
+
+  const sync = () => { if (user && !busy) run(async () => { await push(); await pull(); }).catch(report); };
+  refreshBtn.onclick = sync;
+  window.addEventListener('focus', sync);
+
+  loginBtn.onclick = () => run(async () => {
+    const {error} = await client.auth.signInWithOAuth({
+      provider: 'google',
+      options: {redirectTo: location.origin + location.pathname},
+    });
+    if (error) throw error;
+  }).catch(report);
+
+  logoutBtn.onclick = () => run(async () => {
+    const {error} = await client.auth.signOut({scope: 'local'});
+    if (error) throw error;
+  }).catch(report);
+
+  importBtn.onclick = () => run(async () => {
+    if (!user) return;
+    const rows = Object.entries(getLocalEntries()).map(([key, value]) => ({
+      owner_id: user.id, entry_key: key, value,
+    }));
+    if (rows.length) {
+      const {error} = await client.from(TABLE).upsert(rows, {onConflict: 'owner_id,entry_key', ignoreDuplicates: true});
+      if (error) throw error;
+    }
+    statusEl.textContent = `端末のデータをクラウドに保存しました（${rows.length}件）。`;
+  }).catch(report);
+
+  if (!config?.url || !config.publishableKey || location.protocol !== 'https:') {
+    statusEl.textContent = location.protocol !== 'https:' ? 'ローカル（同期スキップ）' : 'Google同期は設定後に利用できます。';
+    updateControls();
+    return;
+  }
+
+  import('https://esm.sh/@supabase/supabase-js@2').then(({createClient}) => {
+    client = createClient(config.url, config.publishableKey, {auth: {flowType: 'pkce'}});
+    client.auth.onAuthStateChange((event, session) => {
+      const next = session?.user;
+      if (next?.id === user?.id && event !== 'INITIAL_SESSION') return;
+      user = next;
+      statusEl.textContent = user ? 'アカウントのデータを取得中…' : 'このブラウザに保存しています。';
+      updateControls();
+      if (user) setTimeout(sync, 0);
+    });
+    updateControls();
+  }).catch(report);
 })();
 </script>
 </main>

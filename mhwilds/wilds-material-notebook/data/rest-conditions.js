@@ -9,6 +9,33 @@ window.wildsRestConditions = {
 // Species and gathering locations checked against the Game8 lists linked per entry.
 window.wildsFieldEntries = [
   {
+    name: "ランゴスタ",
+    category: "小型モンスター",
+    location: "緋の森 エリア6・8・13／油涌き谷 エリア4・11・12／氷霧の断崖 エリア3・6／竜都の跡形 エリア2・6・8・10",
+    method: "下位の剥ぎ取りは羽・甲殻・体液。上位は薄羽・堅殻・濃汁。腐敗した死体からも下位で体液、上位で濃汁が採れる。",
+    itemIds: [525, 523, 450, 526, 524, 451],
+    image: "assets/monster-icons/EM1006_00_0.webp",
+    source: "https://gamewith.jp/mhwilds/487728",
+  },
+  {
+    name: "ブブラチカ",
+    category: "小型モンスター",
+    location: "隔ての砂原 エリア1・3",
+    method: "下位の剥ぎ取りは甲殻、上位は堅殻。上位の腐敗した死体からは濃汁が採れる。",
+    itemIds: [86, 449, 451],
+    image: "assets/monster-icons/EM1152_00_0.webp",
+    source: "https://gamewith.jp/mhwilds/489931",
+  },
+  {
+    name: "ネマラチカ",
+    category: "小型モンスター",
+    location: "氷霧の断崖 エリア8・15・18",
+    method: "下位の剥ぎ取りは甲殻、上位は堅殻。上位の腐敗した死体からは濃汁が採れる。",
+    itemIds: [458, 459, 451],
+    image: "assets/monster-icons/EM1159_00_0.webp",
+    source: "https://gamewith.jp/mhwilds/487710",
+  },
+  {
     "name": "カンランアミア",
     "category": "魚",
     "location": "隔ての砂原、緋の森",
@@ -62,6 +89,7 @@ window.wildsFieldEntries = [
   {
     "name": "黄金魚",
     "category": "魚",
+    "shelteredFishingSpot": {"description": "隔ての砂原 エリア14「地下水脈」。安全度「安全」の簡易キャンプ近くにある洞窟内の水場。", "source": "https://gamewith.jp/mhwilds/470108"},
     "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖",
     "source": "https://game8.jp/mhwilds/668431",
     "aliases": [
@@ -79,6 +107,7 @@ window.wildsFieldEntries = [
   {
     "name": "白金魚",
     "category": "魚",
+    "shelteredFishingSpot": {"description": "隔ての砂原 エリア14「地下水脈」。安全度「安全」の簡易キャンプ近くにある洞窟内の水場。", "source": "https://gamewith.jp/mhwilds/470108"},
     "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖",
     "source": "https://game8.jp/mhwilds/668422",
     "aliases": [
@@ -130,6 +159,7 @@ window.wildsFieldEntries = [
   {
     "name": "小金魚",
     "category": "魚",
+    "shelteredFishingSpot": {"description": "竜都の跡形 エリア13「隠れ横穴」。安全度「安全」の簡易キャンプの目の前にある水場。", "source": "https://gamewith.jp/mhwilds/487800"},
     "location": "緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/675082",
     "aliases": [
@@ -147,6 +177,7 @@ window.wildsFieldEntries = [
   {
     "name": "バクヤクデメキン",
     "category": "魚",
+    "shelteredFishingSpot": {"description": "竜都の跡形 エリア13「隠れ横穴」。安全度「安全」の簡易キャンプの目の前にある水場。", "source": "https://gamewith.jp/mhwilds/487800"},
     "location": "緋の森、氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/675685",
     "aliases": [
@@ -164,6 +195,7 @@ window.wildsFieldEntries = [
   {
     "name": "コモチアミア",
     "category": "魚",
+    "shelteredFishingSpot": {"description": "竜都の跡形 エリア13「隠れ横穴」。安全度「安全」の簡易キャンプの目の前にある水場。", "source": "https://gamewith.jp/mhwilds/487800"},
     "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/668400",
     "aliases": [
@@ -209,6 +241,7 @@ window.wildsFieldEntries = [
   {
     "name": "カセキカンス",
     "category": "魚",
+    "shelteredFishingSpot": {"description": "緋の森 エリア16「遺跡内部」。簡易キャンプすぐ近くの遺跡内の狭い水場。夜に探す。", "source": "https://appmedia.jp/mhwilds/78641621"},
     "location": "緋の森、油涌き谷",
     "source": "https://game8.jp/mhwilds/675153",
     "aliases": [
@@ -223,6 +256,7 @@ window.wildsFieldEntries = [
   {
     "name": "グラスパレクス",
     "category": "魚",
+    "shelteredFishingSpot": {"description": "竜都の跡形 エリア13「隠れ横穴」。安全度「安全」の簡易キャンプの目の前にある水場。", "source": "https://gamewith.jp/mhwilds/487800"},
     "location": "氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/675665",
     "aliases": [
@@ -237,6 +271,7 @@ window.wildsFieldEntries = [
   {
     "name": "ブラインドパーチ",
     "category": "魚",
+    "shelteredFishingSpot": {"description": "竜都の跡形 エリア13「隠れ横穴」。安全度「安全」の簡易キャンプの目の前にある水場。", "source": "https://gamewith.jp/mhwilds/487800"},
     "location": "氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/675666",
     "aliases": [
