@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-19T01:47:23.764657+09:00",
+  "fetched_at": "2026-12-19T06:07:59.391860+09:00",
   "schema_version": "1",
   "data": [
     {
@@ -793,6 +793,34 @@
       ],
       "id": 5,
       "gameId": 1182228864
+    },
+    {
+      "name": "遺忘の械墟",
+      "zoneCount": 1,
+      "camps": [],
+      "id": 6,
+      "gameId": 13836
+    },
+    {
+      "name": "氷鎖の凍峰",
+      "zoneCount": 4,
+      "camps": [],
+      "id": 7,
+      "gameId": 544388992
+    },
+    {
+      "name": "龍灯の社",
+      "zoneCount": 1,
+      "camps": [],
+      "id": 8,
+      "gameId": 905584064
+    },
+    {
+      "name": "竜谷の跡地",
+      "zoneCount": 1,
+      "camps": [],
+      "id": 9,
+      "gameId": 1181994624
     }
   ]
 }
