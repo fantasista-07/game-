@@ -104,6 +104,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 .bounty-reward-img { max-width: 100%; border-radius: .4rem; border: 1px solid var(--border); display: block; }
 .ctype { font-size: .75rem; background: #e8f2ed; border: 1px solid #b8d4c8; border-radius: .4rem; padding: .1rem .4rem; color: var(--accent); flex-shrink: 0; }
 .bounty-meta { font-size: .8rem; color: var(--muted); display: block; margin-top: .1rem; }
+.bounty-timestamp { font-size: .78rem; color: var(--muted); margin: .15rem 0 .3rem; }
 .info-source { font-size: .85rem; margin: .6rem 0 0; }
 .game-bounty-upload-area { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .5rem 0 .2rem; }
 .game-bounty-upload-btn { font-size: .82rem; padding: .3rem .7rem; background: transparent; border: 1px solid var(--border); border-radius: .5rem; color: var(--muted); cursor: pointer; display: inline-block; user-select: none; }
@@ -302,6 +303,17 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
   ).join('') || '<li class="bounty-condition">条件情報なし</li>';
 
   const until = target.valid_until ? `<span class="bounty-meta">〜 ${target.valid_until.slice(0, 10)}</span>` : '';
+
+  function fmtJst(iso) {
+    if (!iso) return null;
+    return new Date(iso).toLocaleString('ja-JP', {timeZone:'Asia/Tokyo', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
+  }
+  const publishedStr = fmtJst(target.published_at);
+  const fetchedStr = fmtJst(target.fetched_at);
+  const timestampHtml = (publishedStr || fetchedStr)
+    ? `<div class="bounty-timestamp">${publishedStr ? `投稿: ${publishedStr}` : ''}${publishedStr && fetchedStr ? '　' : ''}${fetchedStr ? `取得: ${fetchedStr}` : ''}</div>`
+    : '';
+
   const stateKey = 'wilds-bounty-checks:' + (target.valid_until?.slice(0, 10) ?? dates[0]);
 
   const rewards = target.rewards;
@@ -309,6 +321,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 
   el.innerHTML = `<div class="info-card">
     <strong>今日のバウンティ</strong>${until}
+    ${timestampHtml}
     <ul class="bounty-conditions">${condHtml}</ul>
     <p class="info-source"><a href="${target.source_url}" target="_blank" rel="noopener">詳細・報酬は元投稿を確認 →</a></p>
   </div>`;
