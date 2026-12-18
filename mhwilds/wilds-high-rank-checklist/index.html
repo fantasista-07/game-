@@ -713,7 +713,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
       } catch (err) {
         console.error('[GameBountyOCR]', err);
         errors++;
-        statusEl.textContent = `❌ ${idx} / ${files.length}：エラー`;
+        statusEl.textContent = `❌ ${idx} / ${files.length}：${err?.message ?? err}`;
       }
     }
 
