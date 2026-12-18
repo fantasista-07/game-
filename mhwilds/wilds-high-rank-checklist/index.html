@@ -389,16 +389,10 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
     }
   }
 
-  // 報酬画像があれば常にインライン表示（テキスト報酬と共存）
+  // 報酬画像URLがあればOCRボタンを表示（画像そのものは非表示）
   if (target.reward_image_urls?.length && !(Array.isArray(rewards) && rewards.length)) {
     const card = el.querySelector('.info-card');
     if (card) {
-      const imgDiv = document.createElement('div');
-      imgDiv.className = 'bounty-reward-images';
-      imgDiv.innerHTML = target.reward_image_urls.map(url =>
-        `<img src="${url}" alt="報酬画像" class="bounty-reward-img" loading="lazy">`
-      ).join('');
-      card.querySelector('.info-source')?.before(imgDiv);
 
       const geminiKey = localStorage.getItem('geminiApiKey');
       if (geminiKey) {
@@ -408,7 +402,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
           const btn = document.createElement('button');
           btn.className = 'bounty-ocr-btn';
           btn.textContent = `報酬テキストをOCRで取得（画像${target.reward_image_urls.length}枚）`;
-          imgDiv.after(btn);
+          card.querySelector('.info-source')?.before(btn);
           btn.addEventListener('click', async () => {
             btn.disabled = true;
             btn.textContent = `Gemini で解析中… (${target.reward_image_urls.length}枚)`;
