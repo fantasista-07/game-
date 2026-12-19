@@ -149,7 +149,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">12/19 11:40</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">12/19 11:47</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -688,8 +688,10 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
     if (!geminiKey) { alert('Gemini APIキーが設定されていません（スキルシミュレーターで設定してください）'); return; }
     if (!files.length) return;
 
-    // 通知許可を事前に取得
-    if (Notification.permission === 'default') Notification.requestPermission();
+    // 通知許可を事前に取得（iOS Safari は Notification 未対応の場合あり）
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
 
     statusEl.textContent = 'アイテムDBを取得中…';
     const iconMap = await getIconMap();
@@ -729,7 +731,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
     statusEl.textContent = summary;
     setTimeout(() => { statusEl.textContent = ''; }, 5000);
 
-    if (Notification.permission === 'granted') {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       new Notification('バウンティOCR完了', { body: summary });
     }
   }
@@ -787,7 +789,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
   // 期限切れ前通知
   const WARNED_PFX = 'wilds-game-bounty-warned:';
   function checkExpiryAlerts() {
-    if (Notification.permission !== 'granted') return;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
     const now = Date.now();
     const WARN_WINDOW = 2 * 3600 * 1000; // 2時間前から警告
     for (let i = 0; i < localStorage.length; i++) {
