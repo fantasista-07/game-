@@ -27,6 +27,7 @@ header {
   border-radius: 1.3rem;
 }
 h1 { font-size: clamp(1.65rem, 5vw, 2.4rem); line-height: 1.25; margin: 0; color: #1a2820; }
+.page-version { font-size: .55em; font-weight: normal; color: var(--muted); vertical-align: middle; letter-spacing: 0; }
 header p { color: var(--muted); margin: .9rem 0; }
 output { display: block; color: var(--accent); font-weight: 700; }
 progress { display: block; width: 100%; height: .75rem; margin-top: .4rem; accent-color: var(--accent); }
@@ -148,7 +149,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ</h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">12/19 11:40</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
