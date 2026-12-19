@@ -1415,6 +1415,68 @@
       "conditions": [],
       "rewards": null,
       "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n4y7vh2w3222",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n4y7vh2w3222",
+      "fetched_at": "2026-12-19T09:24:53.251710+09:00",
+      "published_at": "2026-12-19T00:11:24.345Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-19",
+      "valid_until": "2026-12-20T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/19の内容になります。(12/20の09:00まで)\nフィールドは油涌き谷、モンスターはヌ・エグドラとリオレウスが指定されています。\n\n油涌き谷のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のリオレウスを\n1頭狩猟する。\n\n上位のヌ·エグドラを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと25日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "油涌き谷",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "油涌き谷のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "リオレウス",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のリオレウスを 1頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ヌ·エグドラ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のヌ·エグドラを 1頭狩猟する"
+        }
+      ],
+      "rewards": [],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreibvwuanedshqnajnhnyrypzd5urk2oiyfqchqged7tim5ygxnho74@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihrk7thbyo6gebuvds5d62dl36spfnzxhf5ng66xgweqz5iyy7gx4@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreic676ji7yorb22razesals6t5u3lcq4innlin7mb3uy4pcey4c2ru@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiflpcfzeee5zbijzgivjjk2t7fhpiiu5ob3lp7pkrpwyrexyuh4f4@jpeg"
+      ]
     }
   ]
 }
