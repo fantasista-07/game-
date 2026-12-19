@@ -487,7 +487,10 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
   async function getIconMap() {
     if (_iconMap) return _iconMap;
     try {
-      const r = await fetch('https://wilds.mhdb.io/ja/items');
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      const r = await fetch('https://wilds.mhdb.io/ja/items', {signal: ctrl.signal});
+      clearTimeout(timer);
       const items = await r.json();
       const map = {};
       for (const item of items) {
@@ -764,6 +767,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 
     box.addEventListener('paste', async e => {
       e.preventDefault();
+      e.stopPropagation();
       overlay.remove();
       const items = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/'));
       if (!items.length) {
