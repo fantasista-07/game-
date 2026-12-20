@@ -880,6 +880,7 @@
       if (kind !== 'armor' || size < 1) continue;
       let worstElem = null, worstActual = THRESHOLD;
       for (const elem of ELEMENTS) {
+        if (addedLv[elem] >= 3) continue; // Lv3上限、これ以上改善できない
         const actual = baseResist[elem] + RESIST_AT(addedLv[elem]);
         if (actual < worstActual) { worstActual = actual; worstElem = elem; }
       }
