@@ -842,11 +842,13 @@
       }
     }
     const hasRoom = j => j.skills.some(([name]) => (skillLvs.get(name) || 0) < (caps[name] || 7));
+    const isResistOnly = j => j.skills.every(([name]) => RESIST_ONLY_SKILLS.has(name));
     const pool = jewels
-      .filter(j => ownedCount(j) > 0
-        && j.skills.some(([name]) => catSet.has(cats[name]))
-        && !j.skills.every(([name]) => RESIST_ONLY_SKILLS.has(name)))
+      .filter(j => ownedCount(j) > 0 && j.skills.some(([name]) => catSet.has(cats[name])))
       .sort((a, b) => {
+        // Resistance-only jewels are last-resort (used only when no other jewel fits)
+        const ra = isResistOnly(a) ? 1 : 0, rb = isResistOnly(b) ? 1 : 0;
+        if (ra !== rb) return ra - rb;
         const ca = Math.min(...a.skills.map(([n]) => cats[n] ?? 99));
         const cb = Math.min(...b.skills.map(([n]) => cats[n] ?? 99));
         if (ca !== cb) return ca - cb;

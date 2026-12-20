@@ -52,12 +52,14 @@
         '拘束耐性', '気絶耐性', '裂傷耐性', '属性やられ耐性', '爆破やられ耐性',
         '毒耐性', '睡眠耐性', '麻痺耐性', '防御力ＤＯＷＮ耐性',
       ]);
+      const isResistOnly = j => j.skills.every(([n]) => RESIST_ONLY.has(n));
       const jewelCat = j => skCats[j.skills[0]?.[0]] ?? 999;
       const fillPool = allJewels
-        .filter(j => (ownedMap[j.id] || 0) > 0
-          && j.skills.some(([n]) => skCats[n] === 2 || skCats[n] === 3)
-          && !j.skills.every(([n]) => RESIST_ONLY.has(n)))
+        .filter(j => (ownedMap[j.id] || 0) > 0 && j.skills.some(([n]) => skCats[n] === 2 || skCats[n] === 3))
         .sort((a, b) => {
+          // Resistance-only jewels are last-resort (used only when no other jewel fits)
+          const ra = isResistOnly(a) ? 1 : 0, rb = isResistOnly(b) ? 1 : 0;
+          if (ra !== rb) return ra - rb;
           const ca = jewelCat(a), cb = jewelCat(b);
           if (ca !== cb) return ca - cb;
           return b.slot - a.slot || b.skills.reduce((s, [, l]) => s + l, 0) - a.skills.reduce((s, [, l]) => s + l, 0);
