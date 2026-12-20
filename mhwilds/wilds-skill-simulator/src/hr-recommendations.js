@@ -34,7 +34,6 @@
         if (idx >= 0) remaining.splice(idx, 1);
       }
       if (!remaining.length) return build;
-      // Track skill levels to avoid filling slots with skills already at cap
       const skillLvs = new Map();
       const baseItems = [weapon, ...build.pieces, ...(build.charm ? [build.charm] : []), ...build.decorations.map(d => d.jewel)];
       for (const item of baseItems) {
@@ -45,11 +44,6 @@
       }
       const hasRoom = j => j.skills.some(([name]) => (skillLvs.get(name) || 0) < (caps[name] || 7));
       const skCats = window.wildsSkillCategories || {};
-      const RESIST_ONLY = new Set([
-        '火耐性', '水耐性', '雷耐性', '氷耐性', '龍耐性',
-        '拘束耐性', '気絶耐性', '裂傷耐性', '属性やられ耐性', '爆破やられ耐性',
-        '毒耐性', '睡眠耐性', '麻痺耐性', '防御力ＤＯＷＮ耐性',
-      ]);
       const GENERIC_OFFENSE = new Set([
         '攻撃', '見切り', '超会心', '業物', '達人芸', '匠', '剛刃研磨',
         '弱点特効', '渾身', '連撃', '逆恨み', '逆襲', '挑戦者', '急襲', '攻勢',
@@ -61,18 +55,26 @@
         ...(weapon.elements || []).map(({element}) => ELEM_MAP[element]).filter(Boolean).map(e => `${e}属性攻撃強化`),
       ]);
       const isWeaponOffense = j => j.skills.every(([n]) => offenseSet.has(n)) && j.skills.some(([n]) => offenseSet.has(n));
-      const isResistOnly = j => j.skills.every(([n]) => RESIST_ONLY.has(n));
-      const jewelCat = j => skCats[j.skills[0]?.[0]] ?? 999;
+      // Cat-5 guard/reload skills rank up to 2 for matching weapon kinds
+      const GUARD_WEAPONS = new Set(['lance', 'gunlance', 'sword-shield', 'charge-blade']);
+      const RANGED_WEAPONS = new Set(['bow', 'light-bowgun', 'heavy-bowgun']);
+      const GUARD_SKILLS = new Set(['ガード性能', 'ガード強化']);
+      const RANGED_SKILLS = new Set(['回避装填']);
+      function effectiveCat(skill) {
+        const base = skCats[skill] ?? 999;
+        if (base === 5 && GUARD_SKILLS.has(skill) && GUARD_WEAPONS.has(weapon.kind)) return 2;
+        if (base === 5 && RANGED_SKILLS.has(skill) && RANGED_WEAPONS.has(weapon.kind)) return 2;
+        return base;
+      }
+      // Fill all 5 categories: 2=汎用防御, 3=耐性系, 4=採取, 5=状況依存防御
       const fillPool = allJewels
-        .filter(j => (ownedMap[j.id] || 0) > 0 && (isWeaponOffense(j) || j.skills.some(([n]) => skCats[n] === 2 || skCats[n] === 3)))
+        .filter(j => (ownedMap[j.id] || 0) > 0 && (
+          isWeaponOffense(j) || j.skills.some(([n]) => effectiveCat(n) >= 2 && effectiveCat(n) <= 5)
+        ))
         .sort((a, b) => {
-          // Priority: weapon-offense > defense/utility > resist-only (last resort)
-          const oa = isWeaponOffense(a) ? 0 : 1, ob = isWeaponOffense(b) ? 0 : 1;
-          if (oa !== ob) return oa - ob;
-          const ra = isResistOnly(a) ? 1 : 0, rb = isResistOnly(b) ? 1 : 0;
-          if (ra !== rb) return ra - rb;
-          const ca = jewelCat(a), cb = jewelCat(b);
-          if (ca !== cb) return ca - cb;
+          const pa = isWeaponOffense(a) ? 0 : Math.min(...a.skills.map(([n]) => effectiveCat(n)));
+          const pb = isWeaponOffense(b) ? 0 : Math.min(...b.skills.map(([n]) => effectiveCat(n)));
+          if (pa !== pb) return pa - pb;
           return b.slot - a.slot || b.skills.reduce((s, [, l]) => s + l, 0) - a.skills.reduce((s, [, l]) => s + l, 0);
         });
       const fillUsed = new Map();

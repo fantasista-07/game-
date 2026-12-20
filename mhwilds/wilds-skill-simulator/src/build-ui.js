@@ -815,11 +815,6 @@
   byId('baseline-clear').addEventListener('click', () => setBaseline(null));
   refreshBaseline();
 
-  const RESIST_ONLY_SKILLS = new Set([
-    '火耐性', '水耐性', '雷耐性', '氷耐性', '龍耐性',
-    '拘束耐性', '気絶耐性', '裂傷耐性', '属性やられ耐性', '爆破やられ耐性',
-    '毒耐性', '睡眠耐性', '麻痺耐性', '防御力ＤＯＷＮ耐性',
-  ]);
   const GENERIC_OFFENSE_SKILLS = new Set([
     '攻撃', '見切り', '超会心', '業物', '達人芸', '匠', '剛刃研磨',
     '弱点特効', '渾身', '連撃', '逆恨み', '逆襲', '挑戦者', '急襲', '攻勢',
@@ -833,18 +828,30 @@
     ]);
   }
 
+  // Weapon kinds where guard/reload skills rank up to 汎用防御 (cat 2)
+  const GUARD_WEAPONS = new Set(['lance', 'gunlance', 'sword-shield', 'charge-blade']);
+  const RANGED_WEAPONS = new Set(['bow', 'light-bowgun', 'heavy-bowgun']);
+  const GUARD_SKILLS = new Set(['ガード性能', 'ガード強化']);
+  const RANGED_SKILLS = new Set(['回避装填']);
+
   function suggestByCategory(weapon, build, categories, ownedCount = () => 99) {
     if (!categories.length) return [];
     const cats = window.wildsSkillCategories || {};
     const catSet = new Set(categories);
     const offenseSet = weaponOffenseSet(weapon);
+    // Cat-5 guard/reload skills rank up to 2 for matching weapon kinds
+    function effectiveCat(skill) {
+      const base = cats[skill] ?? 999;
+      if (base === 5 && GUARD_SKILLS.has(skill) && GUARD_WEAPONS.has(weapon.kind)) return 2;
+      if (base === 5 && RANGED_SKILLS.has(skill) && RANGED_WEAPONS.has(weapon.kind)) return 2;
+      return base;
+    }
     const remaining = [...build.slotPool];
     for (const {kind, size} of build.decorations) {
       const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
       if (idx >= 0) remaining.splice(idx, 1);
     }
     if (!remaining.length) return [];
-    // Track skill levels to avoid stacking beyond cap
     const skillLvs = new Map();
     const baseItems = [weapon, ...build.pieces, ...(build.charm ? [build.charm] : []), ...build.decorations.map(d => d.jewel)];
     for (const item of baseItems) {
@@ -854,20 +861,17 @@
       }
     }
     const hasRoom = j => j.skills.some(([name]) => (skillLvs.get(name) || 0) < (caps[name] || 7));
-    const isResistOnly = j => j.skills.every(([name]) => RESIST_ONLY_SKILLS.has(name));
-    // Weapon-appropriate offense jewels: all skills must be in offenseSet
-    const isWeaponOffense = j => j.skills.every(([n]) => offenseSet.has(n)) && j.skills.some(([n]) => offenseSet.has(n));
+    // Offense jewels included when defense fill (cat 2) is enabled — always highest priority
+    const isWeaponOffense = j => catSet.has(2) && j.skills.every(([n]) => offenseSet.has(n)) && j.skills.some(([n]) => offenseSet.has(n));
     const pool = jewels
-      .filter(j => ownedCount(j) > 0 && (isWeaponOffense(j) || j.skills.some(([name]) => catSet.has(cats[name]))))
+      .filter(j => ownedCount(j) > 0 && (
+        isWeaponOffense(j) || j.skills.some(([name]) => catSet.has(effectiveCat(name)))
+      ))
       .sort((a, b) => {
-        // Priority: weapon-offense > defense/utility > resist-only (last resort)
-        const oa = isWeaponOffense(a) ? 0 : 1, ob = isWeaponOffense(b) ? 0 : 1;
-        if (oa !== ob) return oa - ob;
-        const ra = isResistOnly(a) ? 1 : 0, rb = isResistOnly(b) ? 1 : 0;
-        if (ra !== rb) return ra - rb;
-        const ca = Math.min(...a.skills.map(([n]) => cats[n] ?? 99));
-        const cb = Math.min(...b.skills.map(([n]) => cats[n] ?? 99));
-        if (ca !== cb) return ca - cb;
+        // Priority 0=weapon-offense, then effectiveCat (2→3→4→5), then level desc
+        const pa = isWeaponOffense(a) ? 0 : Math.min(...a.skills.map(([n]) => effectiveCat(n)));
+        const pb = isWeaponOffense(b) ? 0 : Math.min(...b.skills.map(([n]) => effectiveCat(n)));
+        if (pa !== pb) return pa - pb;
         return Math.max(...b.skills.map(([, l]) => l)) - Math.max(...a.skills.map(([, l]) => l));
       });
     const suggestions = [];
@@ -883,54 +887,6 @@
         const cap = caps[name] || 7;
         skillLvs.set(name, Math.min((skillLvs.get(name) || 0) + level, cap));
       }
-    }
-    return suggestions;
-  }
-
-  function suggestResistFill(build, allPriorSuggestions, ownedCount) {
-    const ELEMENTS = ['fire', 'water', 'thunder', 'ice', 'dragon'];
-    const ELEM_SKILL = {fire: '火耐性', water: '水耐性', thunder: '雷耐性', ice: '氷耐性', dragon: '龍耐性'};
-    const RESIST_AT = lv => [0, 6, 12, 20][Math.min(lv, 3)];
-    const THRESHOLD = -5;
-    const resistJewel = {};
-    for (const [elem, skill] of Object.entries(ELEM_SKILL)) {
-      resistJewel[elem] = jewels.find(j => j.kind === 'armor' && j.slot === 1 &&
-        j.skills.length === 1 && j.skills[0][0] === skill);
-    }
-    const baseResist = {};
-    for (const elem of ELEMENTS) {
-      baseResist[elem] = build.pieces.reduce((sum, p) => sum + (p.resists?.[elem] || 0), 0);
-    }
-    const addedLv = Object.fromEntries(ELEMENTS.map(e => [e, 0]));
-    const totalUsed = new Map();
-    for (const {jewel} of allPriorSuggestions) {
-      totalUsed.set(jewel.id, (totalUsed.get(jewel.id) || 0) + 1);
-      for (const [name] of jewel.skills) {
-        for (const [elem, skill] of Object.entries(ELEM_SKILL)) {
-          if (name === skill) addedLv[elem] = Math.min(addedLv[elem] + 1, 3);
-        }
-      }
-    }
-    const remaining = [...build.slotPool];
-    for (const {kind, size} of allPriorSuggestions) {
-      const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
-      if (idx >= 0) remaining.splice(idx, 1);
-    }
-    const suggestions = [];
-    for (const [kind, size] of [...remaining].sort(([, a], [, b]) => a - b)) {
-      if (kind !== 'armor' || size < 1) continue;
-      let worstElem = null, worstActual = THRESHOLD;
-      for (const elem of ELEMENTS) {
-        if (addedLv[elem] >= 3) continue; // Lv3上限、これ以上改善できない
-        const actual = baseResist[elem] + RESIST_AT(addedLv[elem]);
-        if (actual < worstActual) { worstActual = actual; worstElem = elem; }
-      }
-      if (!worstElem) break;
-      const j = resistJewel[worstElem];
-      if (!j || ownedCount(j) <= (totalUsed.get(j.id) || 0)) continue;
-      suggestions.push({jewel: j, kind, size});
-      totalUsed.set(j.id, (totalUsed.get(j.id) || 0) + 1);
-      addedLv[worstElem] = Math.min(addedLv[worstElem] + 1, 3);
     }
     return suggestions;
   }
@@ -1093,17 +1049,14 @@
       const slots = (charm?.slots || []).map(([kind, size]) =>
         `${kind === 'weapon' ? '武器' : '防具'} Lv${size}`);
       line(article, 'p', `護石 ${charm?.name || 'なし'}${slots.length ? `（${slots.join('、')}）` : ''}`);
-      // Compute fill suggestions (defense/utility/resist) and merge into displayBuild
+      // Compute fill suggestions and merge into displayBuild
+      // suggest-defense → cat2(汎用防御)+cat3(耐性系), suggest-utility → cat4(採取), suggest-resist → cat5(状況依存防御)
       const extraCategories = [
-        ...(byId('suggest-defense').checked ? [2] : []),
-        ...(byId('suggest-utility').checked ? [3] : []),
+        ...(byId('suggest-defense').checked ? [2, 3] : []),
+        ...(byId('suggest-utility').checked ? [4] : []),
+        ...(byId('suggest-resist').checked ? [5] : []),
       ];
-      const catSugg = suggestByCategory(weapon, build, extraCategories, owned);
-      let resistSugg = [];
-      if (byId('suggest-resist')?.checked) {
-        resistSugg = suggestResistFill(build, [...build.decorations, ...catSugg], owned);
-      }
-      const fillDecos = [...catSugg, ...resistSugg];
+      const fillDecos = suggestByCategory(weapon, build, extraCategories, owned);
       const displayBuild = fillDecos.length
         ? {...build, decorations: [...build.decorations, ...fillDecos]}
         : build;
