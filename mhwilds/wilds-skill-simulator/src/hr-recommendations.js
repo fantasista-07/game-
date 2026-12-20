@@ -125,11 +125,20 @@
         if (base === 5 && RANGED_SKILLS.has(skill) && RANGED_WEAPONS.has(weapon.kind)) return 2;
         return base;
       }
+      // 採取モード専用優先度：採取系(4) > 耐性系(3) > 汎用防御(2) > 状況依存(5)
+      function gatherPriority(skill) {
+        const c = effectiveCat(skill);
+        if (c === 4) return 1;
+        if (c === 3) return 2;
+        if (c === 2) return 3;
+        if (c === 5) return 4;
+        return 999;
+      }
       const fillPool = allJewels
         .filter(j => (ownedMap[j.id] || 0) > 0 && j.skills.some(([n]) => effectiveCat(n) >= 2 && effectiveCat(n) <= 5))
         .sort((a, b) => {
-          const pa = Math.min(...a.skills.map(([n]) => effectiveCat(n)));
-          const pb = Math.min(...b.skills.map(([n]) => effectiveCat(n)));
+          const pa = Math.min(...a.skills.map(([n]) => gatherPriority(n)));
+          const pb = Math.min(...b.skills.map(([n]) => gatherPriority(n)));
           if (pa !== pb) return pa - pb;
           return b.slot - a.slot || b.skills.reduce((s, [, l]) => s + l, 0) - a.skills.reduce((s, [, l]) => s + l, 0);
         });
@@ -368,8 +377,10 @@
     const GATHERING_SITUATIONS = {
       gather: ['全般', [['先達の導き', 1, 5], ['地質学', 3, 4], ['植生学', 4, 4],
         ['昆虫標本の達人', 1, 4], ['環境適応', 2, 1]]],
-      fish: ['釣り', [['ハンター生活', 1, 5], ['環境適応', 2, 1], ['腹減り耐性', 3, 1]]],
-      honey: ['ハチミツ', [['甲虫の知らせ', 1, 5]]],
+      fish: ['釣り', [['ハンター生活', 1, 5], ['環境適応', 2, 2], ['早食い', 1, 2],
+        ['腹減り耐性', 3, 1], ['スタミナ急速回復', 2, 1]]],
+      honey: ['ハチミツ', [['甲虫の知らせ', 1, 5], ['ハンター生活', 1, 3],
+        ['早食い', 1, 2], ['環境適応', 2, 1]]],
       egg: ['運搬', [['ハンター生活', 1, 5], ['ランナー', 3, 3], ['整備', 5, 3],
         ['威嚇', 3, 2], ['スタミナ急速回復', 2, 2], ['体術', 3, 1]]],
     };
@@ -465,10 +476,10 @@
           return best;
         }
         const preferred = search(requiredTargets);
-        const best = preferred || (transport ? search([]) : null);
+        const best = preferred || search([]);
 
         if (!best) {
-          line(output, 'p', '指定スキルで組める構成が見つかりませんでした。「未所持の装飾品も含める」を有効にするか、HRを変更してください。');
+          line(output, 'p', '構成が見つかりませんでした。「未所持の装飾品も含める」を有効にするか、HRを変更してください。');
           status.textContent = `採取モード：${name} ／ 構成が見つかりませんでした`;
           return;
         }
@@ -477,6 +488,8 @@
         line(article, 'h3', `${name}　おすすめ装備`);
         if (!preferred && transport) {
           line(article, 'p', '現条件ではハンター生活Lv1を発動できないため、手持ちで組める代替構成を表示しています。狩人珠【1】を入手・登録すると再検索できます。');
+        } else if (!preferred) {
+          line(article, 'p', `現条件では${goals[0].name}Lv${goals[0].level}を発動できないため、ほかのスキルで組める代替構成を表示しています。`);
         }
         const displayBest = applyFillDecosGathering(weaponForSearch, best, jewels, owned.jewels);
         const DEF_BONUS_G = [0, 5, 10, 15, 20, 25, 35, 50];
