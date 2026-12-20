@@ -26,11 +26,10 @@
   const isBowgun = kind => kind === 'light-bowgun' || kind === 'heavy-bowgun';
   const isMelee = kind => !!kind && !isBowgun(kind) && kind !== 'bow';
 
-  // Rarity 8 base stats are placeholder until confirmed from game data
   const BASE_STATS = {
     6: { raw: 170, affinity: 5 },
     7: { raw: 180, affinity: 5 },
-    8: { raw: 230, affinity: 5 },
+    8: { raw: 190, affinity: 5 },
   };
 
   let weapons = [];
