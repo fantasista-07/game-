@@ -46,9 +46,17 @@
       const hasRoom = j => j.skills.some(([name]) => (skillLvs.get(name) || 0) < (caps[name] || 7));
       const skCats = window.wildsSkillCategories || {};
       // Only fill with defense (2) and utility (3) — offense (1) is handled by findBuilds fillOffense
+      // Resistance-only jewels are excluded; suggestResistFill handles elemental resists with threshold logic
+      const RESIST_ONLY = new Set([
+        '火耐性', '水耐性', '雷耐性', '氷耐性', '龍耐性',
+        '拘束耐性', '気絶耐性', '裂傷耐性', '属性やられ耐性', '爆破やられ耐性',
+        '毒耐性', '睡眠耐性', '麻痺耐性', '防御力ＤＯＷＮ耐性',
+      ]);
       const jewelCat = j => skCats[j.skills[0]?.[0]] ?? 999;
       const fillPool = allJewels
-        .filter(j => (ownedMap[j.id] || 0) > 0 && j.skills.some(([n]) => skCats[n] === 2 || skCats[n] === 3))
+        .filter(j => (ownedMap[j.id] || 0) > 0
+          && j.skills.some(([n]) => skCats[n] === 2 || skCats[n] === 3)
+          && !j.skills.every(([n]) => RESIST_ONLY.has(n)))
         .sort((a, b) => {
           const ca = jewelCat(a), cb = jewelCat(b);
           if (ca !== cb) return ca - cb;

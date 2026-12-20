@@ -815,6 +815,13 @@
   byId('baseline-clear').addEventListener('click', () => setBaseline(null));
   refreshBaseline();
 
+  // Resistance-only skills — excluded from category fill; suggestResistFill handles these with threshold logic
+  const RESIST_ONLY_SKILLS = new Set([
+    '火耐性', '水耐性', '雷耐性', '氷耐性', '龍耐性',
+    '拘束耐性', '気絶耐性', '裂傷耐性', '属性やられ耐性', '爆破やられ耐性',
+    '毒耐性', '睡眠耐性', '麻痺耐性', '防御力ＤＯＷＮ耐性',
+  ]);
+
   function suggestByCategory(weapon, build, categories, ownedCount = () => 99) {
     if (!categories.length) return [];
     const cats = window.wildsSkillCategories || {};
@@ -836,7 +843,9 @@
     }
     const hasRoom = j => j.skills.some(([name]) => (skillLvs.get(name) || 0) < (caps[name] || 7));
     const pool = jewels
-      .filter(j => ownedCount(j) > 0 && j.skills.some(([name]) => catSet.has(cats[name])))
+      .filter(j => ownedCount(j) > 0
+        && j.skills.some(([name]) => catSet.has(cats[name]))
+        && !j.skills.every(([name]) => RESIST_ONLY_SKILLS.has(name)))
       .sort((a, b) => {
         const ca = Math.min(...a.skills.map(([n]) => cats[n] ?? 99));
         const cb = Math.min(...b.skills.map(([n]) => cats[n] ?? 99));
