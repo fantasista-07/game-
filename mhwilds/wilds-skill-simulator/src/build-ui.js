@@ -1052,42 +1052,31 @@
       const slots = (charm?.slots || []).map(([kind, size]) =>
         `${kind === 'weapon' ? '武器' : '防具'} Lv${size}`);
       line(article, 'p', `護石 ${charm?.name || 'なし'}${slots.length ? `（${slots.join('、')}）` : ''}`);
+      // Compute fill suggestions (defense/utility/resist) and merge into displayBuild
+      const extraCategories = [
+        ...(byId('suggest-defense').checked ? [2] : []),
+        ...(byId('suggest-utility').checked ? [3] : []),
+      ];
+      const catSugg = suggestByCategory(build, extraCategories, owned);
+      let resistSugg = [];
+      if (byId('suggest-resist')?.checked) {
+        resistSugg = suggestResistFill(build, [...build.decorations, ...catSugg], owned);
+      }
+      const fillDecos = [...catSugg, ...resistSugg];
+      const displayBuild = fillDecos.length
+        ? {...build, decorations: [...build.decorations, ...fillDecos]}
+        : build;
+
       const counts = new Map();
-      for (const {jewel} of build.decorations) counts.set(jewel.id, (counts.get(jewel.id) || 0) + 1);
+      for (const {jewel} of displayBuild.decorations) counts.set(jewel.id, (counts.get(jewel.id) || 0) + 1);
       const decorations = [...counts].map(([id, count]) => {
         const jewel = jewels.find(item => item.id === id);
         const missing = Math.max(0, count - owned(jewel));
         return `${jewel.name} ×${count}${missing ? `（不足 ${missing}）` : ''}`;
       });
       line(article, 'p', `装飾品 ${decorations.join('、') || 'なし'}`);
-      if (build.extra?.length) {
-        const extraText = build.extra.map(({jewel, kind, size}) =>
-          `${jewel.name}（${kind === 'weapon' ? '武器' : '防具'}Lv${size}）${owned(jewel) > 0 ? '' : ' ★要入手'}`
-        ).join('、');
-        line(article, 'p', `空きスロットへの追加（火力系） ${extraText}`);
-      }
-      const extraCategories = [
-        ...(byId('suggest-defense').checked ? [2] : []),
-        ...(byId('suggest-utility').checked ? [3] : []),
-      ];
-      const catSugg = suggestByCategory(build, extraCategories, owned);
-      if (catSugg.length) {
-        const catText = catSugg.map(({jewel, kind, size}) =>
-          `${jewel.name}（${kind === 'weapon' ? '武器' : '防具'}Lv${size}）`
-        ).join('、');
-        const labels = [...new Set(extraCategories.map(c => window.wildsSkillCategoryLabel?.[c] || c))].join('・');
-        line(article, 'p', `空きスロットへの追加（手持ち・${labels}） ${catText}`);
-      }
-      if (byId('suggest-resist')?.checked) {
-        const allPrior = [...build.decorations, ...(build.extra || []), ...catSugg];
-        const resistSugg = suggestResistFill(build, allPrior, owned);
-        if (resistSugg.length) {
-          const resistText = resistSugg.map(({jewel, kind, size}) =>
-            `${jewel.name}（防具Lv${size}）`).join('、');
-          line(article, 'p', `空きスロットへの追加（耐性補填・-5まで） ${resistText}`);
-        }
-      }
-      const sources = [weapon, ...build.pieces, ...(charm ? [charm] : []), ...build.decorations.map(item => item.jewel)];
+      renderEquipmentSlots(article, weapon, displayBuild);
+      const sources = [weapon, ...build.pieces, ...(charm ? [charm] : []), ...displayBuild.decorations.map(item => item.jewel)];
       if (targets.length) line(article, 'p', targets.map(({name, pieces}) => {
         if (pieces) {
           const count = build.pieces.filter(piece => piece.groups.includes(name)).length;
@@ -1098,7 +1087,7 @@
           .reduce((sum, [, value]) => sum + value, 0);
         return `${name} Lv${Math.min(level, caps[name] || level)}`;
       }).join(' ／ '));
-      const candidate = describeBuild(weapon, build, counts);
+      const candidate = describeBuild(weapon, displayBuild, counts);
       window.wildsSkillDetails.appendActive(article, candidate.skills, 'h4');
       window.wildsSharpness.render(article, weapon, candidate.skills['匠']);
       const pin = document.createElement('button');
