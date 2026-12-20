@@ -815,18 +815,18 @@
   byId('baseline-clear').addEventListener('click', () => setBaseline(null));
   refreshBaseline();
 
-  function suggestByCategory(build, categories) {
+  function suggestByCategory(build, categories, ownedCount = () => 99) {
     if (!categories.length) return [];
     const cats = window.wildsSkillCategories || {};
     const catSet = new Set(categories);
     const remaining = [...build.slotPool];
-    for (const {kind, size} of build.decorations) {
+    for (const {kind, size} of [...build.decorations, ...(build.extra || [])]) {
       const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
       if (idx >= 0) remaining.splice(idx, 1);
     }
     if (!remaining.length) return [];
     const pool = jewels
-      .filter(j => j.skills.some(([name]) => catSet.has(cats[name])))
+      .filter(j => ownedCount(j) > 0 && j.skills.some(([name]) => catSet.has(cats[name])))
       .sort((a, b) => {
         const ca = Math.min(...a.skills.map(([n]) => cats[n] ?? 99));
         const cb = Math.min(...b.skills.map(([n]) => cats[n] ?? 99));
@@ -836,9 +836,10 @@
     const suggestions = [];
     const used = new Map();
     for (const [kind, size] of [...remaining].sort(([, a], [, b]) => b - a)) {
-      const fits = pool.filter(j => j.kind === kind && j.slot <= size);
+      const fits = pool.filter(j => j.kind === kind && j.slot <= size &&
+        (used.get(j.id) || 0) < ownedCount(j));
       if (!fits.length) continue;
-      const best = fits.find(j => !used.has(j.id)) || fits[0];
+      const best = fits[0];
       used.set(best.id, (used.get(best.id) || 0) + 1);
       suggestions.push({jewel: best, kind, size});
     }
@@ -1002,19 +1003,19 @@
         const extraText = build.extra.map(({jewel, kind, size}) =>
           `${jewel.name}（${kind === 'weapon' ? '武器' : '防具'}Lv${size}）${owned(jewel) > 0 ? '' : ' ★要入手'}`
         ).join('、');
-        line(article, 'p', `空きスロットへの追加提案（火力系） ${extraText}`);
+        line(article, 'p', `空きスロットへの追加（火力系） ${extraText}`);
       }
       const extraCategories = [
         ...(byId('suggest-defense').checked ? [2] : []),
         ...(byId('suggest-utility').checked ? [3] : []),
       ];
-      const catSugg = suggestByCategory(build, extraCategories);
+      const catSugg = suggestByCategory(build, extraCategories, owned);
       if (catSugg.length) {
         const catText = catSugg.map(({jewel, kind, size}) =>
-          `${jewel.name}（${kind === 'weapon' ? '武器' : '防具'}Lv${size}）${owned(jewel) > 0 ? '' : ' ★要入手'}`
+          `${jewel.name}（${kind === 'weapon' ? '武器' : '防具'}Lv${size}）`
         ).join('、');
         const labels = [...new Set(extraCategories.map(c => window.wildsSkillCategoryLabel?.[c] || c))].join('・');
-        line(article, 'p', `空きスロットへの追加提案（${labels}） ${catText}`);
+        line(article, 'p', `空きスロットへの追加（手持ち・${labels}） ${catText}`);
       }
       const sources = [weapon, ...build.pieces, ...(charm ? [charm] : []), ...build.decorations.map(item => item.jewel)];
       if (targets.length) line(article, 'p', targets.map(({name, pieces}) => {

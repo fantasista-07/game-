@@ -39,11 +39,18 @@
   }
 
   function findBuilds({weapon, armor, jewels, charm, targets, fixed = {}, priority = '', defenseFirst = false, offense = null, scoringSkills = null, rankOffense = true, fillOffense = false, extraJewels = jewels, exactBudget = null}) {
-    const offenseNames = scoringSkills?.map(({name}) => name) ?? (offense ? [...new Set(['攻撃', '見切り', '超会心', '弱点特効', '業物', '達人芸', '匠', '剛刃研磨',
+    const offenseNames = scoringSkills?.map(({name}) => name) ?? (offense ? [...new Set([
+      // 武器スロット系（armor built-in でも有効）
+      '攻撃', '見切り', '超会心', '業物', '達人芸', '匠', '剛刃研磨',
+      // 防具スロット系
+      '弱点特効', '渾身', '連撃', '逆恨み', '逆襲', '挑戦者', '急襲', '攻勢',
       ...(weapon.elements || []).map(({element}) =>
-        `${{fire: '火', water: '水', thunder: '雷', ice: '氷', dragon: '龍'}[element]}属性攻撃強化`)])] : []);
+        `${{fire: '火', water: '水', thunder: '雷', ice: '氷', dragon: '龍'}[element]}属性攻撃強化`),
+    ])] : []);
     const offenseTargets = scoringSkills ?? offenseNames.map(name => ({name}));
-    const offenseCaps = scoringSkills?.map(({pieces, level}) => pieces || level) ?? offenseNames.map(name => name === '達人芸' ? 1 : ['業物', '剛刃研磨'].includes(name) || name.endsWith('属性攻撃強化') ? 3 : 5);
+    const offenseCaps = scoringSkills?.map(({pieces, level}) => pieces || level) ?? offenseNames.map(name =>
+      name === '達人芸' ? 1 :
+      ['業物', '剛刃研磨', '渾身', '逆襲', '急襲'].includes(name) || name.endsWith('属性攻撃強化') ? 3 : 5);
     const offenseVector = skills => levels(skills, offenseTargets);
     const offenseWeight = boosts => scoringSkills ? offense(Object.fromEntries(
       offenseNames.map((name, index) => [name, boosts[index]]))) : boosts.reduce((total, level) => total + level, 0);

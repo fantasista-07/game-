@@ -169,7 +169,7 @@
             }).join('、') || 'なし'}`);
             {
               const remaining = [...build.slotPool];
-              for (const {kind, size} of build.decorations) {
+              for (const {kind, size} of [...build.decorations, ...(build.extra || [])]) {
                 const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
                 if (idx >= 0) remaining.splice(idx, 1);
               }
