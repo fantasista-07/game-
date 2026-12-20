@@ -468,18 +468,34 @@
       status.textContent = `採取モード：${name} ／ シミュレーション中...`;
 
       setTimeout(() => {
+        // アーティア武器は採取グループスキルを選択可能（先達の導き or 革細工の柔性）
+        const isArtia = /^アーティア/.test(weaponForSearch.name);
+        const setGoalNames = goals.filter(g => g.pieces).map(g => g.name);
+        const artiaGroupOptions = isArtia && setGoalNames.length
+          ? [null, ...setGoalNames]
+          : [null];
+
         function search(targets) {
           let best = null;
-          for (const charm of charmsForSearch) {
-            const result = findBuilds({
-              weapon: weaponForSearch, armor: armorCandidates, jewels: stock,
-              targets, charm, offense: gatherScore, scoringSkills: goals, fillOffense: true,
-            }).results[0];
-            if (result && (!best || result.offenseScore > best.offenseScore)) best = {...result, charm};
+          let bestWeapon = weaponForSearch;
+          for (const group of artiaGroupOptions) {
+            const w = group ? {...weaponForSearch, groups: [group]} : weaponForSearch;
+            for (const charm of charmsForSearch) {
+              const result = findBuilds({
+                weapon: w, armor: armorCandidates, jewels: stock,
+                targets, charm, offense: gatherScore, scoringSkills: goals, fillOffense: true,
+              }).results[0];
+              if (result && (!best || result.offenseScore > best.offenseScore)) {
+                best = {...result, charm};
+                bestWeapon = w;
+              }
+            }
           }
-          return best;
+          return best ? {build: best, weapon: bestWeapon} : null;
         }
-        const best = search(requiredTargets);
+        const found = search(requiredTargets);
+        const best = found?.build;
+        const effectiveWeapon = found?.weapon ?? weaponForSearch;
 
         if (!best) {
           line(output, 'p', '構成が見つかりませんでした。「未所持の装飾品も含める」を有効にするか、HRを変更してください。');
@@ -489,13 +505,13 @@
 
         const article = document.createElement('article');
         line(article, 'h3', `${name}　おすすめ装備`);
-        const displayBest = applyFillDecosGathering(weaponForSearch, best, jewels, owned.jewels);
+        const displayBest = applyFillDecosGathering(effectiveWeapon, best, jewels, owned.jewels);
         const DEF_BONUS_G = [0, 5, 10, 15, 20, 25, 35, 50];
         const ELEM_SK_G = {fire:'火耐性', water:'水耐性', thunder:'雷耐性', ice:'氷耐性', dragon:'龍耐性'};
         const resistBonusG = lv => [0, 6, 12, 20][Math.min(lv, 3)];
         function getEffStatsG(bld) {
           const totals = {};
-          for (const item of [weaponForSearch, ...bld.pieces, ...(bld.charm ? [bld.charm] : []), ...bld.decorations.map(d => d.jewel)]) {
+          for (const item of [effectiveWeapon, ...bld.pieces, ...(bld.charm ? [bld.charm] : []), ...bld.decorations.map(d => d.jewel)]) {
             for (const [name, level] of (item.skills || [])) totals[name] = Math.min((totals[name] || 0) + level, caps[name] || 7);
           }
           const effDef = bld.defense + (DEF_BONUS_G[Math.min(totals['防御'] || 0, 7)] || 0);
@@ -514,11 +530,11 @@
         const gResistChanged = Object.keys(ELEM_SK_G).some(e => gBefore.effRes[e] !== gAfter.effRes[e]);
         if (gResistChanged) line(metrics, 'p', `属性耐性　${fmtResG(gBefore.effRes)} → ${fmtResG(gAfter.effRes)}`);
         article.append(metrics);
-        renderEquipmentSlots(article, weaponForSearch, displayBest, unlockFor);
+        renderEquipmentSlots(article, effectiveWeapon, displayBest, unlockFor);
 
         const counts = new Map();
         for (const {jewel} of displayBest.decorations) counts.set(jewel.id, (counts.get(jewel.id) || 0) + 1);
-        const details = describeBuild(weaponForSearch, displayBest, counts);
+        const details = describeBuild(effectiveWeapon, displayBest, counts);
         const achievedSkills = details.skills;
 
         // 目標スキル達成状況
@@ -534,13 +550,14 @@
           p.style.margin = '.15rem 0';
           p.style.fontSize = '.88rem';
           const target = pieces ? `${pieces}部位` : `Lv${level}`;
-          p.textContent = `${name} ${target}（優先度${weight}） · ${achieved >= level ? '達成' :
-            achieved > 0 ? `Lv${achieved}まで達成` : '未達成'}`;
+          const threshold = pieces || level;
+          p.textContent = `${name} ${target}（優先度${weight}） · ${achieved >= threshold ? '達成' :
+            achieved > 0 ? (pieces ? `${achieved}部位` : `Lv${achieved}`) + 'まで達成' : '未達成'}`;
           skillDiv.append(p);
         }
         article.append(skillDiv);
 
-        window.wildsSharpness.render(article, weaponForSearch, details.skills['匠']);
+        window.wildsSharpness.render(article, effectiveWeapon, details.skills['匠']);
         window.wildsSkillDetails.appendActive(article, achievedSkills, 'h5');
 
         line(article, 'p', `装飾品 ${[...counts].map(([id, qty]) => {

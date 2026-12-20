@@ -85,9 +85,15 @@
     const preferred = (a, b) => b.resistance - a.resistance || b.defense - a.defense;
     const order = (a, b) => score(b) - score(a) || (rankOffense ? offenseWeight(b.offense) - offenseWeight(a.offense) : 0) ||
       (defenseFirst ? preferred(a, b) : 0) || capacity(b) - capacity(a) || preferred(a, b);
+    // 武器のグループスキルによるセットスキル部位数への貢献
+    const wg = weapon.groups || [];
+    const weaponGroupLevels = targets.map(({name, pieces}) => pieces && wg.includes(name) ? 1 : 0);
+    const weaponGroupOffense = scoringSkills
+      ? scoringSkills.map(({name, pieces}) => pieces && wg.includes(name) ? 1 : 0)
+      : offenseNames.map(() => 0);
     let states = [{
-      pieces: [], levels: add(levels(weapon.skills, targets), levels(charm?.skills || [], targets), goals),
-      offense: add(offenseVector(weapon.skills), offenseVector(charm?.skills || []), offenseCaps),
+      pieces: [], levels: add(add(levels(weapon.skills, targets), weaponGroupLevels, goals), levels(charm?.skills || [], targets), goals),
+      offense: add(add(offenseVector(weapon.skills), weaponGroupOffense, offenseCaps), offenseVector(charm?.skills || []), offenseCaps),
       slots: [], defense: 0, resistance: 0,
     }];
     let limited = false;
