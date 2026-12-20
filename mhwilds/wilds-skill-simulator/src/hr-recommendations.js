@@ -3,7 +3,7 @@
 (() => {
   const labels = {none: '無属性', fire: '火', water: '水', thunder: '雷', ice: '氷', dragon: '龍', status: '状態異常'};
   const byId = id => document.getElementById(id);
-  const {findBuilds} = window.wildsBuildSearch;
+  const {findBuilds, weaponKindOffense} = window.wildsBuildSearch;
   const matchups = window.wildsMatchups;
   const unlocks = window.wildsUnlocks;
 
@@ -45,19 +45,30 @@
       }
       const hasRoom = j => j.skills.some(([name]) => (skillLvs.get(name) || 0) < (caps[name] || 7));
       const skCats = window.wildsSkillCategories || {};
-      // Only fill with defense (2) and utility (3) — offense (1) is handled by findBuilds fillOffense
-      // Resistance-only jewels are excluded; suggestResistFill handles elemental resists with threshold logic
       const RESIST_ONLY = new Set([
         '火耐性', '水耐性', '雷耐性', '氷耐性', '龍耐性',
         '拘束耐性', '気絶耐性', '裂傷耐性', '属性やられ耐性', '爆破やられ耐性',
         '毒耐性', '睡眠耐性', '麻痺耐性', '防御力ＤＯＷＮ耐性',
       ]);
+      const GENERIC_OFFENSE = new Set([
+        '攻撃', '見切り', '超会心', '業物', '達人芸', '匠', '剛刃研磨',
+        '弱点特効', '渾身', '連撃', '逆恨み', '逆襲', '挑戦者', '急襲', '攻勢',
+      ]);
+      const ELEM_MAP = {fire:'火', water:'水', thunder:'雷', ice:'氷', dragon:'龍'};
+      const offenseSet = new Set([
+        ...GENERIC_OFFENSE,
+        ...(weaponKindOffense[weapon.kind] || []),
+        ...(weapon.elements || []).map(({element}) => ELEM_MAP[element]).filter(Boolean).map(e => `${e}属性攻撃強化`),
+      ]);
+      const isWeaponOffense = j => j.skills.every(([n]) => offenseSet.has(n)) && j.skills.some(([n]) => offenseSet.has(n));
       const isResistOnly = j => j.skills.every(([n]) => RESIST_ONLY.has(n));
       const jewelCat = j => skCats[j.skills[0]?.[0]] ?? 999;
       const fillPool = allJewels
-        .filter(j => (ownedMap[j.id] || 0) > 0 && j.skills.some(([n]) => skCats[n] === 2 || skCats[n] === 3))
+        .filter(j => (ownedMap[j.id] || 0) > 0 && (isWeaponOffense(j) || j.skills.some(([n]) => skCats[n] === 2 || skCats[n] === 3)))
         .sort((a, b) => {
-          // Resistance-only jewels are last-resort (used only when no other jewel fits)
+          // Priority: weapon-offense > defense/utility > resist-only (last resort)
+          const oa = isWeaponOffense(a) ? 0 : 1, ob = isWeaponOffense(b) ? 0 : 1;
+          if (oa !== ob) return oa - ob;
           const ra = isResistOnly(a) ? 1 : 0, rb = isResistOnly(b) ? 1 : 0;
           if (ra !== rb) return ra - rb;
           const ca = jewelCat(a), cb = jewelCat(b);

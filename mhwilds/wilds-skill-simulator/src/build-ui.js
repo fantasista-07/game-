@@ -3,7 +3,7 @@
 (() => {
   const byId = id => document.getElementById(id);
   const {armor, jewels, sets, caps} = window.wildsEquipment;
-  const {findBuilds, parts} = window.wildsBuildSearch;
+  const {findBuilds, parts, weaponKindOffense} = window.wildsBuildSearch;
   const matchups = window.wildsMatchups;
   const weapons = window.wildsWeapons;
   const allSkills = [...new Set([...armor, ...jewels, ...weapons]
@@ -815,17 +815,29 @@
   byId('baseline-clear').addEventListener('click', () => setBaseline(null));
   refreshBaseline();
 
-  // Resistance-only skills — excluded from category fill; suggestResistFill handles these with threshold logic
   const RESIST_ONLY_SKILLS = new Set([
     '火耐性', '水耐性', '雷耐性', '氷耐性', '龍耐性',
     '拘束耐性', '気絶耐性', '裂傷耐性', '属性やられ耐性', '爆破やられ耐性',
     '毒耐性', '睡眠耐性', '麻痺耐性', '防御力ＤＯＷＮ耐性',
   ]);
+  const GENERIC_OFFENSE_SKILLS = new Set([
+    '攻撃', '見切り', '超会心', '業物', '達人芸', '匠', '剛刃研磨',
+    '弱点特効', '渾身', '連撃', '逆恨み', '逆襲', '挑戦者', '急襲', '攻勢',
+  ]);
+  const ELEM_MAP = {fire: '火', water: '水', thunder: '雷', ice: '氷', dragon: '龍'};
+  function weaponOffenseSet(w) {
+    return new Set([
+      ...GENERIC_OFFENSE_SKILLS,
+      ...(weaponKindOffense[w.kind] || []),
+      ...(w.elements || []).map(({element}) => ELEM_MAP[element]).filter(Boolean).map(e => `${e}属性攻撃強化`),
+    ]);
+  }
 
   function suggestByCategory(weapon, build, categories, ownedCount = () => 99) {
     if (!categories.length) return [];
     const cats = window.wildsSkillCategories || {};
     const catSet = new Set(categories);
+    const offenseSet = weaponOffenseSet(weapon);
     const remaining = [...build.slotPool];
     for (const {kind, size} of build.decorations) {
       const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
@@ -843,10 +855,14 @@
     }
     const hasRoom = j => j.skills.some(([name]) => (skillLvs.get(name) || 0) < (caps[name] || 7));
     const isResistOnly = j => j.skills.every(([name]) => RESIST_ONLY_SKILLS.has(name));
+    // Weapon-appropriate offense jewels: all skills must be in offenseSet
+    const isWeaponOffense = j => j.skills.every(([n]) => offenseSet.has(n)) && j.skills.some(([n]) => offenseSet.has(n));
     const pool = jewels
-      .filter(j => ownedCount(j) > 0 && j.skills.some(([name]) => catSet.has(cats[name])))
+      .filter(j => ownedCount(j) > 0 && (isWeaponOffense(j) || j.skills.some(([name]) => catSet.has(cats[name]))))
       .sort((a, b) => {
-        // Resistance-only jewels are last-resort (used only when no other jewel fits)
+        // Priority: weapon-offense > defense/utility > resist-only (last resort)
+        const oa = isWeaponOffense(a) ? 0 : 1, ob = isWeaponOffense(b) ? 0 : 1;
+        if (oa !== ob) return oa - ob;
         const ra = isResistOnly(a) ? 1 : 0, rb = isResistOnly(b) ? 1 : 0;
         if (ra !== rb) return ra - rb;
         const ca = Math.min(...a.skills.map(([n]) => cats[n] ?? 99));

@@ -278,5 +278,5 @@
     return {results: ranked.slice(0, 8), limited: limited || (rankOffense && !exactBudget && options.length > 0 && results.length > 32)};
   }
 
-  window.wildsBuildSearch = {findBuilds, parts};
+  window.wildsBuildSearch = {findBuilds, parts, weaponKindOffense: WEAPON_KIND_OFFENSE};
 })();
