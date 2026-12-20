@@ -565,7 +565,7 @@
   const presetFields = ['hr', 'kind', 'query', 'confirmed', 'show-all-weapons', 'verified-gear-only', 'build-weapon', 'armor-rank',
     'skill-1', 'level-1', 'skill-2', 'level-2', 'skill-3', 'level-3', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
     'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order',
-    'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense', 'limit-break'];
+    'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense', 'limit-break', 'suggest-resist'];
   const presetStatus = byId('preset-status');
   const presetList = byId('preset-list');
   let presets = [];
@@ -638,7 +638,7 @@
     byId('kind').dispatchEvent(new Event('change'));
     for (const id of ['build-weapon', 'armor-rank', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
     'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order',
-    'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense', 'limit-break']) set(id);
+    'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense', 'limit-break', 'suggest-resist']) set(id);
     matchups.setOpponents(preset.opponents || [], preset.opponentParts, preset.wounded);
     byId('build-weapon').dispatchEvent(new Event('change'));
     showLocks();
@@ -846,6 +846,53 @@
     return suggestions;
   }
 
+  function suggestResistFill(build, allPriorSuggestions, ownedCount) {
+    const ELEMENTS = ['fire', 'water', 'thunder', 'ice', 'dragon'];
+    const ELEM_SKILL = {fire: '火耐性', water: '水耐性', thunder: '雷耐性', ice: '氷耐性', dragon: '龍耐性'};
+    const RESIST_AT = lv => [0, 6, 12, 20][Math.min(lv, 3)];
+    const THRESHOLD = -5;
+    const resistJewel = {};
+    for (const [elem, skill] of Object.entries(ELEM_SKILL)) {
+      resistJewel[elem] = jewels.find(j => j.kind === 'armor' && j.slot === 1 &&
+        j.skills.length === 1 && j.skills[0][0] === skill);
+    }
+    const baseResist = {};
+    for (const elem of ELEMENTS) {
+      baseResist[elem] = build.pieces.reduce((sum, p) => sum + (p.resists?.[elem] || 0), 0);
+    }
+    const addedLv = Object.fromEntries(ELEMENTS.map(e => [e, 0]));
+    const totalUsed = new Map();
+    for (const {jewel} of allPriorSuggestions) {
+      totalUsed.set(jewel.id, (totalUsed.get(jewel.id) || 0) + 1);
+      for (const [name] of jewel.skills) {
+        for (const [elem, skill] of Object.entries(ELEM_SKILL)) {
+          if (name === skill) addedLv[elem] = Math.min(addedLv[elem] + 1, 3);
+        }
+      }
+    }
+    const remaining = [...build.slotPool];
+    for (const {kind, size} of allPriorSuggestions) {
+      const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
+      if (idx >= 0) remaining.splice(idx, 1);
+    }
+    const suggestions = [];
+    for (const [kind, size] of [...remaining].sort(([, a], [, b]) => a - b)) {
+      if (kind !== 'armor' || size < 1) continue;
+      let worstElem = null, worstActual = THRESHOLD;
+      for (const elem of ELEMENTS) {
+        const actual = baseResist[elem] + RESIST_AT(addedLv[elem]);
+        if (actual < worstActual) { worstActual = actual; worstElem = elem; }
+      }
+      if (!worstElem) break;
+      const j = resistJewel[worstElem];
+      if (!j || ownedCount(j) <= (totalUsed.get(j.id) || 0)) continue;
+      suggestions.push({jewel: j, kind, size});
+      totalUsed.set(j.id, (totalUsed.get(j.id) || 0) + 1);
+      addedLv[worstElem] = Math.min(addedLv[worstElem] + 1, 3);
+    }
+    return suggestions;
+  }
+
   {
     const main = byId('resist-nonneg');
     const build = byId('resist-nonneg-build');
@@ -1029,6 +1076,15 @@
         ).join('、');
         const labels = [...new Set(extraCategories.map(c => window.wildsSkillCategoryLabel?.[c] || c))].join('・');
         line(article, 'p', `空きスロットへの追加（手持ち・${labels}） ${catText}`);
+      }
+      if (byId('suggest-resist')?.checked) {
+        const allPrior = [...build.decorations, ...(build.extra || []), ...catSugg];
+        const resistSugg = suggestResistFill(build, allPrior, owned);
+        if (resistSugg.length) {
+          const resistText = resistSugg.map(({jewel, kind, size}) =>
+            `${jewel.name}（防具Lv${size}）`).join('、');
+          line(article, 'p', `空きスロットへの追加（耐性補填・-5まで） ${resistText}`);
+        }
       }
       const sources = [weapon, ...build.pieces, ...(charm ? [charm] : []), ...build.decorations.map(item => item.jewel)];
       if (targets.length) line(article, 'p', targets.map(({name, pieces}) => {
