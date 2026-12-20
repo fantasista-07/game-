@@ -27,13 +27,23 @@
         document.querySelector(link.hash).open = true;
       });
     }
-    function applyFillDecos(build, allJewels, ownedMap) {
+    function applyFillDecos(weapon, build, allJewels, ownedMap) {
       const remaining = [...build.slotPool];
       for (const {kind, size} of build.decorations) {
         const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
         if (idx >= 0) remaining.splice(idx, 1);
       }
       if (!remaining.length) return build;
+      // Track skill levels to avoid filling slots with skills already at cap
+      const skillLvs = new Map();
+      const baseItems = [weapon, ...build.pieces, ...(build.charm ? [build.charm] : []), ...build.decorations.map(d => d.jewel)];
+      for (const item of baseItems) {
+        for (const [name, level] of (item.skills || [])) {
+          const cap = caps[name] || 7;
+          skillLvs.set(name, Math.min((skillLvs.get(name) || 0) + level, cap));
+        }
+      }
+      const hasRoom = j => j.skills.some(([name]) => (skillLvs.get(name) || 0) < (caps[name] || 7));
       const skCats = window.wildsSkillCategories || {};
       const jewelCat = j => skCats[j.skills[0]?.[0]] ?? 999;
       const fillPool = allJewels
@@ -48,11 +58,16 @@
       for (const [kind, size] of [...remaining].sort(([, a], [, b]) => b - a)) {
         const best = fillPool.find(j => {
           if (j.kind !== kind || j.slot > size) return false;
-          return (fillUsed.get(j.id) || 0) < (ownedMap[j.id] || 0);
+          if ((fillUsed.get(j.id) || 0) >= (ownedMap[j.id] || 0)) return false;
+          return hasRoom(j);
         });
         if (best) {
           fillUsed.set(best.id, (fillUsed.get(best.id) || 0) + 1);
           fillDecos.push({jewel: best, kind, size});
+          for (const [name, level] of best.skills) {
+            const cap = caps[name] || 7;
+            skillLvs.set(name, Math.min((skillLvs.get(name) || 0) + level, cap));
+          }
         }
       }
       return fillDecos.length ? {...build, decorations: [...build.decorations, ...fillDecos]} : build;
@@ -186,7 +201,7 @@
               const neg = resLabels.filter((_, i) => resTotals[i] < 0).map(([lbl]) => lbl).join('・');
               line(metrics, 'p', `※ ${neg}耐性がマイナスです。この条件ではプラスにできる構成が見つかりませんでした。`);
             }
-            const displayBuild = applyFillDecos(build, jewels, owned.jewels);
+            const displayBuild = applyFillDecos(weapon, build, jewels, owned.jewels);
             groupBlock.append(metrics);
             renderEquipmentSlots(groupBlock, weapon, displayBuild, unlockFor);
             const counts = new Map();
@@ -366,7 +381,7 @@
         line(metrics, 'p', `基礎防御力　${best.defense}`);
         article.append(metrics);
 
-        const displayBest = applyFillDecos(best, jewels, owned.jewels);
+        const displayBest = applyFillDecos(weaponForSearch, best, jewels, owned.jewels);
         renderEquipmentSlots(article, weaponForSearch, displayBest, unlockFor);
 
         const counts = new Map();

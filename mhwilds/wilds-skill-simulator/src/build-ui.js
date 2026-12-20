@@ -815,16 +815,26 @@
   byId('baseline-clear').addEventListener('click', () => setBaseline(null));
   refreshBaseline();
 
-  function suggestByCategory(build, categories, ownedCount = () => 99) {
+  function suggestByCategory(weapon, build, categories, ownedCount = () => 99) {
     if (!categories.length) return [];
     const cats = window.wildsSkillCategories || {};
     const catSet = new Set(categories);
     const remaining = [...build.slotPool];
-    for (const {kind, size} of [...build.decorations, ...(build.extra || [])]) {
+    for (const {kind, size} of build.decorations) {
       const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
       if (idx >= 0) remaining.splice(idx, 1);
     }
     if (!remaining.length) return [];
+    // Track skill levels to avoid stacking beyond cap
+    const skillLvs = new Map();
+    const baseItems = [weapon, ...build.pieces, ...(build.charm ? [build.charm] : []), ...build.decorations.map(d => d.jewel)];
+    for (const item of baseItems) {
+      for (const [name, level] of (item.skills || [])) {
+        const cap = caps[name] || 7;
+        skillLvs.set(name, Math.min((skillLvs.get(name) || 0) + level, cap));
+      }
+    }
+    const hasRoom = j => j.skills.some(([name]) => (skillLvs.get(name) || 0) < (caps[name] || 7));
     const pool = jewels
       .filter(j => ownedCount(j) > 0 && j.skills.some(([name]) => catSet.has(cats[name])))
       .sort((a, b) => {
@@ -837,11 +847,15 @@
     const used = new Map();
     for (const [kind, size] of [...remaining].sort(([, a], [, b]) => b - a)) {
       const fits = pool.filter(j => j.kind === kind && j.slot <= size &&
-        (used.get(j.id) || 0) < ownedCount(j));
+        (used.get(j.id) || 0) < ownedCount(j) && hasRoom(j));
       if (!fits.length) continue;
       const best = fits[0];
       used.set(best.id, (used.get(best.id) || 0) + 1);
       suggestions.push({jewel: best, kind, size});
+      for (const [name, level] of best.skills) {
+        const cap = caps[name] || 7;
+        skillLvs.set(name, Math.min((skillLvs.get(name) || 0) + level, cap));
+      }
     }
     return suggestions;
   }
@@ -1057,7 +1071,7 @@
         ...(byId('suggest-defense').checked ? [2] : []),
         ...(byId('suggest-utility').checked ? [3] : []),
       ];
-      const catSugg = suggestByCategory(build, extraCategories, owned);
+      const catSugg = suggestByCategory(weapon, build, extraCategories, owned);
       let resistSugg = [];
       if (byId('suggest-resist')?.checked) {
         resistSugg = suggestResistFill(build, [...build.decorations, ...catSugg], owned);
