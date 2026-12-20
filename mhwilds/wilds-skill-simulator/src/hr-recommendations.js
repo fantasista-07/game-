@@ -97,6 +97,62 @@
       return fillDecos.length ? {...build, decorations: [...build.decorations, ...fillDecos]} : build;
     }
 
+    // 採取モード専用フィル：火力系（カテゴリ1）は一切入れない、カテゴリ2〜5のみ
+    function applyFillDecosGathering(weapon, build, allJewels, ownedMap) {
+      const remaining = [...build.slotPool];
+      for (const {kind, size} of build.decorations) {
+        const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
+        if (idx >= 0) remaining.splice(idx, 1);
+      }
+      if (!remaining.length) return build;
+      const skillLvs = new Map();
+      const baseItems = [weapon, ...build.pieces, ...(build.charm ? [build.charm] : []), ...build.decorations.map(d => d.jewel)];
+      for (const item of baseItems) {
+        for (const [name, level] of (item.skills || [])) {
+          const cap = caps[name] || 7;
+          skillLvs.set(name, Math.min((skillLvs.get(name) || 0) + level, cap));
+        }
+      }
+      const hasRoom = j => j.skills.some(([name]) => (skillLvs.get(name) || 0) < (caps[name] || 7));
+      const skCats = window.wildsSkillCategories || {};
+      const GUARD_WEAPONS = new Set(['lance', 'gunlance', 'sword-shield', 'charge-blade']);
+      const RANGED_WEAPONS = new Set(['bow', 'light-bowgun', 'heavy-bowgun']);
+      const GUARD_SKILLS = new Set(['ガード性能', 'ガード強化']);
+      const RANGED_SKILLS = new Set(['回避装填']);
+      function effectiveCat(skill) {
+        const base = skCats[skill] ?? 999;
+        if (base === 5 && GUARD_SKILLS.has(skill) && GUARD_WEAPONS.has(weapon.kind)) return 2;
+        if (base === 5 && RANGED_SKILLS.has(skill) && RANGED_WEAPONS.has(weapon.kind)) return 2;
+        return base;
+      }
+      const fillPool = allJewels
+        .filter(j => (ownedMap[j.id] || 0) > 0 && j.skills.some(([n]) => effectiveCat(n) >= 2 && effectiveCat(n) <= 5))
+        .sort((a, b) => {
+          const pa = Math.min(...a.skills.map(([n]) => effectiveCat(n)));
+          const pb = Math.min(...b.skills.map(([n]) => effectiveCat(n)));
+          if (pa !== pb) return pa - pb;
+          return b.slot - a.slot || b.skills.reduce((s, [, l]) => s + l, 0) - a.skills.reduce((s, [, l]) => s + l, 0);
+        });
+      const fillUsed = new Map();
+      const fillDecos = [];
+      for (const [kind, size] of [...remaining].sort(([, a], [, b]) => b - a)) {
+        const best = fillPool.find(j => {
+          if (j.kind !== kind || j.slot > size) return false;
+          if ((fillUsed.get(j.id) || 0) >= (ownedMap[j.id] || 0)) return false;
+          return hasRoom(j);
+        });
+        if (best) {
+          fillUsed.set(best.id, (fillUsed.get(best.id) || 0) + 1);
+          fillDecos.push({jewel: best, kind, size});
+          for (const [name, level] of best.skills) {
+            const cap = caps[name] || 7;
+            skillLvs.set(name, Math.min((skillLvs.get(name) || 0) + level, cap));
+          }
+        }
+      }
+      return fillDecos.length ? {...build, decorations: [...build.decorations, ...fillDecos]} : build;
+    }
+
     function recommend(fixedWeapon) {
       const output = byId(fixedWeapon ? 'build-results' : 'hr-recommend-results');
       const status = byId(fixedWeapon ? 'build-status' : 'hr-recommend-status');
@@ -378,7 +434,7 @@
       // 採取モード：採取・ユーティリティ系装飾品は常に利用可能扱い（高スロット防具を優先させるため）
       const stock = jewels
         .map(j => {
-          const isGatherJewel = !transport && skCats[j.skills[0]?.[0]] === 3;
+          const isGatherJewel = !transport && skCats[j.skills[0]?.[0]] === 4;
           const count = allowMissing || canMeld(j.id) || isGatherJewel ? 99 : owned.jewels[j.id] || 0;
           return {...j, count};
         })
@@ -422,7 +478,7 @@
         if (!preferred && transport) {
           line(article, 'p', '現条件ではハンター生活Lv1を発動できないため、手持ちで組める代替構成を表示しています。狩人珠【1】を入手・登録すると再検索できます。');
         }
-        const displayBest = applyFillDecos(weaponForSearch, best, jewels, owned.jewels);
+        const displayBest = applyFillDecosGathering(weaponForSearch, best, jewels, owned.jewels);
         const DEF_BONUS_G = [0, 5, 10, 15, 20, 25, 35, 50];
         const ELEM_SK_G = {fire:'火耐性', water:'水耐性', thunder:'雷耐性', ice:'氷耐性', dragon:'龍耐性'};
         const resistBonusG = lv => [0, 6, 12, 20][Math.min(lv, 3)];

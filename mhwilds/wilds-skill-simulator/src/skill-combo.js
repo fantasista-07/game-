@@ -6,7 +6,7 @@
 window.mountSkillCombo = function mountSkillCombo(select) {
   const cats = window.wildsSkillCategories || {};
   const catLabel = window.wildsSkillCategoryLabel || {};
-  const CAT_ORDER = [1, 2, 3, null];
+  const CAT_ORDER = [1, 2, 3, 4, 5, null];
 
   // ── wrapper ──────────────────────────────────────────────────
   const wrap = document.createElement('span');
