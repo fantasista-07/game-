@@ -1557,6 +1557,60 @@
       "conditions": [],
       "rewards": null,
       "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n52qdooky22t",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n52qdooky22t",
+      "fetched_at": "2026-12-20T10:51:57.699101+09:00",
+      "published_at": "2026-12-20T00:11:01.349Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-20",
+      "valid_until": "2026-12-21T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/20の内容になります。(12/21の09:00まで)\nフィールドは氷霧の断崖、モンスターはゴア・マガラとネマラチカが指定されています。\n\n氷霧の断崖のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のネマラチカを\n4匹討伐する。\n\n上位のゴア·マガラを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと24日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "氷霧の断崖",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "氷霧の断崖のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ゴア·マガラ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のゴア·マガラを 1頭狩猟する"
+        }
+      ],
+      "rewards": [],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihrf5fbijenlxaal2rudxuku2wbdh2vpv73et6xm34mtathdueahi@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieuhk6i3lcldzidt3d6ma5xj2gi5p2hgq74x64evm4mr52rapvnf4@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidunmpnys6is5t33d73esx6xstdwdxxuy4duwhkd42a4bp2hafzba@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreic47dum7gtnqyo27ga5vyvit5xohjpsuhshqdpu6xeudllbxrtyt4@jpeg"
+      ]
     }
   ]
 }
