@@ -271,7 +271,6 @@
         name, level, weight, pieces: sets[name]?.find(rank => rank.level === level)?.pieces,
       }));
       const requiredTargets = goals.slice(0, 1);
-      if (!def) return;
       const output = byId('hr-recommend-results');
       const status = byId('hr-recommend-status');
       output.replaceChildren();
