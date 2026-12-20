@@ -38,19 +38,44 @@
     return visit(0, start);
   }
 
+  const WEAPON_KIND_OFFENSE = {
+    'great-sword':   ['集中', '溜打強化', '抜刀術【力】'],
+    'sword-shield':  ['体術', 'ランナー'],
+    'dual-blades':   ['体術', 'ランナー'],
+    'long-sword':    ['抜刀術【技】', '心眼'],
+    'hammer':        ['集中', 'ＫＯ術', '溜打強化', '鈍器使い'],
+    'hunting-horn':  ['笛吹き名人', 'ＫＯ術'],
+    'lance':         [],
+    'gunlance':      ['砲術', '砲弾装填'],
+    'switch-axe':    ['集中', '高速変形'],
+    'charge-blade':  ['集中'],
+    'insect-glaive': ['飛燕', '集中'],
+    'bow':           ['チャージマスター', '体術', 'ランナー', 'フォースショット', 'ファーストショット'],
+    'light-bowgun':  ['速射強化', '弾導強化', '通常弾・通常矢強化', '散弾・剛射強化', '貫通弾・竜の矢強化', '特殊射撃強化'],
+    'heavy-bowgun':  ['特殊射撃強化', '砲術', '通常弾・通常矢強化', '散弾・剛射強化', '貫通弾・竜の矢強化'],
+  };
+
   function findBuilds({weapon, armor, jewels, charm, targets, fixed = {}, priority = '', defenseFirst = false, offense = null, scoringSkills = null, rankOffense = true, fillOffense = false, extraJewels = jewels, exactBudget = null}) {
     const offenseNames = scoringSkills?.map(({name}) => name) ?? (offense ? [...new Set([
       // 武器スロット系（armor built-in でも有効）
       '攻撃', '見切り', '超会心', '業物', '達人芸', '匠', '剛刃研磨',
       // 防具スロット系
       '弱点特効', '渾身', '連撃', '逆恨み', '逆襲', '挑戦者', '急襲', '攻勢',
+      // 武器種固有
+      ...(WEAPON_KIND_OFFENSE[weapon.kind] || []),
+      // 属性
       ...(weapon.elements || []).map(({element}) =>
         `${{fire: '火', water: '水', thunder: '雷', ice: '氷', dragon: '龍'}[element]}属性攻撃強化`),
     ])] : []);
     const offenseTargets = scoringSkills ?? offenseNames.map(name => ({name}));
     const offenseCaps = scoringSkills?.map(({pieces, level}) => pieces || level) ?? offenseNames.map(name =>
       name === '達人芸' ? 1 :
-      ['業物', '剛刃研磨', '渾身', '逆襲', '急襲'].includes(name) || name.endsWith('属性攻撃強化') ? 3 : 5);
+      ['溜打強化', '飛燕', '速射強化', '通常弾・通常矢強化', '散弾・剛射強化', '貫通弾・竜の矢強化'].includes(name) ? 1 :
+      ['笛吹き名人', '特殊射撃強化', '砲弾装填'].includes(name) ? 2 :
+      ['業物', '剛刃研磨', '渾身', '逆襲', '急襲',
+       '集中', '抜刀術【力】', '抜刀術【技】', 'ランナー', 'ＫＯ術', '鈍器使い',
+       'チャージマスター', '弾導強化', '砲術', '高速変形', 'フォースショット', 'ファーストショット', '心眼',
+      ].includes(name) || name.endsWith('属性攻撃強化') ? 3 : 5);
     const offenseVector = skills => levels(skills, offenseTargets);
     const offenseWeight = boosts => scoringSkills ? offense(Object.fromEntries(
       offenseNames.map((name, index) => [name, boosts[index]]))) : boosts.reduce((total, level) => total + level, 0);
