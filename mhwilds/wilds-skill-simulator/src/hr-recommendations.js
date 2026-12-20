@@ -27,6 +27,37 @@
         document.querySelector(link.hash).open = true;
       });
     }
+    function applyFillDecos(build, allJewels, ownedMap) {
+      const remaining = [...build.slotPool];
+      for (const {kind, size} of build.decorations) {
+        const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
+        if (idx >= 0) remaining.splice(idx, 1);
+      }
+      if (!remaining.length) return build;
+      const skCats = window.wildsSkillCategories || {};
+      const jewelCat = j => skCats[j.skills[0]?.[0]] ?? 999;
+      const fillPool = allJewels
+        .filter(j => (ownedMap[j.id] || 0) > 0)
+        .sort((a, b) => {
+          const ca = jewelCat(a), cb = jewelCat(b);
+          if (ca !== cb) return ca - cb;
+          return b.slot - a.slot || b.skills.reduce((s, [, l]) => s + l, 0) - a.skills.reduce((s, [, l]) => s + l, 0);
+        });
+      const fillUsed = new Map();
+      const fillDecos = [];
+      for (const [kind, size] of [...remaining].sort(([, a], [, b]) => b - a)) {
+        const best = fillPool.find(j => {
+          if (j.kind !== kind || j.slot > size) return false;
+          return (fillUsed.get(j.id) || 0) < (ownedMap[j.id] || 0);
+        });
+        if (best) {
+          fillUsed.set(best.id, (fillUsed.get(best.id) || 0) + 1);
+          fillDecos.push({jewel: best, kind, size});
+        }
+      }
+      return fillDecos.length ? {...build, decorations: [...build.decorations, ...fillDecos]} : build;
+    }
+
     function recommend(fixedWeapon) {
       const output = byId(fixedWeapon ? 'build-results' : 'hr-recommend-results');
       const status = byId(fixedWeapon ? 'build-status' : 'hr-recommend-status');
@@ -155,57 +186,19 @@
               const neg = resLabels.filter((_, i) => resTotals[i] < 0).map(([lbl]) => lbl).join('・');
               line(metrics, 'p', `※ ${neg}耐性がマイナスです。この条件ではプラスにできる構成が見つかりませんでした。`);
             }
+            const displayBuild = applyFillDecos(build, jewels, owned.jewels);
             groupBlock.append(metrics);
-            renderEquipmentSlots(groupBlock, weapon, build, unlockFor);
+            renderEquipmentSlots(groupBlock, weapon, displayBuild, unlockFor);
             const counts = new Map();
-            for (const {jewel} of build.decorations) counts.set(jewel.id, (counts.get(jewel.id) || 0) + 1);
-            const details = describeBuild(weapon, build, counts);
+            for (const {jewel} of displayBuild.decorations) counts.set(jewel.id, (counts.get(jewel.id) || 0) + 1);
+            const details = describeBuild(weapon, displayBuild, counts);
             window.wildsSharpness.render(groupBlock, weapon, details.skills['匠']);
             window.wildsSkillDetails.appendActive(groupBlock, details.skills, 'h5');
             line(groupBlock, 'p', `装飾品 ${[...counts].map(([id, qty]) => {
               const missing = Math.max(0, qty - (owned.jewels[id] || 0));
               const acquisition = canMeld(id) ? 'マカ錬金' : '不足';
               return `${jewels.find(jewel => jewel.id === id).name} ×${qty}${missing ? `（${acquisition} ${missing}）` : ''}`;
-            }).join('、') || 'なし'}`);
-            {
-              const remaining = [...build.slotPool];
-              for (const {kind, size} of [...build.decorations, ...(build.extra || [])]) {
-                const idx = remaining.findIndex(([k, s]) => k === kind && s === size);
-                if (idx >= 0) remaining.splice(idx, 1);
-              }
-              if (remaining.length) {
-                const skCats = window.wildsSkillCategories || {};
-                const jewelCat = j => skCats[j.skills[0]?.[0]] ?? 999;
-                const fillPool = jewels
-                  .filter(j => (owned.jewels[j.id] || 0) > 0)
-                  .sort((a, b) => {
-                    const ca = jewelCat(a), cb = jewelCat(b);
-                    if (ca !== cb) return ca - cb;
-                    return b.slot - a.slot || b.skills.reduce((s, [, l]) => s + l, 0) - a.skills.reduce((s, [, l]) => s + l, 0);
-                  });
-                const fillUsed = new Map();
-                const fills = [];
-                for (const [kind, size] of [...remaining].sort(([, a], [, b]) => b - a)) {
-                  const best = fillPool.find(j => {
-                    if (j.kind !== kind || j.slot > size) return false;
-                    return (fillUsed.get(j.id) || 0) < (owned.jewels[j.id] || 0);
-                  });
-                  if (best) {
-                    fillUsed.set(best.id, (fillUsed.get(best.id) || 0) + 1);
-                    fills.push(best.id);
-                  }
-                }
-                if (fills.length) {
-                  const fillCounts = new Map();
-                  for (const id of fills) fillCounts.set(id, (fillCounts.get(id) || 0) + 1);
-                  const fillText = [...fillCounts].map(([id, qty]) => {
-                    const j = jewels.find(x => x.id === id);
-                    return `${j.name} ×${qty}`;
-                  }).join('、');
-                  line(groupBlock, 'p', `空きスロットへの追加提案（火力→防御→採取系の順）　${fillText}`);
-                }
-              }
-            }
+            }).join('、') || 'なし'}`)
             compareCurrent(groupBlock, details, candidate => {
               const candidateWeapon = window.wildsWeapons.find(item => item.id === candidate.weapon.id);
               if (!candidateWeapon) return NaN;
@@ -373,11 +366,12 @@
         line(metrics, 'p', `基礎防御力　${best.defense}`);
         article.append(metrics);
 
-        renderEquipmentSlots(article, weaponForSearch, best, unlockFor);
+        const displayBest = applyFillDecos(best, jewels, owned.jewels);
+        renderEquipmentSlots(article, weaponForSearch, displayBest, unlockFor);
 
         const counts = new Map();
-        for (const {jewel} of best.decorations) counts.set(jewel.id, (counts.get(jewel.id) || 0) + 1);
-        const details = describeBuild(weaponForSearch, best, counts);
+        for (const {jewel} of displayBest.decorations) counts.set(jewel.id, (counts.get(jewel.id) || 0) + 1);
+        const details = describeBuild(weaponForSearch, displayBest, counts);
         const achievedSkills = details.skills;
 
         // 目標スキル達成状況
