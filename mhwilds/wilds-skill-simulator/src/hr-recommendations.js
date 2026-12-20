@@ -214,19 +214,39 @@
             const {weapon, base, build} = first;
             line(groupBlock, 'h4', `${weapon.name}（レア${weapon.rarity}） · ${unlockFor('weapon', weapon).label}`);
             line(groupBlock, 'p', `属性・状態異常 ${formatWeaponElements(weapon)}`);
+            const displayBuild = applyFillDecos(weapon, build, jewels, owned.jewels);
+            const DEF_BONUS = [0, 5, 10, 15, 20, 25, 35, 50];
+            const ELEM_RESIST_SKILLS = {fire:'火耐性', water:'水耐性', thunder:'雷耐性', ice:'氷耐性', dragon:'龍耐性'};
+            const resistBonus = lv => [0, 6, 12, 20][Math.min(lv, 3)];
+            function getEffStats(bld) {
+              const totals = {};
+              for (const item of [weapon, ...bld.pieces, ...(bld.charm ? [bld.charm] : []), ...bld.decorations.map(d => d.jewel)]) {
+                for (const [name, level] of (item.skills || [])) totals[name] = Math.min((totals[name] || 0) + level, caps[name] || 7);
+              }
+              const effDef = bld.defense + (DEF_BONUS[Math.min(totals['防御'] || 0, 7)] || 0);
+              const effRes = Object.fromEntries(Object.entries(ELEM_RESIST_SKILLS).map(([e, sk]) =>
+                [e, bld.pieces.reduce((s, p) => s + (p.resists?.[e] || 0), 0) + resistBonus(totals[sk] || 0)]));
+              return {effDef, effRes};
+            }
+            const sBefore = getEffStats(build);
+            const sAfter = getEffStats(displayBuild);
+            const fmtRes = r => [['火','fire'],['水','water'],['雷','thunder'],['氷','ice'],['龍','dragon']]
+              .map(([l, e]) => `${l}${r[e] >= 0 ? '+' : ''}${r[e]}`).join(' ');
+            const resLabels = [['火', 'fire'], ['水', 'water'], ['雷', 'thunder'], ['氷', 'ice'], ['龍', 'dragon']];
+            const resTotals = resLabels.map(([, key]) => sBefore.effRes[key]);
             const metrics = document.createElement('div');
             metrics.className = 'build-result-metrics';
             line(metrics, 'p', `1ヒットの物理＋属性目安（スキル反映前 → 後）　${average(base).toFixed(1)} → ${build.offenseScore.toFixed(1)}`);
-            line(metrics, 'p', `基礎防御力　${build.defense}`);
-            const resLabels = [['火', 'fire'], ['水', 'water'], ['雷', 'thunder'], ['氷', 'ice'], ['龍', 'dragon']];
-            const resTotals = resLabels.map(([, key]) => (build.pieces || []).reduce((s, p) => s + (p.resists?.[key] || 0), 0));
-            const resValues = resLabels.map(([lbl], i) => `${lbl}${resTotals[i] >= 0 ? '+' : ''}${resTotals[i]}`);
-            line(metrics, 'p', `属性耐性　${resValues.join(' ')}`);
+            const defChanged = sAfter.effDef !== sBefore.effDef;
+            line(metrics, 'p', defChanged ? `防御力　${sBefore.effDef} → ${sAfter.effDef}` : `基礎防御力　${build.defense}`);
+            const resistChanged = Object.keys(ELEM_RESIST_SKILLS).some(e => sBefore.effRes[e] !== sAfter.effRes[e]);
+            line(metrics, 'p', resistChanged
+              ? `属性耐性　${fmtRes(sBefore.effRes)} → ${fmtRes(sAfter.effRes)}`
+              : `属性耐性　${fmtRes(sBefore.effRes)}`);
             if (resistNonNeg && resTotals.some(v => v < 0)) {
               const neg = resLabels.filter((_, i) => resTotals[i] < 0).map(([lbl]) => lbl).join('・');
               line(metrics, 'p', `※ ${neg}耐性がマイナスです。この条件ではプラスにできる構成が見つかりませんでした。`);
             }
-            const displayBuild = applyFillDecos(weapon, build, jewels, owned.jewels);
             groupBlock.append(metrics);
             renderEquipmentSlots(groupBlock, weapon, displayBuild, unlockFor);
             const counts = new Map();
@@ -402,12 +422,31 @@
         if (!preferred && transport) {
           line(article, 'p', '現条件ではハンター生活Lv1を発動できないため、手持ちで組める代替構成を表示しています。狩人珠【1】を入手・登録すると再検索できます。');
         }
+        const displayBest = applyFillDecos(weaponForSearch, best, jewels, owned.jewels);
+        const DEF_BONUS_G = [0, 5, 10, 15, 20, 25, 35, 50];
+        const ELEM_SK_G = {fire:'火耐性', water:'水耐性', thunder:'雷耐性', ice:'氷耐性', dragon:'龍耐性'};
+        const resistBonusG = lv => [0, 6, 12, 20][Math.min(lv, 3)];
+        function getEffStatsG(bld) {
+          const totals = {};
+          for (const item of [weaponForSearch, ...bld.pieces, ...(bld.charm ? [bld.charm] : []), ...bld.decorations.map(d => d.jewel)]) {
+            for (const [name, level] of (item.skills || [])) totals[name] = Math.min((totals[name] || 0) + level, caps[name] || 7);
+          }
+          const effDef = bld.defense + (DEF_BONUS_G[Math.min(totals['防御'] || 0, 7)] || 0);
+          const effRes = Object.fromEntries(Object.entries(ELEM_SK_G).map(([e, sk]) =>
+            [e, bld.pieces.reduce((s, p) => s + (p.resists?.[e] || 0), 0) + resistBonusG(totals[sk] || 0)]));
+          return {effDef, effRes};
+        }
+        const gBefore = getEffStatsG(best);
+        const gAfter = getEffStatsG(displayBest);
+        const fmtResG = r => [['火','fire'],['水','water'],['雷','thunder'],['氷','ice'],['龍','dragon']]
+          .map(([l, e]) => `${l}${r[e] >= 0 ? '+' : ''}${r[e]}`).join(' ');
         const metrics = document.createElement('div');
         metrics.className = 'build-result-metrics';
-        line(metrics, 'p', `基礎防御力　${best.defense}`);
+        const gDefChanged = gAfter.effDef !== gBefore.effDef;
+        line(metrics, 'p', gDefChanged ? `防御力　${gBefore.effDef} → ${gAfter.effDef}` : `基礎防御力　${best.defense}`);
+        const gResistChanged = Object.keys(ELEM_SK_G).some(e => gBefore.effRes[e] !== gAfter.effRes[e]);
+        if (gResistChanged) line(metrics, 'p', `属性耐性　${fmtResG(gBefore.effRes)} → ${fmtResG(gAfter.effRes)}`);
         article.append(metrics);
-
-        const displayBest = applyFillDecos(weaponForSearch, best, jewels, owned.jewels);
         renderEquipmentSlots(article, weaponForSearch, displayBest, unlockFor);
 
         const counts = new Map();

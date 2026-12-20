@@ -1035,21 +1035,8 @@
       const {charm} = build;
       const article = document.createElement('article');
       line(article, 'h3', `候補 ${index + 1}`);
-      const metrics = document.createElement('div');
-      metrics.className = 'build-result-metrics';
-      line(metrics, 'p', `基礎防御力　${build.defense}`);
-      if (wantsOffense) {
-        const gain = (build.offenseScore * 100).toFixed(1);
-        line(metrics, 'p', `物理＋属性伸び率（${order === 'offense-min' ? '最小' : '平均'}） ${gain}%`);
-      }
-      line(metrics, 'p', `属性耐性　${matchups.formatResistances(build.pieces)}`);
-      article.append(metrics);
-      line(article, 'p', `武器の属性・状態異常 ${formatWeaponElements(weapon)}`);
-      line(article, 'p', build.pieces.map((piece, i) => `${partNames[i]} ${piece.name}`).join(' ／ '));
-      const slots = (charm?.slots || []).map(([kind, size]) =>
-        `${kind === 'weapon' ? '武器' : '防具'} Lv${size}`);
-      line(article, 'p', `護石 ${charm?.name || 'なし'}${slots.length ? `（${slots.join('、')}）` : ''}`);
-      // Compute fill suggestions and merge into displayBuild
+
+      // Fill logic first so metrics can reflect before→after deltas
       // suggest-defense → cat2(汎用防御)+cat3(耐性系), suggest-utility → cat4(採取), suggest-resist → cat5(状況依存防御)
       const extraCategories = [
         ...(byId('suggest-defense').checked ? [2, 3] : []),
@@ -1060,6 +1047,52 @@
       const displayBuild = fillDecos.length
         ? {...build, decorations: [...build.decorations, ...fillDecos]}
         : build;
+
+      // Compute effective stats (base values + skill bonuses) for before/after fill comparison
+      const DEF_BONUS = [0, 5, 10, 15, 20, 25, 35, 50];
+      const ELEM_RESIST_SKILLS = {fire:'火耐性', water:'水耐性', thunder:'雷耐性', ice:'氷耐性', dragon:'龍耐性'};
+      const ELEM_LABEL = {fire:'火', water:'水', thunder:'雷', ice:'氷', dragon:'龍'};
+      const resistBonus = lv => [0, 6, 12, 20][Math.min(lv, 3)];
+      function getEffectiveStats(bld) {
+        const totals = {};
+        for (const item of [weapon, ...bld.pieces, ...(bld.charm ? [bld.charm] : []), ...bld.decorations.map(d => d.jewel)]) {
+          for (const [name, level] of (item.skills || [])) {
+            totals[name] = Math.min((totals[name] || 0) + level, caps[name] || 7);
+          }
+        }
+        const effectiveDefense = bld.defense + (DEF_BONUS[Math.min(totals['防御'] || 0, 7)] || 0);
+        const effectiveResists = Object.fromEntries(
+          Object.entries(ELEM_RESIST_SKILLS).map(([elem, skill]) => [elem,
+            bld.pieces.reduce((s, p) => s + (p.resists?.[elem] || 0), 0) + resistBonus(totals[skill] || 0)])
+        );
+        return {effectiveDefense, effectiveResists};
+      }
+      const statsBefore = getEffectiveStats(build);
+      const statsAfter = fillDecos.length ? getEffectiveStats(displayBuild) : statsBefore;
+      const fmtResists = r => Object.entries(ELEM_LABEL).map(([e, l]) => `${l}${r[e] >= 0 ? '+' : ''}${r[e]}`).join(' ／ ');
+
+      const metrics = document.createElement('div');
+      metrics.className = 'build-result-metrics';
+      // Defense: show before→after if fill changed defense skill
+      const defChanged = statsAfter.effectiveDefense !== statsBefore.effectiveDefense;
+      line(metrics, 'p', defChanged
+        ? `防御力　${statsBefore.effectiveDefense} → ${statsAfter.effectiveDefense}`
+        : `基礎防御力　${build.defense}`);
+      if (wantsOffense) {
+        const gain = (build.offenseScore * 100).toFixed(1);
+        line(metrics, 'p', `物理＋属性伸び率（${order === 'offense-min' ? '最小' : '平均'}） ${gain}%`);
+      }
+      // Resistances: show before→after if fill changed any resistance skill
+      const resistChanged = fillDecos.length && Object.keys(ELEM_RESIST_SKILLS).some(e => statsBefore.effectiveResists[e] !== statsAfter.effectiveResists[e]);
+      line(metrics, 'p', resistChanged
+        ? `属性耐性　${fmtResists(statsBefore.effectiveResists)} → ${fmtResists(statsAfter.effectiveResists)}`
+        : `属性耐性　${fmtResists(statsBefore.effectiveResists)}`);
+      article.append(metrics);
+      line(article, 'p', `武器の属性・状態異常 ${formatWeaponElements(weapon)}`);
+      line(article, 'p', build.pieces.map((piece, i) => `${partNames[i]} ${piece.name}`).join(' ／ '));
+      const slots = (charm?.slots || []).map(([kind, size]) =>
+        `${kind === 'weapon' ? '武器' : '防具'} Lv${size}`);
+      line(article, 'p', `護石 ${charm?.name || 'なし'}${slots.length ? `（${slots.join('、')}）` : ''}`);
 
       const counts = new Map();
       for (const {jewel} of displayBuild.decorations) counts.set(jewel.id, (counts.get(jewel.id) || 0) + 1);
