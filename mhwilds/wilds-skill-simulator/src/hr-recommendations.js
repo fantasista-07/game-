@@ -416,8 +416,8 @@
           return;
         }
       }
-      const strictMode = byId('verified-gear-only').checked;
-      const avail = (type, gear) => unlocks.available(type, gear, hr, strictMode);
+      // 採取モードは素材確認不要なので非strictで判定（HRベースのレアリティ制限のみ）
+      const avail = (type, gear) => unlocks.available(type, gear, hr, false);
       const unlockFor = (type, gear) => unlocks.get(type, gear, hr);
       const skCats = window.wildsSkillCategories || {};
 
