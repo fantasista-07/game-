@@ -390,7 +390,8 @@
       const goals = skills.map(([name, level, weight]) => ({
         name, level, weight, pieces: sets[name]?.find(rank => rank.level === level)?.pieces,
       }));
-      const requiredTargets = goals.slice(0, 1);
+      // 採取モードは必須条件なし、スコアリングのみで最適構成を探す
+      const requiredTargets = [];
       const output = byId('hr-recommend-results');
       const status = byId('hr-recommend-status');
       output.replaceChildren();
@@ -475,8 +476,7 @@
           }
           return best;
         }
-        const preferred = search(requiredTargets);
-        const best = preferred || search([]);
+        const best = search(requiredTargets);
 
         if (!best) {
           line(output, 'p', '構成が見つかりませんでした。「未所持の装飾品も含める」を有効にするか、HRを変更してください。');
@@ -486,11 +486,6 @@
 
         const article = document.createElement('article');
         line(article, 'h3', `${name}　おすすめ装備`);
-        if (!preferred && transport) {
-          line(article, 'p', '現条件ではハンター生活Lv1を発動できないため、手持ちで組める代替構成を表示しています。狩人珠【1】を入手・登録すると再検索できます。');
-        } else if (!preferred) {
-          line(article, 'p', `現条件では${goals[0].name}Lv${goals[0].level}を発動できないため、ほかのスキルで組める代替構成を表示しています。`);
-        }
         const displayBest = applyFillDecosGathering(weaponForSearch, best, jewels, owned.jewels);
         const DEF_BONUS_G = [0, 5, 10, 15, 20, 25, 35, 50];
         const ELEM_SK_G = {fire:'火耐性', water:'水耐性', thunder:'雷耐性', ice:'氷耐性', dragon:'龍耐性'};
