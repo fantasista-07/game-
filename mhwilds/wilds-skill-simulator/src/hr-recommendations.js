@@ -45,9 +45,10 @@
       }
       const hasRoom = j => j.skills.some(([name]) => (skillLvs.get(name) || 0) < (caps[name] || 7));
       const skCats = window.wildsSkillCategories || {};
+      // Only fill with defense (2) and utility (3) — offense (1) is handled by findBuilds fillOffense
       const jewelCat = j => skCats[j.skills[0]?.[0]] ?? 999;
       const fillPool = allJewels
-        .filter(j => (ownedMap[j.id] || 0) > 0)
+        .filter(j => (ownedMap[j.id] || 0) > 0 && j.skills.some(([n]) => skCats[n] === 2 || skCats[n] === 3))
         .sort((a, b) => {
           const ca = jewelCat(a), cb = jewelCat(b);
           if (ca !== cb) return ca - cb;
@@ -116,8 +117,9 @@
       }
       const owned = inventory();
       const charmId = byId('charm').value;
-      const charms = charmId === 'all' ? [null, ...owned.charms] :
-        [owned.charms.find(charm => charm.id === charmId) || null];
+      const charms = charmId === 'all'
+        ? (owned.charms.length ? owned.charms : [null])
+        : [owned.charms.find(charm => charm.id === charmId) || null];
       const allowMissing = byId('allow-missing').checked;
       syncMeldingOption();
       const meldingHr = hr === 40 && chapterCleared.checked ? 41 : hr;
@@ -339,8 +341,9 @@
         })
         .filter(j => j.count);
       const charmId = byId('charm').value;
-      const charmsForSearch = charmId === 'all' ? [null, ...owned.charms] :
-        [owned.charms.find(c => c.id === charmId) || null];
+      const charmsForSearch = charmId === 'all'
+        ? (owned.charms.length ? owned.charms : [null])
+        : [owned.charms.find(c => c.id === charmId) || null];
 
       const gatherScore = levels => goals.reduce((sum, goal) => {
         const level = levels[goal.name] || 0;
