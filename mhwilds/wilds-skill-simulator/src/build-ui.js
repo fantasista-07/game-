@@ -565,7 +565,7 @@
   const presetFields = ['hr', 'kind', 'query', 'confirmed', 'show-all-weapons', 'verified-gear-only', 'build-weapon', 'armor-rank',
     'skill-1', 'level-1', 'skill-2', 'level-2', 'skill-3', 'level-3', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
     'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order',
-    'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense'];
+    'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense', 'limit-break'];
   const presetStatus = byId('preset-status');
   const presetList = byId('preset-list');
   let presets = [];
@@ -638,7 +638,7 @@
     byId('kind').dispatchEvent(new Event('change'));
     for (const id of ['build-weapon', 'armor-rank', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
     'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order',
-    'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense']) set(id);
+    'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense', 'limit-break']) set(id);
     matchups.setOpponents(preset.opponents || [], preset.opponentParts, preset.wounded);
     byId('build-weapon').dispatchEvent(new Event('change'));
     showLocks();
@@ -912,6 +912,19 @@
       return hits.reduce((total, hit) => total + hit.totalAdjusted, 0) / (hits.length || 1);
     } : null;
     let buildArmor = armorPool();
+    if (byId('limit-break')?.checked) {
+      buildArmor = buildArmor.map(piece => {
+        const tokens = piece.rarity === 5 ? 3 : piece.rarity === 6 ? 2 : 0;
+        if (!tokens) return piece;
+        const slots = [...piece.slots].sort((a, b) => b - a);
+        let i = 0, rem = tokens;
+        while (rem-- > 0) {
+          if (i < slots.length) slots[i] = Math.min(slots[i++] + 1, 3);
+          else slots.push(1);
+        }
+        return {...piece, slots: slots.sort((a, b) => b - a)};
+      });
+    }
     const resistNonNeg = byId('resist-nonneg')?.checked;
     let resistFilterMode = '';
     if (resistNonNeg) {
