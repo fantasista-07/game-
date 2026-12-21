@@ -10,6 +10,8 @@
     .flatMap(item => item.skills.map(([name]) => name)))].sort((a, b) => a.localeCompare(b, 'ja'));
   const storageKey = 'wilds-simulator-inventory-v1';
   let inventory = {charms: [], jewels: {}};
+  let _sync = null; // set after sync.mount; avoids TDZ in functions defined above mount
+
   try {
     inventory = JSON.parse(localStorage.getItem(storageKey) || 'null') || inventory;
   } catch {
@@ -23,6 +25,7 @@
 
   function persistSavedBuilds() {
     try { localStorage.setItem(savedBuildsKey, JSON.stringify(savedBuildsData)); } catch {}
+    _sync?.saveUserData('saved-builds', savedBuildsData).catch(() => {});
   }
 
   function showSavedBuilds() {
@@ -91,6 +94,7 @@
       const local = sync?.active() ? {...inventory, jewels: localJewels, jewelPages: localPages} : inventory;
       localStorage.setItem(storageKey, JSON.stringify(local));
       byId(statusId).textContent = '保存しました。';
+      _sync?.saveUserData('charms', inventory.charms).catch(() => {});
       return true;
     } catch {
       byId(statusId).textContent = 'このブラウザでは所持品を保存できません。';
@@ -496,7 +500,31 @@
       showJewelCount();
       showJewelPages();
     },
+    getUserData: () => ({
+      charms: inventory.charms,
+      'saved-builds': savedBuildsData,
+      presets,
+    }),
+    applyUserData(data) {
+      if (Array.isArray(data.charms)) {
+        inventory.charms = data.charms;
+        try { localStorage.setItem(storageKey, JSON.stringify({...inventory})); } catch {}
+        showCharms(byId('charm')?.value || '');
+        showCharmList();
+      }
+      if (Array.isArray(data['saved-builds'])) {
+        savedBuildsData = data['saved-builds'];
+        try { localStorage.setItem(savedBuildsKey, JSON.stringify(savedBuildsData)); } catch {}
+        showSavedBuilds();
+      }
+      if (Array.isArray(data.presets)) {
+        presets = data.presets;
+        try { localStorage.setItem(presetKey, JSON.stringify(presets)); } catch {}
+        showPresets();
+      }
+    },
   });
+  _sync = sync;
   const waitSyncIdle = (timeoutMs = 10000) => new Promise((resolve, reject) => {
     if (!sync.isBusy?.()) { resolve(); return; }
     const start = Date.now();
@@ -708,6 +736,7 @@
       presets = next;
       showPresets(selected);
       presetStatus.textContent = message;
+      _sync?.saveUserData('presets', next).catch(() => {});
     } catch {
       presetStatus.textContent = '検索条件を保存できませんでした。';
     }

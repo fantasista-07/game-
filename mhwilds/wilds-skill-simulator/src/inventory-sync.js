@@ -6,7 +6,7 @@ window.wildsInventorySync = (() => {
     ...pages.map(page => ({entry_key: `page:${page}`, quantity: 1})),
   ];
 
-  function mount({apply, getLocal}) {
+  function mount({apply, getLocal, applyUserData, getUserData}) {
     const byId = id => document.getElementById(id);
     const status = byId('inventory-sync-status');
     const login = byId('inventory-sync-login');
@@ -52,7 +52,26 @@ window.wildsInventorySync = (() => {
         if (key.startsWith('page:')) pages.push(key.slice(5));
       }
       apply(jewels, pages);
-      status.textContent = 'Googleアカウントの所持数を同期しました。';
+      await pullUserData();
+      status.textContent = 'Googleアカウントのデータを同期しました。';
+    }
+
+    async function pullUserData() {
+      if (!user || !applyUserData) return;
+      const {data, error} = await client.from('wilds_userdata')
+        .select('data_key,json_value').eq('owner_id', user.id);
+      if (error) throw error;
+      const result = {};
+      for (const {data_key, json_value} of data) result[data_key] = json_value;
+      applyUserData(result);
+    }
+
+    async function pushUserData(key, value) {
+      const {error} = await client.from('wilds_userdata').upsert(
+        {owner_id: user.id, data_key: key, json_value: value, updated_at: new Date().toISOString()},
+        {onConflict: 'owner_id,data_key'}
+      );
+      if (error) throw error;
     }
 
     async function push(jewels, pages, ignoreDuplicates = false) {
@@ -87,6 +106,12 @@ window.wildsInventorySync = (() => {
       run(async () => {
         const {jewels, pages} = getLocal();
         await push(jewels, pages, true);
+        if (getUserData) {
+          const userData = getUserData();
+          for (const [key, value] of Object.entries(userData)) {
+            if (value != null) await pushUserData(key, value);
+          }
+        }
         await pull();
       }).catch(report);
     };
@@ -114,6 +139,11 @@ window.wildsInventorySync = (() => {
     return {
       active: () => !!user,
       isBusy: () => busy,
+      async saveUserData(key, value) {
+        if (!user) return false;
+        await run(() => pushUserData(key, value));
+        return true;
+      },
       async save(jewels, pages) {
         if (!user) return false;
         await run(async () => {
