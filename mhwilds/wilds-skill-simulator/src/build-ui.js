@@ -693,7 +693,7 @@
       const rank = ranks.findLast(item => item.pieces <= count);
       if (rank) totals.set(name, rank.level);
     }
-    const upgradeBonus = {1:4, 2:5, 3:6, 4:7, 5:8, 6:12, 7:16, 8:18};
+    const upgradeBonus = {5:38, 6:30, 7:20, 8:18};
     return {
       weapon: {id: weapon.id, name: weapon.name},
       charm: charm ? {id: charm.id, name: charm.name, skills: charm.skills, slots: charm.slots || []} : null,
@@ -1152,8 +1152,8 @@
         : build;
 
       // Compute effective stats (base values + skill bonuses) for before/after fill comparison
-      // Max defense gain per piece by rarity after full 鎧玉 upgrades (approximate)
-      const UPGRADE_BONUS_BY_RARITY = {1:4, 2:5, 3:6, 4:7, 5:8, 6:12, 7:16, 8:18};
+      // Max defense gain per piece: base + (normalMax - 1) * 2 — formula: defense = base + (Lv-1)*2
+      const UPGRADE_BONUS_BY_RARITY = {5:38, 6:30, 7:20, 8:18};
       const DEF_BONUS = [0, 5, 10, 15, 20, 25, 35, 50];
       const ELEM_RESIST_SKILLS = {fire:'火耐性', water:'水耐性', thunder:'雷耐性', ice:'氷耐性', dragon:'龍耐性'};
       const ELEM_LABEL = {fire:'火', water:'水', thunder:'雷', ice:'氷', dragon:'龍'};
@@ -1182,7 +1182,8 @@
       const defChanged = statsAfter.effectiveDefense !== statsBefore.effectiveDefense;
       const maxDefenseAfterUpgrade = build.pieces.reduce((sum, p) =>
         sum + p.defense + (UPGRADE_BONUS_BY_RARITY[p.rarity] || 0), 0);
-      const LB_BONUS = {7: 10, 8: 12};
+      // LB additional defense per piece: (lbMax - normalMax) * 2
+      const LB_BONUS = {5:16, 6:12, 7:10, 8:8};
       const isLimitBreak = byId('limit-break')?.checked;
       const maxDefenseAfterLB = isLimitBreak
         ? build.pieces.reduce((sum, p) => sum + p.defense + (UPGRADE_BONUS_BY_RARITY[p.rarity] || 0) + (LB_BONUS[p.rarity] || 0), 0)
@@ -1191,8 +1192,8 @@
         ? `防御力　${statsBefore.effectiveDefense} → ${statsAfter.effectiveDefense}（基礎 ${build.defense}）`
         : `基礎防御力　${build.defense}`;
       const defUpgradeStr = maxDefenseAfterLB
-        ? `基礎 ${build.defense} → 強化後 ${maxDefenseAfterUpgrade} → 限界突破後 ${maxDefenseAfterLB}（推定）`
-        : `基礎 ${build.defense} → 強化後最大 ${maxDefenseAfterUpgrade}（推定）`;
+        ? `基礎 ${build.defense} → 強化後最大 ${maxDefenseAfterUpgrade} → 限界突破後最大 ${maxDefenseAfterLB}`
+        : `基礎 ${build.defense} → 強化後最大 ${maxDefenseAfterUpgrade}`;
       line(metrics, 'p', defChanged ? `${defLabel}　／　${defUpgradeStr}` : defUpgradeStr);
       if (wantsOffense) {
         const gain = (build.offenseScore * 100).toFixed(1);

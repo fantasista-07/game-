@@ -7,31 +7,40 @@
   const partNames = ['頭', '胴', '腕', '腰', '脚'];
   const byId = id => document.getElementById(id);
 
+  // defense = base + (currentLv - 1) * 2  (Lv1 is base, each level adds +2)
   function defAtLevel(piece, lv) {
-    const table = upg().byRarity[piece.rarity];
-    if (!table) return piece.defense;
-    return piece.defense + table.defDelta.slice(0, lv).reduce((s, d) => s + d, 0);
+    return piece.defense + Math.max(0, lv - 1) * 2;
   }
 
-  function ptsToMax(piece, fromLv) {
-    const table = upg().byRarity[piece.rarity];
-    if (!table) return 0;
-    return table.ptsCost.slice(fromLv).reduce((s, c) => s + c, 0);
+  function normalMax(piece) {
+    return upg().byRarity[piece.rarity]?.normalMax ?? 0;
   }
 
-  function maxLv(piece) {
-    return upg().byRarity[piece.rarity]?.maxLv ?? 0;
+  function lbMax(piece) {
+    return upg().byRarity[piece.rarity]?.lbMax ?? 0;
+  }
+
+  // ptsCost[i] = cost to advance from Lv(i+1) to Lv(i+2), so Lv1→Lv2 = ptsCost[0]
+  function ptsBetween(piece, fromLv, toLv) {
+    const table = upg().byRarity[piece.rarity];
+    if (!table || fromLv >= toLv) return 0;
+    return table.ptsCost.slice(fromLv - 1, toLv - 1).reduce((s, c) => s + c, 0);
   }
 
   function spheresToPts(counts) {
     return counts.reduce((total, count, i) => total + count * upg().spheres[i].pts, 0);
   }
 
-  function levelsAchievable(piece, fromLv, availPts) {
+  function levelsAchievable(piece, fromLv, targetLv, availPts) {
     const table = upg().byRarity[piece.rarity];
     if (!table) return fromLv;
     let lv = fromLv, rem = availPts;
-    while (lv < table.maxLv && table.ptsCost[lv] <= rem) { rem -= table.ptsCost[lv]; lv++; }
+    while (lv < targetLv) {
+      const cost = table.ptsCost[lv - 1];
+      if (cost === undefined || cost > rem) break;
+      rem -= cost;
+      lv++;
+    }
     return lv;
   }
 
@@ -53,8 +62,9 @@
     if (!container || !upg() || !armor().length) return;
 
     let selectedPieces = parts.map(() => null);
-    let currentLevels = parts.map(() => 0);
+    let currentLevels = parts.map(() => 1);  // Lv1 = crafted, unupgraded
     let sphereStock = upg().spheres.map(() => 0);
+    let useLB = false;
 
     // ── 更新 ──────────────────────────────────────────────────────────
     function update() {
@@ -77,7 +87,8 @@
       tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:.9rem;margin-bottom:.8rem';
       const thead = document.createElement('thead');
       const hr = document.createElement('tr');
-      for (const th of ['部位', '防具', '現在Lv', '現在防御', '最大Lv', '最大防御', '必要pt']) {
+      const maxLabel = useLB ? '限界突破最大Lv' : '通常最大Lv';
+      for (const th of ['部位', '防具', '現在Lv', '現在防御', maxLabel, '最大防御', '必要pt']) {
         const cell = document.createElement('th');
         cell.style.cssText = 'padding:.3rem .5rem;border-bottom:2px solid #cbd8ce;text-align:left';
         cell.textContent = th;
@@ -92,15 +103,15 @@
       selectedPieces.forEach((piece, i) => {
         if (!piece) return;
         const lv = currentLevels[i];
-        const ml = maxLv(piece);
+        const ml = useLB ? lbMax(piece) : normalMax(piece);
         const curDef = defAtLevel(piece, lv);
         const maxDef = defAtLevel(piece, ml);
-        const needed = ptsToMax(piece, lv);
+        const needed = ptsBetween(piece, lv, ml);
         totalCurDef += curDef;
         totalMaxDef += maxDef;
         totalNeededPts += needed;
         const tr = document.createElement('tr');
-        for (const val of [partNames[i], piece.name, `${lv}/${ml}`, curDef, ml, maxDef, needed.toLocaleString('ja-JP')]) {
+        for (const val of [partNames[i], piece.name, `Lv${lv}`, curDef, `Lv${ml}`, maxDef, needed.toLocaleString('ja-JP')]) {
           const td = document.createElement('td');
           td.style.cssText = 'padding:.3rem .5rem;border-bottom:1px solid #eee';
           td.textContent = val;
@@ -133,43 +144,43 @@
         const shortfall = totalNeededPts - totalPts;
         addLine(`不足pt: ${shortfall.toLocaleString('ja-JP')}`);
 
-        // Show what's achievable with equal distribution
+        // Show what's achievable with equal pt distribution
         const perPiece = Math.floor(totalPts / validPieces.length);
         let achievedDef = 0;
-        const achievedLevels = [];
+        const achievedLvText = [];
         selectedPieces.forEach((piece, i) => {
-          if (!piece) { achievedLevels.push(null); return; }
-          const lv = levelsAchievable(piece, currentLevels[i], perPiece);
-          achievedLevels.push(lv);
+          if (!piece) return;
+          const ml = useLB ? lbMax(piece) : normalMax(piece);
+          const lv = levelsAchievable(piece, currentLevels[i], ml, perPiece);
+          achievedLvText.push(`${partNames[i]}→Lv${lv}`);
           achievedDef += defAtLevel(piece, lv);
         });
-        addLine(`所持鎧玉を均等配分した場合の防御力（概算）: ${achievedDef}`);
+        addLine(`所持鎧玉を均等配分した場合: 防御力 ${achievedDef}（${achievedLvText.join('、')}）`);
 
-        // Show spheres needed to max
+        // Spheres needed to reach target
         const spheresNeeded = spheresNeededForPts(totalNeededPts);
         const sphereText = upg().spheres.map((s, i) => spheresNeeded[i] ? `${s.name}×${spheresNeeded[i]}` : '').filter(Boolean).join('、');
-        if (sphereText) addLine(`最大強化に必要な鎧玉（概算）: ${sphereText}`);
-
-        // Show shortfall in spheres (using most valuable)
-        const haveText = upg().spheres.map((s, i) => sphereStock[i] ? `${s.name}×${sphereStock[i]}` : '').filter(Boolean).join('、');
-        if (haveText) addLine(`現在の所持: ${haveText}`);
+        if (sphereText) addLine(`目標達成に必要な鎧玉（合算、概算）: ${sphereText}`);
       }
 
-      addLine('※防御力・必要ptは推定値です。実際のゲームと異なる場合があります。');
+      addLine(`強化Lv別防御: 基礎防御 + (Lv - 1) × 2　各Lvコストは実ゲームデータに基づく`);
       resultsDiv.append(box);
     }
 
     // ── Build UI ──────────────────────────────────────────────────────
     function rebuildLevelOptions(select, piece, currentLv) {
       select.replaceChildren();
-      const ml = maxLv(piece);
-      for (let lv = 0; lv <= ml; lv++) {
+      const ml = lbMax(piece) || normalMax(piece);
+      for (let lv = 1; lv <= ml; lv++) {
         const opt = document.createElement('option');
         opt.value = String(lv);
-        opt.textContent = `Lv${lv}（防御力 ${defAtLevel(piece, lv)}）`;
+        const isNormalMax = lv === normalMax(piece);
+        const isLBMax = lv === lbMax(piece);
+        const tag = isLBMax ? '（限界突破最大）' : isNormalMax ? '（通常最大）' : '';
+        opt.textContent = `Lv${lv}（防御力 ${defAtLevel(piece, lv)}）${tag}`;
         select.append(opt);
       }
-      select.value = String(Math.min(currentLv, ml));
+      select.value = String(Math.max(1, Math.min(currentLv, ml)));
     }
 
     // 保存した構成から読み込む
@@ -203,11 +214,11 @@
         const piece = armor().find(p => p.id === id);
         if (!piece) return;
         selectedPieces[i] = piece;
-        currentLevels[i] = 0;
+        currentLevels[i] = 1;
         const ps = byId(`upgrade-piece-${i}`);
         if (ps) ps.value = String(id);
         const ls = byId(`upgrade-level-${i}`);
-        if (ls) { rebuildLevelOptions(ls, piece, 0); ls.disabled = false; }
+        if (ls) { rebuildLevelOptions(ls, piece, 1); ls.disabled = false; }
       });
       update();
     });
@@ -247,16 +258,16 @@
       lvSelect.id = `upgrade-level-${i}`;
       lvSelect.disabled = true;
       const noneLv = document.createElement('option');
-      noneLv.value = '0';
-      noneLv.textContent = 'Lv0';
+      noneLv.value = '1';
+      noneLv.textContent = 'Lv1';
       lvSelect.append(noneLv);
 
       pieceSelect.addEventListener('change', () => {
         const piece = armor().find(p => String(p.id) === pieceSelect.value) || null;
         selectedPieces[i] = piece;
-        currentLevels[i] = 0;
+        currentLevels[i] = 1;
         if (piece) {
-          rebuildLevelOptions(lvSelect, piece, 0);
+          rebuildLevelOptions(lvSelect, piece, 1);
           lvSelect.disabled = false;
         } else {
           lvSelect.replaceChildren(noneLv);
@@ -303,6 +314,32 @@
     });
     sphereSection.append(sphereGrid);
     container.append(sphereSection);
+
+    // 目標強化レベル切り替え
+    const goalRow = document.createElement('div');
+    goalRow.style.cssText = 'display:flex;align-items:center;gap:.8rem;margin-bottom:1rem';
+    const goalLabel = document.createElement('span');
+    goalLabel.textContent = '目標：';
+    const goalNormal = document.createElement('label');
+    goalNormal.style.cssText = 'display:flex;align-items:center;gap:.3rem;cursor:pointer';
+    const radioNormal = document.createElement('input');
+    radioNormal.type = 'radio';
+    radioNormal.name = 'upgrade-calc-goal';
+    radioNormal.value = 'normal';
+    radioNormal.checked = true;
+    goalNormal.append(radioNormal, '通常最大強化');
+    const goalLB = document.createElement('label');
+    goalLB.style.cssText = 'display:flex;align-items:center;gap:.3rem;cursor:pointer';
+    const radioLB = document.createElement('input');
+    radioLB.type = 'radio';
+    radioLB.name = 'upgrade-calc-goal';
+    radioLB.value = 'lb';
+    goalLB.append(radioLB, '限界突破後最大（HR100以上）');
+    for (const r of [radioNormal, radioLB]) {
+      r.addEventListener('change', () => { useLB = radioLB.checked; update(); });
+    }
+    goalRow.append(goalLabel, goalNormal, goalLB);
+    container.append(goalRow);
 
     // 計算結果エリア
     const resultsTitle = document.createElement('h4');
