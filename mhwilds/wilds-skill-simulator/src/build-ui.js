@@ -814,11 +814,32 @@
     const names = [...matchups.chosen].map(id => window.wildsMonsters?.find(m => m.id === id)?.name).filter(Boolean);
     el.textContent = names.length ? names.join('、') : '未設定';
   }
+
+  function updateBuildOrderOptions() {
+    const select = byId('build-order');
+    if (!select) return;
+    const prev = select.value;
+    const n = matchups.chosen.size;
+    const opts = [
+      new Option(n ? '火力優先（自動）' : 'スロット・防御重視（相手未設定）', ''),
+      new Option('防御力を優先する', 'defense'),
+    ];
+    if (n === 1) opts.push(new Option('火力優先', 'offense-average'));
+    if (n >= 2) opts.push(
+      new Option('火力優先（相手全体の平均）', 'offense-average'),
+      new Option('火力優先（最も伸びにくい相手）', 'offense-min'),
+    );
+    select.replaceChildren(...opts);
+    select.value = opts.some(o => o.value === prev) ? prev : '';
+  }
+
   document.addEventListener('wilds-matchup-change', () => {
     for (const [panel, weapon, skills] of visibleHitPreviews) showBuildHits(panel, weapon, skills);
     updateCompareOpponentInfo();
+    updateBuildOrderOptions();
   });
   updateCompareOpponentInfo();
+  updateBuildOrderOptions();
 
   byId('baseline-clear').addEventListener('click', () => setBaseline(null));
   refreshBaseline();
