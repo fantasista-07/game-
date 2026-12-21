@@ -808,11 +808,59 @@
     }
   }
 
+  // compare セクションの対戦相手セレクタを初期化
+  const compareOpponentSelect = byId('compare-opponent-select');
+  if (compareOpponentSelect) {
+    compareOpponentSelect.add(new Option('モンスターを選択', ''));
+    for (const m of (window.wildsMonsters || []).toSorted((a, b) => a.name.localeCompare(b.name, 'ja'))) {
+      compareOpponentSelect.add(new Option(m.name, String(m.id)));
+    }
+    byId('compare-opponent-add')?.addEventListener('click', () => {
+      const id = Number(compareOpponentSelect.value);
+      if (!id || matchups.chosen.has(id) || matchups.chosen.size >= 3) return;
+      matchups.setOpponents(
+        [...matchups.chosen, id],
+        Object.fromEntries(matchups.selectedParts),
+        [...matchups.wounded],
+      );
+      matchups.showWeaponMatchups(weapons.find(w => String(w.id) === byId('build-weapon').value));
+      compareOpponentSelect.value = '';
+    });
+  }
+
   function updateCompareOpponentInfo() {
-    const el = byId('compare-opponent-info');
-    if (!el) return;
-    const names = [...matchups.chosen].map(id => window.wildsMonsters?.find(m => m.id === id)?.name).filter(Boolean);
-    el.textContent = names.length ? names.join('、') : '未設定';
+    const list = byId('compare-opponent-list');
+    if (!list) return;
+    list.replaceChildren();
+    for (const id of matchups.chosen) {
+      const name = window.wildsMonsters?.find(m => m.id === id)?.name || String(id);
+      const chip = document.createElement('span');
+      chip.style.cssText = 'display:inline-flex;align-items:center;gap:.25rem;padding:.2rem .5rem;background:var(--surface,#e8ede8);border:1px solid var(--border,#ccc);border-radius:1rem;font-size:.85rem';
+      const label = document.createElement('span');
+      label.textContent = name;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '×';
+      btn.style.cssText = 'border:none;background:none;cursor:pointer;padding:0 .1rem;font-size:.9rem;line-height:1;color:#666';
+      btn.setAttribute('aria-label', `${name}を外す`);
+      btn.addEventListener('click', () => {
+        const remaining = [...matchups.chosen].filter(x => x !== id);
+        matchups.setOpponents(
+          remaining,
+          Object.fromEntries(matchups.selectedParts),
+          [...matchups.wounded].filter(x => x !== id),
+        );
+        matchups.showWeaponMatchups(weapons.find(w => String(w.id) === byId('build-weapon').value));
+      });
+      chip.append(label, btn);
+      list.append(chip);
+    }
+    if (!matchups.chosen.size) {
+      const empty = document.createElement('span');
+      empty.style.cssText = 'font-size:.85rem;color:#888';
+      empty.textContent = '未設定';
+      list.append(empty);
+    }
   }
 
   function updateBuildOrderOptions() {
