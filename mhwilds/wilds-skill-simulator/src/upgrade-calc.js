@@ -162,10 +162,10 @@
         });
         addLine(`所持鎧玉を均等配分した場合: 防御力 ${achievedDef}（${achievedLvText.join('、')}）`);
 
-        // Spheres needed to reach target
-        const spheresNeeded = spheresNeededForPts(totalNeededPts);
+        // Spheres needed to cover the shortfall (beyond current stock)
+        const spheresNeeded = spheresNeededForPts(shortfall);
         const sphereText = upg().spheres.map((s, i) => spheresNeeded[i] ? `${s.name}×${spheresNeeded[i]}` : '').filter(Boolean).join('、');
-        if (sphereText) addLine(`目標達成に必要な鎧玉（合算、概算）: ${sphereText}`);
+        if (sphereText) addLine(`追加で必要な鎧玉（概算）: ${sphereText}`);
       }
 
       addLine(`強化Lv別防御: 基礎防御 + (Lv - 1) × 2　各Lvコストは実ゲームデータに基づく`);
