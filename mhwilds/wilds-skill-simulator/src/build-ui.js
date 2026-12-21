@@ -47,6 +47,11 @@
       const dateEl = document.createElement('small');
       dateEl.style.color = '#888';
       dateEl.textContent = new Date(saved.savedAt).toLocaleString('ja-JP', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      const reSearchBtn = document.createElement('button');
+      reSearchBtn.type = 'button';
+      reSearchBtn.textContent = '再検索';
+      reSearchBtn.style.cssText = 'font-size:.75rem;padding:.12rem .45rem;border:1px solid #19362e;color:#19362e;background:white;border-radius:.3rem;cursor:pointer';
+      reSearchBtn.addEventListener('click', () => loadSkillsIntoForm(saved.skills));
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.textContent = '削除';
@@ -56,7 +61,7 @@
         persistSavedBuilds();
         showSavedBuilds();
       });
-      header.append(nameEl, dateEl, delBtn);
+      header.append(nameEl, dateEl, reSearchBtn, delBtn);
       article.append(header);
       const row = (text, style = '') => {
         const p = document.createElement('p');
@@ -120,6 +125,68 @@
     }
   }
   window.wildsSkillCombos = skillCombos;
+
+  let skillCount = 3;
+
+  function addSkillRow(index) {
+    const skillId = `skill-${index}`;
+    const levelId = `level-${index}`;
+    const skillLabel = document.createElement('label');
+    skillLabel.className = 'skill-combo';
+    skillLabel.style.position = 'relative';
+    const skillSelect = document.createElement('select');
+    skillSelect.id = skillId;
+    skillSelect.add(new Option('選択してください', ''));
+    for (const name of allSkills) skillSelect.add(new Option(name, name));
+    const group = document.createElement('optgroup');
+    group.label = 'シリーズ・グループスキル';
+    for (const [name, ranks] of Object.entries(sets).sort(([a], [b]) => a.localeCompare(b, 'ja'))) {
+      if (ranks.length) group.append(new Option(
+        `${name}（${ranks.map(r => `${r.level}: ${r.pieces}部位`).join(' / ')}）`, name));
+    }
+    skillSelect.append(group);
+    skillLabel.append(`追加スキル${index - 1} `, skillSelect);
+    const levelLabel = document.createElement('label');
+    const levelInput = document.createElement('input');
+    levelInput.id = levelId;
+    levelInput.type = 'number';
+    levelInput.min = '1';
+    levelInput.max = '7';
+    levelInput.value = '1';
+    levelInput.required = true;
+    levelLabel.append('最低Lv ', levelInput);
+    skillSelect.addEventListener('change', () => {
+      levelInput.max = caps[skillSelect.value] || 7;
+      if (levelInput.valueAsNumber > Number(levelInput.max)) levelInput.value = levelInput.max;
+    });
+    if (window.mountSkillCombo) skillCombos[skillId] = window.mountSkillCombo(skillSelect);
+    byId('add-skill-btn').before(skillLabel, levelLabel);
+  }
+
+  function loadSkillsIntoForm(skillsObj) {
+    const topSkills = Object.entries(skillsObj || {})
+      .filter(([, lv]) => lv > 0)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 5);
+    for (let i = 1; i <= skillCount; i++) {
+      const sel = byId(`skill-${i}`);
+      if (sel) { sel.value = ''; skillCombos[`skill-${i}`]?.refresh(); }
+      const lv = byId(`level-${i}`);
+      if (lv) lv.value = '1';
+    }
+    topSkills.forEach(([name, level], i) => {
+      const index = i + 1;
+      if (index > skillCount) { skillCount++; addSkillRow(skillCount); }
+      const sel = byId(`skill-${index}`);
+      if (sel) { sel.value = name; skillCombos[`skill-${index}`]?.refresh(); sel.dispatchEvent(new Event('change')); }
+      const lv = byId(`level-${index}`);
+      if (lv) lv.value = String(level);
+    });
+    byId('build-results').replaceChildren();
+    byId('build')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  byId('add-skill-btn')?.addEventListener('click', () => { skillCount++; addSkillRow(skillCount); });
 
   function makeCharmTable(charms, editable) {
     const wrap = document.createElement('div');
@@ -228,11 +295,16 @@
     showCharmList();
   }
 
-  const readLevels = prefix => [1, 2, 3].flatMap(index => {
-    const name = byId(`${prefix}skill-${index}`).value;
-    const level = byId(`${prefix}level-${index}`).valueAsNumber;
-    return name ? [[name, level]] : [];
-  });
+  const readLevels = prefix => {
+    const count = prefix ? 3 : skillCount;
+    return Array.from({length: count}, (_, i) => i + 1).flatMap(index => {
+      const el = byId(`${prefix}skill-${index}`);
+      if (!el) return [];
+      const name = el.value;
+      const level = byId(`${prefix}level-${index}`).valueAsNumber;
+      return name ? [[name, level]] : [];
+    });
+  };
   const validLevels = levels => new Set(levels.map(([name]) => name)).size === levels.length &&
     levels.every(([, level]) => Number.isInteger(level) && level >= 1 && level <= 7);
 
@@ -605,6 +677,13 @@
       const input = byId(id);
       return [id, input.type === 'checkbox' ? input.checked : input.value];
     }));
+    for (let i = 4; i <= skillCount; i++) {
+      const skillEl = byId(`skill-${i}`);
+      const levelEl = byId(`level-${i}`);
+      if (skillEl) fields[`skill-${i}`] = skillEl.value;
+      if (levelEl) fields[`level-${i}`] = levelEl.value;
+    }
+    fields['skill-count'] = skillCount;
     const id = overwrite ? current.id : (crypto.randomUUID?.() || String(Date.now()));
     const preset = {id, name, fields, opponents: [...matchups.chosen], opponentParts: Object.fromEntries(matchups.selectedParts), wounded: [...matchups.wounded], locks: Object.fromEntries(locks.map(([part, input]) => [part, input.value]))};
     const next = overwrite ? presets.map(item => item.id === id ? preset : item) : [...presets, preset];
@@ -647,7 +726,10 @@
       select.value = [...select.options].some(option => option.value === value) ? value : '';
       if (value && !select.value) missing.push(select.labels[0].textContent.trim());
     }
-    for (const index of [1, 2]) {
+    const targetCount = Number(preset.fields['skill-count']) || 3;
+    while (skillCount < targetCount) { skillCount++; addSkillRow(skillCount); }
+    for (let index = 1; index <= skillCount; index++) {
+      if (!byId(`skill-${index}`)) continue;
       set(`skill-${index}`);
       byId(`skill-${index}`).dispatchEvent(new Event('change'));
       skillCombos[`skill-${index}`]?.refresh();
