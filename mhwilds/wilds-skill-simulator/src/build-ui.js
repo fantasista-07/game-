@@ -68,7 +68,7 @@
       row((saved.parts || []).map((p, i) => `${pNames[i]}: ${p.name}`).join(' ／ '), 'color:#333');
       const decorText = (saved.decorations || []).map(({name, count}) => `${name}×${count}`).join('、');
       row(`護石: ${saved.charm?.name || 'なし'}　装飾品: ${decorText || 'なし'}`, 'color:#555');
-      row(`基礎防御力: ${saved.defense ?? '—'}`, 'color:#555');
+      row(`基礎防御力: ${saved.defense ?? '—'}${saved.maxDefense ? `（強化後最大 ${saved.maxDefense}）` : ''}`, 'color:#555');
       const skillsText = Object.entries(saved.skills || {}).map(([name, lv]) => `${name} Lv${lv}`).join('　');
       row(`スキル: ${skillsText || 'なし'}`, 'color:#444');
       container.append(article);
@@ -693,11 +693,13 @@
       const rank = ranks.findLast(item => item.pieces <= count);
       if (rank) totals.set(name, rank.level);
     }
+    const upgradeBonus = {1:6, 2:8, 3:10, 4:12, 5:14, 6:18, 7:24, 8:30};
     return {
       weapon: {id: weapon.id, name: weapon.name},
       charm: charm ? {id: charm.id, name: charm.name, skills: charm.skills, slots: charm.slots || []} : null,
       parts: pieces.map(({id, name}) => ({id, name})),
       defense: build.defense,
+      maxDefense: pieces.reduce((sum, p) => sum + p.defense + (upgradeBonus[p.rarity] || 0), 0),
       skills: Object.fromEntries(totals),
       jewels: Object.fromEntries(counts),
     };
@@ -727,6 +729,7 @@
       gear.push(`護石 ${baseline.charm?.name || 'なし'} → ${candidate.charm?.name || 'なし'}`);
     }
     const defense = candidate.defense - baseline.defense;
+    const maxDefenseDiff = (candidate.maxDefense ?? 0) - (baseline.maxDefense ?? 0);
     const skillChanges = changes(baseline.skills, candidate.skills)
       .map(({key, from, to}) => `${key} Lv${from} → Lv${to}`);
     const jewelChanges = changes(baseline.jewels, candidate.jewels).map(({key, from, to}) =>
@@ -740,7 +743,11 @@
       }
     }
     line(panel, 'p', `装備 ${gear.join(' ／ ') || '同じ'}`);
-    line(panel, 'p', `基礎防御力 ${baseline.defense} → ${candidate.defense}（${defense > 0 ? '+' : ''}${defense}）`);
+    const defLine = `基礎防御力 ${baseline.defense} → ${candidate.defense}（${defense > 0 ? '+' : ''}${defense}）`;
+    const maxLine = (baseline.maxDefense && candidate.maxDefense)
+      ? `　強化後最大 ${baseline.maxDefense} → ${candidate.maxDefense}（${maxDefenseDiff > 0 ? '+' : ''}${maxDefenseDiff}、推定）`
+      : '';
+    line(panel, 'p', defLine + maxLine);
     line(panel, 'p', `スキル ${skillChanges.join(' ／ ') || '増減なし'}`);
     line(panel, 'p', `装飾品 ${jewelChanges.join(' ／ ') || '増減なし'}`);
   }
@@ -748,7 +755,7 @@
   function refreshBaseline() {
     byId('baseline-panel').hidden = !baseline;
     byId('baseline-name').textContent = baseline ?
-      `比較基準 · ${baseline.weapon.name} ／ ${baseline.charm?.name || '護石なし'} ／ 基礎防御力 ${baseline.defense}` : '';
+      `比較基準 · ${baseline.weapon.name} ／ ${baseline.charm?.name || '護石なし'} ／ 基礎防御力 ${baseline.defense}${baseline.maxDefense ? `（強化後最大 ${baseline.maxDefense}）` : ''}` : '';
     visibleComparisons = visibleComparisons.filter(([panel]) => panel.isConnected);
     for (const comparison of visibleComparisons) showDifference(...comparison);
   }
@@ -1126,6 +1133,8 @@
         : build;
 
       // Compute effective stats (base values + skill bonuses) for before/after fill comparison
+      // Max defense gain per piece by rarity after full 鎧玉 upgrades (approximate)
+      const UPGRADE_BONUS_BY_RARITY = {1:6, 2:8, 3:10, 4:12, 5:14, 6:18, 7:24, 8:30};
       const DEF_BONUS = [0, 5, 10, 15, 20, 25, 35, 50];
       const ELEM_RESIST_SKILLS = {fire:'火耐性', water:'水耐性', thunder:'雷耐性', ice:'氷耐性', dragon:'龍耐性'};
       const ELEM_LABEL = {fire:'火', water:'水', thunder:'雷', ice:'氷', dragon:'龍'};
@@ -1152,9 +1161,12 @@
       metrics.className = 'build-result-metrics';
       // Defense: show before→after if fill changed defense skill
       const defChanged = statsAfter.effectiveDefense !== statsBefore.effectiveDefense;
-      line(metrics, 'p', defChanged
-        ? `防御力　${statsBefore.effectiveDefense} → ${statsAfter.effectiveDefense}`
-        : `基礎防御力　${build.defense}`);
+      const maxDefenseAfterUpgrade = build.pieces.reduce((sum, p) =>
+        sum + p.defense + (UPGRADE_BONUS_BY_RARITY[p.rarity] || 0), 0);
+      const defLabel = defChanged
+        ? `防御力　${statsBefore.effectiveDefense} → ${statsAfter.effectiveDefense}（基礎 ${build.defense}）`
+        : `基礎防御力　${build.defense}`;
+      line(metrics, 'p', `${defLabel}　／　強化後最大 ${maxDefenseAfterUpgrade}（推定）`);
       if (wantsOffense) {
         const gain = (build.offenseScore * 100).toFixed(1);
         line(metrics, 'p', `物理＋属性伸び率（${order === 'offense-min' ? '最小' : '平均'}） ${gain}%`);
