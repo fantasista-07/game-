@@ -7,9 +7,26 @@ if (!restCatalog) {
   restStatus.textContent = "素材データを読み込めませんでした。";
   restQuery.disabled = true;
 } else {
-  const monsterRewardIds = new Set(
-    restCatalog.monsters.flatMap((monster) => monster[4].map(([id]) => id)),
-  );
+  const DROP_TYPE_LABELS = {
+    'target-reward': '討伐報酬',
+    'carve': '剥ぎ取り',
+    'carve-rotten': '腐敗死体剥ぎ取り',
+    'wound-destroyed': '傷痕報酬',
+    'broken-part': '部位破壊',
+    'carve-severed': '切断剥ぎ取り',
+    'carve-rotten-severed': '腐敗死体切断剥ぎ取り',
+  };
+  const RANK_LABELS = { 'low': '下位', 'high': '上位' };
+
+  const monsterDropMap = new Map();
+  for (const monster of restCatalog.monsters) {
+    const [, monsterName, , , rewards] = monster;
+    for (const [itemId, rank, dropType, partName, probability] of rewards) {
+      if (!monsterDropMap.has(itemId)) monsterDropMap.set(itemId, []);
+      monsterDropMap.get(itemId).push({ monsterName, rank, dropType, partName, probability });
+    }
+  }
+  const monsterRewardIds = new Set(monsterDropMap.keys());
   const normalize = (name) => name.normalize("NFKC").toLowerCase().replace(/[\s・]/g, "");
   const itemNames = new Map(restCatalog.items.map(([id, name]) => [id, name]));
   const materials = [
@@ -73,8 +90,27 @@ if (!restCatalog) {
         source.textContent = "出典";
         details.append(" ", source);
       } else if (monsterRewardIds.has(id)) {
-        details.textContent =
-          "モンスター報酬で入手可能。対象のクエストを受注できる場合は、休憩よりクエスト選びを優先。";
+        const drops = monsterDropMap.get(id);
+        const grouped = new Map();
+        for (const { monsterName, rank, dropType, partName, probability } of drops) {
+          const key = `${monsterName}\0${rank}`;
+          if (!grouped.has(key)) grouped.set(key, { monsterName, rank, byType: new Map() });
+          const typeKey = dropType === 'broken-part' ? `broken-part\0${partName}` : dropType;
+          if (!grouped.get(key).byType.has(typeKey)) grouped.get(key).byType.set(typeKey, { dropType, partName, probs: [] });
+          grouped.get(key).byType.get(typeKey).probs.push(probability);
+        }
+        const lines = [];
+        for (const { monsterName, rank, byType } of grouped.values()) {
+          const typeParts = [];
+          for (const { dropType, partName, probs } of byType.values()) {
+            const label = dropType === 'broken-part'
+              ? `部位破壊（${partName}）`
+              : (DROP_TYPE_LABELS[dropType] ?? dropType);
+            typeParts.push(`${label} ${probs.map(p => `${p}%`).join('・')}`);
+          }
+          lines.push(`${monsterName}（${RANK_LABELS[rank] ?? rank}）: ${typeParts.join('、')}`);
+        }
+        details.textContent = lines.join(' / ');
       } else {
         details.textContent = "休憩条件は未登録です。";
       }

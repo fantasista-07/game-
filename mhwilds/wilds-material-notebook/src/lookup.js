@@ -101,6 +101,14 @@ const kinds = {
     'broken-fragment': '破片'
 };
 const ranks = {low: '下位', high: '上位', master: 'マスター'};
+const armorKinds = {head: '頭', chest: '胴', arms: '腕', waist: '腰', legs: '脚'};
+const weaponKinds = {
+    'great-sword': '大剣', 'sword-and-shield': '片手剣', 'dual-blades': '双剣',
+    'long-sword': '太刀', 'hammer': 'ハンマー', 'hunting-horn': '狩猟笛',
+    'lance': 'ランス', 'gunlance': 'ガンランス', 'switch-axe': 'スラッシュアックス',
+    'charge-blade': 'チャージアックス', 'insect-glaive': '操虫棍',
+    'light-bowgun': 'ライトボウガン', 'heavy-bowgun': 'ヘビィボウガン', 'bow': '弓',
+};
 const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[\s・·]/g, '');
 
 function categories([id, name, description, kind]) {
@@ -139,7 +147,12 @@ function viewUrl(nextView, id) {
     const url = new URL(location.href);
     url.searchParams.delete('item');
     url.searchParams.delete('monster');
-    if (id !== null) url.searchParams.set(nextView === 'monsters' ? 'monster' : 'item', id);
+    url.searchParams.delete('equip');
+    if (id !== null) {
+        if (nextView === 'monsters') url.searchParams.set('monster', id);
+        else if (nextView === 'equipment') url.searchParams.set('equip', id);
+        else url.searchParams.set('item', id);
+    }
     return url;
 }
 
@@ -153,8 +166,13 @@ function saveView(addEntry = false) {
 
 function show(nextView, entry = null) {
     view = nextView;
-    selected = entry?.[0] ?? null;
-    $('query').value = entry?.[1] ?? '';
+    if (nextView === 'equipment' && entry?.entryKey) {
+        selected = entry.entryKey;
+        $('query').value = entry.name;
+    } else {
+        selected = entry?.[0] ?? null;
+        $('query').value = entry?.[1] ?? '';
+    }
     $('category').value = '';
     refresh();
     saveView(true);
@@ -239,6 +257,63 @@ function renderTrades(id, parent) {
     list.parentNode.append(' · ');
     node('a', '交換条件の出典', list.parentNode).href = window.wildsTradeSource;
     return true;
+}
+
+function getEquipmentEntries() {
+    return [
+        ...(window.wildsEquipment?.armor || []).map(a => ({...a, equipType: 'armor', entryKey: `a:${a.id}`})),
+        ...(window.wildsWeapons || []).map(w => ({...w, equipType: 'weapon', entryKey: `w:${w.id}`})),
+    ];
+}
+
+function renderMaterialList(parent, title, {zenny, materials}) {
+    if (!materials?.length) return;
+    const list = detail(parent, `${title}（${zenny?.toLocaleString() ?? 0}z）`);
+    for (const [matId, matName, qty] of materials) {
+        const row = node('li', '', list);
+        const item = itemById.get(matId);
+        if (item) link(row, item, 'items');
+        else row.append(matName);
+        row.append(` ×${qty}`);
+        const drops = sources.get(matId);
+        if (drops?.length) {
+            const uniqueMonsters = [...new Map(drops.map(([m]) => [m[0], m[1]])).values()];
+            const note = node('span', '　', row);
+            note.style.cssText = 'color:#666;font-size:.9em';
+            uniqueMonsters.slice(0, 3).forEach((name, i) => {
+                if (i) note.append('・');
+                note.append(name);
+            });
+            if (uniqueMonsters.length > 3) note.append(`他${uniqueMonsters.length - 3}体`);
+        }
+    }
+}
+
+function renderEquipment(entry, parent) {
+    const heading = node('h3', '', parent);
+    if (selected === null) {
+        const anchor = node('a', entry.name, heading);
+        anchor.href = viewUrl('equipment', entry.entryKey);
+        anchor.onclick = event => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            show('equipment', entry);
+            $('query').scrollIntoView({block: 'center'});
+        };
+    } else {
+        heading.textContent = entry.name;
+    }
+    const meta = entry.equipType === 'armor'
+        ? [armorKinds[entry.kind] ?? entry.kind, ranks[entry.rank] ?? entry.rank, `レア${entry.rarity}`, `防御 ${entry.defense}`]
+        : [weaponKinds[entry.kind] ?? entry.kind, `レア${entry.rarity}`];
+    node('small', meta.filter(Boolean).join(' · '), parent);
+    const recipeMap = entry.equipType === 'armor' ? window.wildsArmorRecipes : window.wildsWeaponRecipes;
+    const recipe = recipeMap?.[entry.id];
+    if (recipe?.craft?.materials?.length) renderMaterialList(parent, '製作素材', recipe.craft);
+    if (recipe?.upgrade?.materials?.length) renderMaterialList(parent, '強化素材', recipe.upgrade);
+    if (!recipe?.craft?.materials?.length && !recipe?.upgrade?.materials?.length)
+        node('p', '素材データがありません。', parent);
+    if (selected !== null) for (const d of parent.querySelectorAll('details')) d.open = true;
 }
 
 function renderItem(item, parent) {
@@ -351,6 +426,30 @@ function render() {
     const query = normalize($('query').value);
     const matches = name => normalize(name).includes(query);
     const category = $('category').value;
+    if (view === 'equipment') {
+        if (!window.wildsEquipment && !window.wildsWeapons) {
+            $('count').textContent = '装備データを読み込んでいます…';
+            $('results').replaceChildren();
+            $('more').hidden = true;
+            return;
+        }
+        if (!query && selected === null) {
+            $('count').textContent = '防具・武器の名前で検索できます。';
+            $('results').replaceChildren();
+            $('more').hidden = true;
+            return;
+        }
+        const equipEntries = getEquipmentEntries();
+        const equipRows = equipEntries.filter(e => selected !== null ? e.entryKey === selected : matches(e.name));
+        $('count').textContent = `${equipRows.length}件`;
+        $('results').replaceChildren();
+        for (const entry of equipRows.slice(0, limit)) {
+            const card = node('article', '', $('results'));
+            renderEquipment(entry, card);
+        }
+        $('more').hidden = equipRows.length <= limit;
+        return;
+    }
     if (view === 'items' && selected === null && !query && !category) {
         $('count').textContent = '名前を入力するか、分類を選んでください。';
         $('results').replaceChildren();
@@ -395,7 +494,9 @@ function refresh(nextLimit = 30) {
     limit = nextLimit;
     $('category').hidden = view !== 'items';
     $('query').placeholder = view === 'recipes' ? '番号・完成品名・材料名で検索' :
-        view === 'monsters' ? 'モンスター名で検索' : '素材・アイテム・生き物の名前で検索';
+        view === 'monsters' ? 'モンスター名で検索' :
+        view === 'equipment' ? '防具・武器の名前で検索' :
+        '素材・アイテム・生き物の名前で検索';
     for (const button of document.querySelectorAll('[data-view]')) {
         button.setAttribute('aria-pressed', button.dataset.view === view);
     }
@@ -416,10 +517,22 @@ $('more').onclick = () => {
 function restoreView(state) {
     const params = new URLSearchParams(location.search);
     const linkedMonster = monsterById.get(Number(params.get('monster')));
+    const linkedEquip = params.get('equip');
     const entry = linkedMonster ?? itemById.get(Number(params.get('item')));
-    view = state?.view ?? (linkedMonster ? 'monsters' : 'items');
-    selected = state ? state.selected : entry?.[0] ?? null;
-    $('query').value = state ? state.query : entry?.[1] ?? '';
+    if (state) {
+        view = state.view;
+        selected = state.selected;
+        $('query').value = state.query;
+    } else if (linkedEquip) {
+        view = 'equipment';
+        selected = linkedEquip;
+        const found = getEquipmentEntries().find(e => e.entryKey === linkedEquip);
+        $('query').value = found?.name ?? '';
+    } else {
+        view = linkedMonster ? 'monsters' : 'items';
+        selected = entry?.[0] ?? null;
+        $('query').value = entry?.[1] ?? '';
+    }
     $('category').value = state?.category ?? '';
     refresh(state?.limit);
 }

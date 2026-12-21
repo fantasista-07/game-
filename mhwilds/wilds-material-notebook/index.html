@@ -10,7 +10,11 @@
 <script defer src="data/supplemental-acquisition.js"></script>
 <script defer src="data/item-icons.js"></script>
 <script defer src="data/monster-icons.js?v=2"></script>
-<script defer src="src/lookup.js?v=20"></script>
+<script defer src="../wilds-skill-simulator/data/equipment.js"></script>
+<script defer src="../wilds-skill-simulator/data/armor-recipes.js"></script>
+<script defer src="../wilds-skill-simulator/data/weapons.js"></script>
+<script defer src="../wilds-skill-simulator/data/weapon-recipes.js"></script>
+<script defer src="src/lookup.js?v=21"></script>
 </head>
 <body>
 <header><div class="wrap"><a href="../wilds-weapon-guide/">ワイルズ攻略</a><h1>ワイルズ 攻略手帳</h1><nav class="row" aria-label="攻略手帳"><a href="cooking.html">焚き火料理レシピ</a><a href="guides/materials.html">ワイルズ 素材集め・環境ガイド</a><a href="../wilds-item-trade/">もちもの交換</a></nav></div></header>
@@ -26,7 +30,7 @@
 <div id="matches" class="row"></div>
 </section>
 <section>
-<nav class="row" aria-label="一覧"><button data-view="items" aria-pressed="true">素材・アイテム</button><button data-view="monsters" aria-pressed="false">モンスター</button><button data-view="recipes" aria-pressed="false">調合</button></nav>
+<nav class="row" aria-label="一覧"><button data-view="items" aria-pressed="true">素材・アイテム</button><button data-view="monsters" aria-pressed="false">モンスター</button><button data-view="recipes" aria-pressed="false">調合</button><button data-view="equipment" aria-pressed="false">装備</button></nav>
 <input id="query" type="search" aria-label="名前で検索" placeholder="素材名・モンスター名で検索">
 <select id="category" aria-label="素材の分類"></select>
 </section>
