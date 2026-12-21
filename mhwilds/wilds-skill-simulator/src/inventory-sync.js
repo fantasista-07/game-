@@ -52,7 +52,7 @@ window.wildsInventorySync = (() => {
         if (key.startsWith('page:')) pages.push(key.slice(5));
       }
       apply(jewels, pages);
-      await pullUserData();
+      await pullUserData().catch(e => console.warn('[wilds] pullUserData failed:', e));
       status.textContent = 'Googleアカウントのデータを同期しました。';
     }
 
@@ -109,7 +109,7 @@ window.wildsInventorySync = (() => {
         if (getUserData) {
           const userData = getUserData();
           for (const [key, value] of Object.entries(userData)) {
-            if (value != null) await pushUserData(key, value);
+            if (value != null) await pushUserData(key, value).catch(e => console.warn(`[wilds] pushUserData(${key}) failed:`, e));
           }
         }
         await pull();
