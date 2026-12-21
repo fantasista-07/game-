@@ -201,11 +201,11 @@
     loadSelect.append(defaultOpt);
 
     function populateSavedBuilds() {
-      const saved = JSON.parse(localStorage.getItem('wilds-saved-builds') || '[]');
+      const saved = JSON.parse(localStorage.getItem('wilds-saved-builds-v1') || '[]');
       while (loadSelect.children.length > 1) loadSelect.remove(1);
       for (const build of saved) {
         const opt = document.createElement('option');
-        opt.value = JSON.stringify(build.parts?.map(p => p.id) || []);
+        opt.value = JSON.stringify(build.parts?.map(p => p?.id ?? null) || []);
         opt.textContent = build.name;
         loadSelect.append(opt);
       }
@@ -216,6 +216,7 @@
       if (!loadSelect.value) return;
       const ids = JSON.parse(loadSelect.value);
       ids.forEach((id, i) => {
+        if (id == null) return;
         const piece = armor().find(p => p.id === id);
         if (!piece) return;
         selectedPieces[i] = piece;
