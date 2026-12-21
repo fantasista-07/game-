@@ -31,7 +31,7 @@
     container.replaceChildren();
     if (!savedBuildsData.length) {
       const p = document.createElement('p');
-      p.textContent = '保存した構成はありません。検索結果の「この構成を保存」ボタンから追加できます。';
+      p.textContent = '保存した構成はありません。検索結果の「この構成を保存」ボタンで追加できます。';
       p.style.color = '#666';
       container.append(p);
       return;
@@ -297,7 +297,7 @@
     showCharms(byId('charm').value === id ? '' : byId('charm').value);
     saveInventory('charm-status');
   });
-  showCharms();
+  showCharms('all');
   showSavedBuilds();
 
   window.wildsCharmOcr.mount({
@@ -808,9 +808,17 @@
     }
   }
 
+  function updateCompareOpponentInfo() {
+    const el = byId('compare-opponent-info');
+    if (!el) return;
+    const names = [...matchups.chosen].map(id => window.wildsMonsters?.find(m => m.id === id)?.name).filter(Boolean);
+    el.textContent = names.length ? names.join('、') : '未設定';
+  }
   document.addEventListener('wilds-matchup-change', () => {
     for (const [panel, weapon, skills] of visibleHitPreviews) showBuildHits(panel, weapon, skills);
+    updateCompareOpponentInfo();
   });
+  updateCompareOpponentInfo();
 
   byId('baseline-clear').addEventListener('click', () => setBaseline(null));
   refreshBaseline();
@@ -1119,7 +1127,7 @@
       window.wildsSharpness.render(article, weapon, candidate.skills['匠']);
       const pin = document.createElement('button');
       pin.type = 'button';
-      pin.textContent = 'この構成を比較基準にする';
+      pin.textContent = '次の検索結果とこの構成を比較する';
       pin.addEventListener('click', () => setBaseline(candidate));
 
       // ── 構成保存ボタン ──────────────────────────────────────────

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [v111]</title>
+<title>ワイルズ 装備シミュレーター [v112]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -113,7 +113,7 @@ thead { background: #e5eee7; }
 <script defer src="src/inventory-sync.js?v=4"></script>
 <script defer src="src/skill-categories.js?v=4"></script>
 <script defer src="src/skill-combo.js?v=2"></script>
-<script defer src="src/build-ui.js?v=42"></script>
+<script defer src="src/build-ui.js?v=43"></script>
 <script defer src="src/artia-weapons.js?v=2"></script>
 <script defer src="data/monster-details.js"></script>
 <script defer src="src/skill-list.js?v=2"></script>
@@ -123,11 +123,11 @@ thead { background: #e5eee7; }
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v111]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v112]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
-<a href="#build" data-page="search-view">装備検索</a>
-<a href="#hr-recommendation" data-page="recommend-view">進行度から探す</a>
-<a href="#weapon-table" data-page="compare-view">武器比較</a>
+<a href="#build" data-page="search-view">構成を探す</a>
+<a href="#hr-recommendation" data-page="recommend-view">属性別に探す</a>
+<a href="#weapon-table" data-page="compare-view">武器を比べる</a>
 <a href="#owned-jewels" data-page="owned-jewels">装飾品</a>
 <a href="#owned-charms" data-page="owned-charms">護石</a>
 <a href="#artia-view" data-page="artia-view">アーティア武器</a>
@@ -190,17 +190,27 @@ thead { background: #e5eee7; }
 <a href="#owned-jewels">所持品を管理</a>
 </div>
 <p id="selected-weapon-element" hidden></p>
+<div class="filters" style="align-items:flex-start">
+<div>
+<label>対戦相手 <select id="opponent"></select></label>
+<button id="opponent-add" type="button" style="margin-top:.3rem">相手を追加</button>
+<div id="opponents"></div>
+</div>
+<label>構成の優先順位 <select id="build-order">
+<option value="">装飾品の少なさ・基礎防御力</option>
+<option value="defense">基礎防御力を優先</option>
+<option value="offense-average">火力優先（相手全体の平均）</option>
+<option value="offense-min">火力優先（最も伸びにくい相手）</option>
+</select></label>
+</div>
 <details><summary>斬れ味のプレビュー</summary><div id="weapon-sharpness-preview" hidden>
 <label>斬れ味の比較 <select id="preview-handicraft">
 <option value="">武器の匠Lv</option><option value="1">匠 Lv1</option><option value="2">匠 Lv2</option><option value="3">匠 Lv3</option><option value="4">匠 Lv4</option><option value="5">匠 Lv5</option>
 </select></label>
 <div id="weapon-sharpness-chart"></div>
 </div></details>
-<details><summary>対戦相手と耐性優先</summary>
+<details><summary>詳細設定（試算条件・スロット補充）</summary>
 <div class="filters">
-<label>モンスター <select id="opponent"></select></label>
-<button id="opponent-add" type="button">相手を追加</button>
-<div id="opponents"></div>
 <label>攻撃タイプ <select id="hit-type"><option value="">武器種の既定値</option><option value="slash">斬撃</option><option value="blunt">打撃</option><option value="pierce">弾</option></select></label>
 <label>モーション値（%） <input id="motion-value" type="number" min="0" max="1000" step="any" value="100"></label>
 <label>属性補正（倍率） <input id="element-factor" type="number" min="0" max="10" step="any" value="1"></label>
@@ -210,20 +220,14 @@ thead { background: #e5eee7; }
 <label>研ぎ直すまでのヒット数 <input id="sharpness-hits" type="number" min="1" max="1000" value="40"></label>
 <label>1秒あたりのヒット数 <input id="sharpness-rate" type="number" min="0.1" max="20" step="any" value="1"></label>
 <label>会心の扱い <select id="hit-critical"><option value="average">会心率で平均</option><option value="normal">会心なし</option><option value="positive">プラス会心</option><option value="negative">マイナス会心</option></select></label>
-<label>構成の優先順位 <select id="build-order">
-<option value="">装飾品の少なさ・基礎防御力</option>
-<option value="defense">基礎防御力優先</option>
-<option value="offense-average">火力優先（相手全体の平均）</option>
-<option value="offense-min">火力優先（最も伸びにくい相手）</option>
-</select></label>
 <label class="toggle"><input id="fill-offense-slots" type="checkbox" checked> 空きスロットに火力系の珠を追加（手持ち）</label>
 <label class="toggle"><input id="suggest-defense" type="checkbox" checked> 空きスロットに汎用防御・耐性系の珠も追加（手持ち）</label>
 <label class="toggle"><input id="suggest-utility" type="checkbox" checked> 空きスロットに採取・ユーティリティ系の珠も追加（手持ち）</label>
 <label class="toggle"><input id="suggest-resist" type="checkbox" checked> 空きスロットに状況依存防御（耳栓・耐震・風圧耐性など）の珠も追加（手持ち）</label>
-<label class="toggle"><input id="exact-offense" type="checkbox"> 火力の最適解を検証</label>
+<label class="toggle"><input id="exact-offense" type="checkbox"> 火力の最適解を検証（遅い）</label>
 <label>優先する防具耐性 <select id="resistance-priority"></select></label>
 </div>
-<p>複数の相手を選んで相手ごとに狙う部位を選び、固定武器の1ヒットを試算できます。モーション値100%と属性補正1は入力の初期値です。弱点特効は肉質45以上を弱点とし、傷口のチェックは会心率の追加分に適用します。火力優先は相手ごとの物理＋属性の伸び率を使います。斬れ味を「研ぎ直すまでの平均」にすると、業物・達人芸・匠・剛刃研磨を試算します。匠は武器ごとの追加ゲージを使用し、剛刃研磨は研いだ直後から指定のペースで攻撃すると仮定します。耐性の指定は従来の並び順で優先されます。最適解の検証は火力優先で使えます。装飾品の組み合わせも探索し、上限に達した場合は暫定結果を表示します。</p>
+<p class="hint">複数の相手を選んで相手ごとに狙う部位を選び、固定武器の1ヒットを試算できます。モーション値100%と属性補正1は入力の初期値です。弱点特効は肉質45以上を弱点とし、傷口のチェックは会心率の追加分に適用します。火力優先は相手ごとの物理＋属性の伸び率を使います。斬れ味を「研ぎ直すまでの平均」にすると、業物・達人芸・匠・剛刃研磨を試算します。最適解の検証は火力優先で使えます。装飾品の組み合わせも探索し、上限に達した場合は暫定結果を表示します。</p>
 </details>
 <details><summary>防具を部位ごとに固定</summary><div id="armor-locks" class="filters"></div></details>
 <div class="filters search-actions"><button class="primary" type="submit">構成を検索</button><button id="recommend-fixed-weapon" type="button">この武器のおすすめ防具</button></div>
@@ -242,14 +246,14 @@ thead { background: #e5eee7; }
 <p id="build-status" role="status"></p>
 <div id="baseline-panel" hidden>
 <p id="baseline-name" role="status"></p>
-<button id="baseline-clear" type="button">比較基準を解除</button>
+<button id="baseline-clear" type="button">比較を解除</button>
 </div>
 <p id="baseline-status" role="status"></p>
 <details id="current-equipment">
-<summary>今の装備を比較基準に登録</summary>
+<summary>現在の装備を手動で登録して比較</summary>
 <form id="current-equipment-form">
 <div id="current-equipment-fields"></div>
-<p><button>今の装備を保存</button></p>
+<p><button>登録する</button></p>
 </form>
 </details>
 <div id="matchup-summary"></div>
@@ -346,18 +350,26 @@ thead { background: #e5eee7; }
 </section>
 <section id="weapon-matchup">
 <h2>武器込みの構成比較</h2>
-<p><a href="#build">装備検索の条件を確認</a></p>
-<p>同じ武器種を2〜3本選びます。対戦相手や防具などは装備検索で指定した条件を使います。</p>
-<div class="filters">
-<label class="skill-combo" style="position:relative">比較する武器
+<p class="hint">同じ武器種を2〜3本選び、対戦相手ごとに最適な構成と火力を比較します。</p>
+<div class="filters" style="align-items:flex-start">
+<div>
+<p style="margin:0 0 .3rem;font-size:.88rem;font-weight:bold">対戦相手</p>
+<p id="compare-opponent-info" style="margin:0 0 .3rem;font-size:.88rem" aria-live="polite">未設定</p>
+<a href="#build" data-page="search-view" style="font-size:.85rem">「構成を探す」で設定する</a>
+</div>
+<div>
+<label class="skill-combo" style="position:relative">比較する武器（2〜3本）
 <input id="compare-weapon-picker-input" class="skill-combo-input" type="text" autocomplete="off" placeholder="名前で検索...">
 <div id="compare-weapon-picker-listbox" class="skill-combo-listbox" hidden></div>
 <select id="compare-weapon-picker" hidden aria-hidden="true"></select>
 </label>
+<div style="margin-top:.4rem;display:flex;gap:.5rem;flex-wrap:wrap">
 <button id="compare-weapon-add" type="button">武器を追加</button>
-<div id="compare-weapon-list"></div>
+<div id="compare-weapon-list" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center"></div>
 </div>
-<p><button id="compare-weapons-run" type="button">相手別と連戦用の構成を比較</button></p>
+</div>
+</div>
+<p style="margin-top:.8rem"><button id="compare-weapons-run" type="button" class="primary">相手別と連戦用の構成を比較</button></p>
 <p id="compare-weapon-status" role="status"></p>
 <div id="compare-weapon-results"></div>
 </section>
