@@ -113,13 +113,15 @@ thead { background: #e5eee7; }
 <script defer src="src/inventory-sync.js?v=4"></script>
 <script defer src="src/skill-categories.js?v=4"></script>
 <script defer src="src/skill-combo.js?v=2"></script>
-<script defer src="src/build-ui.js?v=46"></script>
+<script defer src="src/build-ui.js?v=47"></script>
 <script defer src="src/artia-weapons.js?v=2"></script>
 <script defer src="data/monster-details.js"></script>
 <script defer src="src/skill-list.js?v=2"></script>
 <script defer src="src/monster-list.js?v=3"></script>
-<script defer src="src/navigation.js?v=2"></script>
+<script defer src="src/navigation.js?v=3"></script>
 <script defer src="src/weapon-recipes.js"></script>
+<script defer src="data/armor-upgrade.js?v=1"></script>
+<script defer src="src/upgrade-calc.js?v=1"></script>
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
@@ -134,6 +136,7 @@ thead { background: #e5eee7; }
 <a href="#saved-builds" data-page="saved-builds-view">保存した構成</a>
 <a href="#skill-list" data-page="skill-list-view">スキル一覧</a>
 <a href="#monster-list" data-page="monster-list-view">モンスター</a>
+<a href="#upgrade-calc" data-page="upgrade-calc-view">鎧玉強化</a>
 </nav></div></header>
 <main class="wrap">
 <section id="progress">
@@ -537,6 +540,13 @@ thead { background: #e5eee7; }
 <p class="hint">火力系・防御系・採取系などカテゴリ別にスキルと効果を確認できます。スキル名をクリックすると詳細ダイアログが開きます。</p>
 </section>
 <div id="skill-list-content"></div>
+</div>
+<div id="upgrade-calc-view" data-view hidden>
+<section id="upgrade-calc">
+<h2>鎧玉計算機</h2>
+<p class="hint">防具と現在の強化状態、鎧玉の所持数を入力すると、最大強化に必要な鎧玉と不足ptを計算できます。保存した構成から防具を読み込むこともできます。</p>
+<div id="upgrade-calc-container"></div>
+</section>
 </div>
 </main>
 <dialog id="skill-detail" aria-labelledby="skill-detail-title">

@@ -693,7 +693,7 @@
       const rank = ranks.findLast(item => item.pieces <= count);
       if (rank) totals.set(name, rank.level);
     }
-    const upgradeBonus = {1:6, 2:8, 3:10, 4:12, 5:14, 6:18, 7:24, 8:30};
+    const upgradeBonus = {1:4, 2:5, 3:6, 4:7, 5:8, 6:12, 7:16, 8:18};
     return {
       weapon: {id: weapon.id, name: weapon.name},
       charm: charm ? {id: charm.id, name: charm.name, skills: charm.skills, slots: charm.slots || []} : null,
@@ -1115,10 +1115,29 @@
       else status.textContent += ' マイナス耐性を避ける条件に合う5部位がそろわないため制約なし。';
     }
 
-    for (const [index, build] of builds.entries()) {
+    // Group builds by armor piece IDs - fold decoration variants under the same armor set
+    const buildGroups = [];
+    {
+      const seen = new Map();
+      for (const build of builds) {
+        const key = build.pieces.map(p => p.id).join(',');
+        if (seen.has(key)) {
+          seen.get(key).alts.push(build);
+        } else {
+          const group = {main: build, alts: []};
+          seen.set(key, group);
+          buildGroups.push(group);
+        }
+      }
+    }
+    if (builds.length !== buildGroups.length) {
+      status.textContent += ` （防具パターン ${buildGroups.length}種・装飾品パターン込み ${builds.length}件）`;
+    }
+
+    for (const [groupIdx, {main: build, alts}] of buildGroups.entries()) {
       const {charm} = build;
       const article = document.createElement('article');
-      line(article, 'h3', `候補 ${index + 1}`);
+      line(article, 'h3', `候補 ${groupIdx + 1}`);
 
       // Fill logic first so metrics can reflect before→after deltas
       // suggest-defense → cat2(汎用防御)+cat3(耐性系), suggest-utility → cat4(採取), suggest-resist → cat5(状況依存防御)
@@ -1134,7 +1153,7 @@
 
       // Compute effective stats (base values + skill bonuses) for before/after fill comparison
       // Max defense gain per piece by rarity after full 鎧玉 upgrades (approximate)
-      const UPGRADE_BONUS_BY_RARITY = {1:6, 2:8, 3:10, 4:12, 5:14, 6:18, 7:24, 8:30};
+      const UPGRADE_BONUS_BY_RARITY = {1:4, 2:5, 3:6, 4:7, 5:8, 6:12, 7:16, 8:18};
       const DEF_BONUS = [0, 5, 10, 15, 20, 25, 35, 50];
       const ELEM_RESIST_SKILLS = {fire:'火耐性', water:'水耐性', thunder:'雷耐性', ice:'氷耐性', dragon:'龍耐性'};
       const ELEM_LABEL = {fire:'火', water:'水', thunder:'雷', ice:'氷', dragon:'龍'};
@@ -1163,10 +1182,18 @@
       const defChanged = statsAfter.effectiveDefense !== statsBefore.effectiveDefense;
       const maxDefenseAfterUpgrade = build.pieces.reduce((sum, p) =>
         sum + p.defense + (UPGRADE_BONUS_BY_RARITY[p.rarity] || 0), 0);
+      const LB_BONUS = {7: 10, 8: 12};
+      const isLimitBreak = byId('limit-break')?.checked;
+      const maxDefenseAfterLB = isLimitBreak
+        ? build.pieces.reduce((sum, p) => sum + p.defense + (UPGRADE_BONUS_BY_RARITY[p.rarity] || 0) + (LB_BONUS[p.rarity] || 0), 0)
+        : null;
       const defLabel = defChanged
         ? `防御力　${statsBefore.effectiveDefense} → ${statsAfter.effectiveDefense}（基礎 ${build.defense}）`
         : `基礎防御力　${build.defense}`;
-      line(metrics, 'p', `${defLabel}　／　強化後最大 ${maxDefenseAfterUpgrade}（推定）`);
+      const defUpgradeStr = maxDefenseAfterLB
+        ? `基礎 ${build.defense} → 強化後 ${maxDefenseAfterUpgrade} → 限界突破後 ${maxDefenseAfterLB}（推定）`
+        : `基礎 ${build.defense} → 強化後最大 ${maxDefenseAfterUpgrade}（推定）`;
+      line(metrics, 'p', defChanged ? `${defLabel}　／　${defUpgradeStr}` : defUpgradeStr);
       if (wantsOffense) {
         const gain = (build.offenseScore * 100).toFixed(1);
         line(metrics, 'p', `物理＋属性伸び率（${order === 'offense-min' ? '最小' : '平均'}） ${gain}%`);
@@ -1309,6 +1336,27 @@
           armorRecDetails.append(p);
         }
         if (armorRecDetails.children.length > 1) article.append(armorRecDetails);
+      }
+      if (alts.length) {
+        const details = document.createElement('details');
+        details.style.cssText = 'margin:.6rem 0;font-size:.88rem';
+        const summary = document.createElement('summary');
+        summary.textContent = `装飾品パターン 他${alts.length}通り`;
+        details.append(summary);
+        for (const alt of alts) {
+          const altCounts = new Map();
+          for (const {jewel} of alt.decorations) altCounts.set(jewel.id, (altCounts.get(jewel.id) || 0) + 1);
+          const altDecoText = [...altCounts].map(([id, count]) => {
+            const j = jewels.find(j => j.id === id);
+            const missing = Math.max(0, count - owned(j));
+            return `${j.name}×${count}${missing ? `（不足${missing}）` : ''}`;
+          }).join('、');
+          const p = document.createElement('p');
+          p.style.margin = '.3rem 0';
+          p.textContent = `装飾品: ${altDecoText || 'なし'}`;
+          details.append(p);
+        }
+        article.append(details);
       }
       article.append(hitPreview, pin, saveRow, comparison);
       output.append(article);
