@@ -538,6 +538,9 @@ function restoreView(state) {
 }
 
 $('source').textContent = `データ取得日 ${date}`;
+const versionScript = document.querySelector('script[src*="lookup.js"]');
+const versionMatch = versionScript?.src.match(/[?&]v=(\d+)/);
+if (versionMatch) $('app-version').textContent = `v${versionMatch[1]}`;
 restoreView(history.state?.wildsNotebook);
 saveView();
 window.addEventListener('popstate', event => restoreView(event.state?.wildsNotebook));
