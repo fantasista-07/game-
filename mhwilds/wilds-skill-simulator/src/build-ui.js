@@ -51,7 +51,7 @@
       reSearchBtn.type = 'button';
       reSearchBtn.textContent = '再検索';
       reSearchBtn.style.cssText = 'font-size:.75rem;padding:.12rem .45rem;border:1px solid #19362e;color:#19362e;background:white;border-radius:.3rem;cursor:pointer';
-      reSearchBtn.addEventListener('click', () => loadSkillsIntoForm(saved.skills));
+      reSearchBtn.addEventListener('click', () => reSearchFromBuild(saved));
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.textContent = '削除';
@@ -160,29 +160,61 @@
       if (levelInput.valueAsNumber > Number(levelInput.max)) levelInput.value = levelInput.max;
     });
     if (window.mountSkillCombo) skillCombos[skillId] = window.mountSkillCombo(skillSelect);
-    byId('add-skill-btn').before(skillLabel, levelLabel);
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.textContent = '×';
+    deleteBtn.title = 'このスキル条件を削除';
+    deleteBtn.style.cssText = 'font-size:.85rem;padding:.18rem .45rem;border:1px solid #aab;border-radius:.3rem;background:white;cursor:pointer;color:#555;align-self:center';
+    deleteBtn.addEventListener('click', () => { skillLabel.remove(); levelLabel.remove(); deleteBtn.remove(); });
+    byId('add-skill-btn').before(skillLabel, levelLabel, deleteBtn);
   }
 
-  function loadSkillsIntoForm(skillsObj) {
-    const topSkills = Object.entries(skillsObj || {})
-      .filter(([, lv]) => lv > 0)
-      .sort(([, a], [, b]) => b - a)
-      .slice(0, 5);
-    for (let i = 1; i <= skillCount; i++) {
-      const sel = byId(`skill-${i}`);
-      if (sel) { sel.value = ''; skillCombos[`skill-${i}`]?.refresh(); }
-      const lv = byId(`level-${i}`);
-      if (lv) lv.value = '1';
+  function reSearchFromBuild(saved) {
+    const sc = saved.searchConditions;
+    if (sc) {
+      const setField = (id, value) => {
+        const input = byId(id);
+        if (!input) return;
+        if (input.type === 'checkbox') input.checked = value === true;
+        else if (input.tagName === 'SELECT' && ![...input.options].some(o => o.value === value)) input.selectedIndex = 0;
+        else input.value = value ?? input.defaultValue;
+      };
+      for (const id of ['hr', 'kind', 'query', 'confirmed', 'show-all-weapons']) setField(id, sc[id]);
+      byId('kind').dispatchEvent(new Event('change'));
+      for (const id of ['build-weapon', 'armor-rank', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
+        'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order',
+        'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense', 'limit-break', 'suggest-resist']) setField(id, sc[id]);
+      byId('build-weapon').dispatchEvent(new Event('change'));
+      const targetCount = Number(sc['skill-count']) || 3;
+      while (skillCount < targetCount) { skillCount++; addSkillRow(skillCount); }
+      for (let index = 1; index <= skillCount; index++) {
+        if (!byId(`skill-${index}`)) continue;
+        setField(`skill-${index}`, sc[`skill-${index}`]);
+        byId(`skill-${index}`).dispatchEvent(new Event('change'));
+        skillCombos[`skill-${index}`]?.refresh();
+        setField(`level-${index}`, sc[`level-${index}`]);
+      }
+    } else {
+      // Fallback for builds saved before searchConditions was added
+      const topSkills = Object.entries(saved.skills || {})
+        .filter(([, lv]) => lv > 0).sort(([, a], [, b]) => b - a).slice(0, 5);
+      for (let i = 1; i <= skillCount; i++) {
+        const sel = byId(`skill-${i}`);
+        if (sel) { sel.value = ''; skillCombos[`skill-${i}`]?.refresh(); }
+        const lv = byId(`level-${i}`);
+        if (lv) lv.value = '1';
+      }
+      topSkills.forEach(([name, level], i) => {
+        const index = i + 1;
+        if (index > skillCount) { skillCount++; addSkillRow(skillCount); }
+        const sel = byId(`skill-${index}`);
+        if (sel) { sel.value = name; skillCombos[`skill-${index}`]?.refresh(); sel.dispatchEvent(new Event('change')); }
+        const lv = byId(`level-${index}`);
+        if (lv) lv.value = String(level);
+      });
     }
-    topSkills.forEach(([name, level], i) => {
-      const index = i + 1;
-      if (index > skillCount) { skillCount++; addSkillRow(skillCount); }
-      const sel = byId(`skill-${index}`);
-      if (sel) { sel.value = name; skillCombos[`skill-${index}`]?.refresh(); sel.dispatchEvent(new Event('change')); }
-      const lv = byId(`level-${index}`);
-      if (lv) lv.value = String(level);
-    });
     byId('build-results').replaceChildren();
+    byId('build-status').textContent = `「${saved.name}」の検索条件を読み込みました。`;
     byId('build')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -638,6 +670,21 @@
     'skill-1', 'level-1', 'skill-2', 'level-2', 'skill-3', 'level-3', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
     'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order',
     'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense', 'limit-break', 'suggest-resist'];
+  function captureSearchConditions() {
+    const fields = Object.fromEntries(presetFields.map(id => {
+      const input = byId(id);
+      return [id, input?.type === 'checkbox' ? input.checked : (input?.value ?? '')];
+    }));
+    for (let i = 4; i <= skillCount; i++) {
+      const skillEl = byId(`skill-${i}`);
+      const levelEl = byId(`level-${i}`);
+      if (skillEl) fields[`skill-${i}`] = skillEl.value;
+      if (levelEl) fields[`level-${i}`] = levelEl.value;
+    }
+    fields['skill-count'] = skillCount;
+    return fields;
+  }
+
   const presetStatus = byId('preset-status');
   const presetList = byId('preset-list');
   let presets = [];
@@ -1364,7 +1411,8 @@
           id: `sb_${Date.now()}_${Math.random().toString(36).slice(2)}`,
           name, savedAt: new Date().toISOString(),
           weapon: candidate.weapon, parts: candidate.parts, charm: candidate.charm,
-          skills: candidate.skills, defense: candidate.defense, decorations,
+          skills: candidate.skills, defense: candidate.defense, maxDefense: candidate.maxDefense, decorations,
+          searchConditions: captureSearchConditions(),
         });
         persistSavedBuilds();
         showSavedBuilds();
