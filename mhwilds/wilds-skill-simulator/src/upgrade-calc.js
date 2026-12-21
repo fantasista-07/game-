@@ -63,6 +63,7 @@
 
     let selectedPieces = parts.map(() => null);
     let currentLevels = parts.map(() => 1);  // Lv1 = crafted, unupgraded
+    let investedPts = parts.map(() => 0);    // pts already invested toward next level
     let sphereStock = upg().spheres.map(() => 0);
     let useLB = false;
 
@@ -106,12 +107,16 @@
         const ml = useLB ? lbMax(piece) : normalMax(piece);
         const curDef = defAtLevel(piece, lv);
         const maxDef = defAtLevel(piece, ml);
-        const needed = ptsBetween(piece, lv, ml);
+        const needed = Math.max(0, ptsBetween(piece, lv, ml) - (investedPts[i] || 0));
         totalCurDef += curDef;
         totalMaxDef += maxDef;
         totalNeededPts += needed;
+        const inv = investedPts[i] || 0;
+        const neededDisplay = inv > 0
+          ? `${needed.toLocaleString('ja-JP')}（▲${inv.toLocaleString('ja-JP')}投入済）`
+          : needed.toLocaleString('ja-JP');
         const tr = document.createElement('tr');
-        for (const val of [partNames[i], piece.name, `Lv${lv}`, curDef, `Lv${ml}`, maxDef, needed.toLocaleString('ja-JP')]) {
+        for (const val of [partNames[i], piece.name, `Lv${lv}`, curDef, `Lv${ml}`, maxDef, neededDisplay]) {
           const td = document.createElement('td');
           td.style.cssText = 'padding:.3rem .5rem;border-bottom:1px solid #eee';
           td.textContent = val;
@@ -151,7 +156,7 @@
         selectedPieces.forEach((piece, i) => {
           if (!piece) return;
           const ml = useLB ? lbMax(piece) : normalMax(piece);
-          const lv = levelsAchievable(piece, currentLevels[i], ml, perPiece);
+          const lv = levelsAchievable(piece, currentLevels[i], ml, perPiece + (investedPts[i] || 0));
           achievedLvText.push(`${partNames[i]}→Lv${lv}`);
           achievedDef += defAtLevel(piece, lv);
         });
@@ -215,10 +220,17 @@
         if (!piece) return;
         selectedPieces[i] = piece;
         currentLevels[i] = 1;
+        investedPts[i] = 0;
         const ps = byId(`upgrade-piece-${i}`);
         if (ps) ps.value = String(id);
         const ls = byId(`upgrade-level-${i}`);
         if (ls) { rebuildLevelOptions(ls, piece, 1); ls.disabled = false; }
+        const inv = byId(`upgrade-invested-${i}`);
+        if (inv) {
+          inv.value = '0';
+          inv.disabled = false;
+          inv.max = String(upg().byRarity[piece.rarity]?.ptsCost[0] || 0);
+        }
       });
       update();
     });
@@ -262,26 +274,59 @@
       noneLv.textContent = 'Lv1';
       lvSelect.append(noneLv);
 
+      const investedLabel = document.createElement('label');
+      investedLabel.style.cssText = 'display:flex;align-items:center;gap:.25rem;font-size:.85rem;color:#555';
+      const investedSpan = document.createElement('span');
+      investedSpan.textContent = '投入済みpt:';
+      const investedInput = document.createElement('input');
+      investedInput.id = `upgrade-invested-${i}`;
+      investedInput.type = 'number';
+      investedInput.min = '0';
+      investedInput.value = '0';
+      investedInput.style.cssText = 'width:5rem';
+      investedInput.disabled = true;
+      investedLabel.append(investedSpan, investedInput);
+
       pieceSelect.addEventListener('change', () => {
         const piece = armor().find(p => String(p.id) === pieceSelect.value) || null;
         selectedPieces[i] = piece;
         currentLevels[i] = 1;
+        investedPts[i] = 0;
+        investedInput.value = '0';
         if (piece) {
           rebuildLevelOptions(lvSelect, piece, 1);
           lvSelect.disabled = false;
+          investedInput.disabled = false;
+          const nextCost = upg().byRarity[piece.rarity]?.ptsCost[0] || 0;
+          investedInput.max = String(nextCost);
         } else {
           lvSelect.replaceChildren(noneLv);
           lvSelect.disabled = true;
+          investedInput.disabled = true;
+          investedInput.max = '';
         }
         update();
       });
 
       lvSelect.addEventListener('change', () => {
         currentLevels[i] = Number(lvSelect.value);
+        investedPts[i] = 0;
+        investedInput.value = '0';
+        const piece = selectedPieces[i];
+        if (piece) {
+          const lv = currentLevels[i];
+          const nextCost = upg().byRarity[piece.rarity]?.ptsCost[lv - 1] || 0;
+          investedInput.max = String(nextCost);
+        }
         update();
       });
 
-      row.append(lbl, pieceSelect, lvSelect);
+      investedInput.addEventListener('input', () => {
+        investedPts[i] = Math.max(0, Number(investedInput.value) || 0);
+        update();
+      });
+
+      row.append(lbl, pieceSelect, lvSelect, investedLabel);
       pieceSection.append(row);
     });
     container.append(pieceSection);

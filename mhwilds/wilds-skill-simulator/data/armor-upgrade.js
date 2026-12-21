@@ -3,7 +3,7 @@
 // Sphere point values: confirmed from game screenshot
 // Level costs and max levels: verified against online sources (gamewith.jp, game8.jp, fextralife)
 // Defense formula (all rarities): base + (currentLv - 1) * 2  (starts at Lv1)
-// Note: R6 normal total shows 52,190 on GameWith vs 52,200 from level-by-level calc; using 52,200
+// R6 cost table confirmed correct (52,200pt) by game screenshots: Lv4→5=2000pt, Lv7→8=5000pt verified
 window.wildsArmorUpgrade = {
   spheres: [
     {name: '鎧玉',   pts: 10},
