@@ -86,29 +86,65 @@
       detail.hidden = true;
       detail.style.cssText = 'margin-top:.5rem;font-size:.83rem;border-top:1px solid #ddeadf;padding-top:.5rem;display:grid;gap:.2rem';
 
-      const addDetailRow = (label, value) => {
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex;gap:.5rem';
-        const lbl = document.createElement('span');
-        lbl.style.cssText = 'min-width:3.2rem;color:#888;flex-shrink:0;text-align:right';
-        lbl.textContent = label;
-        const val = document.createElement('span');
-        val.style.cssText = 'color:#222;word-break:break-all';
-        val.textContent = value;
-        row.append(lbl, val);
-        detail.append(row);
-      };
-
-      if (saved.weapon?.name) addDetailRow('武器', saved.weapon.name);
-      for (const [i, part] of (saved.parts || []).entries()) {
-        if (part?.name) addDetailRow(pNames[i], part.name);
+      // 部位別スロット表（slotDecos があれば使用、旧データはフォールバック）
+      const slotRows = [
+        {part: '武器',  name: saved.weapon?.name || '—', slots: (saved.weapon?.slots || []).map(s => ({kind: 'weapon', size: s}))},
+        ...(saved.parts || []).map((p, i) => ({
+          part: pNames[i], name: p?.name || '—', slots: (p?.slots || []).map(s => ({kind: 'armor', size: s})),
+        })),
+        {part: '護石', name: saved.charm?.name || 'なし', slots: (saved.charm?.slots || []).map(([kind, size]) => ({kind, size}))},
+      ];
+      const allSlots = slotRows.flatMap(r => r.slots);
+      if (saved.slotDecos) {
+        for (const {name: jName, kind, size} of saved.slotDecos) {
+          const slot = allSlots.find(s => !s.jewel && s.kind === kind && s.size === size);
+          if (slot) slot.jewel = jName;
+        }
       }
-      addDetailRow('護石', saved.charm?.name || 'なし');
-      const decorItems = (saved.decorations || []).filter(d => d.count > 0)
-        .map(({name, count}) => count > 1 ? `${name}×${count}` : name);
-      addDetailRow('装飾品', decorItems.length ? decorItems.join('、') : 'なし');
+      const tbl = document.createElement('table');
+      tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:.82rem';
+      for (const {part, name, slots} of slotRows) {
+        const tr = tbl.insertRow();
+        tr.style.borderBottom = '1px solid #eef2ee';
+        const th = document.createElement('td');
+        th.style.cssText = 'padding:.25rem .4rem;color:#888;white-space:nowrap;width:2.8rem;vertical-align:top';
+        th.textContent = part;
+        const nameTd = document.createElement('td');
+        nameTd.style.cssText = 'padding:.25rem .4rem;color:#222;vertical-align:top;min-width:8rem';
+        nameTd.textContent = name;
+        const slotTd = document.createElement('td');
+        slotTd.style.cssText = 'padding:.25rem .4rem;vertical-align:top';
+        tr.append(th, nameTd, slotTd);
+        if (!slots.length) {
+          slotTd.textContent = part === '護石' && !saved.charm ? '—' : 'スロットなし';
+          slotTd.style.color = '#bbb';
+        } else {
+          for (const slot of slots) {
+            const badge = document.createElement('span');
+            const filled = !!slot.jewel;
+            badge.style.cssText = `display:inline-block;margin:.1rem .15rem .1rem 0;padding:.1rem .4rem;border-radius:.3rem;font-size:.8rem;white-space:nowrap;${filled ? 'background:#d6ead8;border:1px solid #a4c9a8;color:#1a4a1e' : 'background:#f5f5f5;border:1px solid #ddd;color:#aaa'}`;
+            badge.textContent = filled ? `Lv${slot.size} ${slot.jewel}` : (saved.slotDecos ? `Lv${slot.size} 空き` : `Lv${slot.size}`);
+            slotTd.append(badge);
+          }
+        }
+      }
+      detail.append(tbl);
+      if (!saved.slotDecos) {
+        // 旧データ: 装飾品フラットリスト表示
+        const decorItems = (saved.decorations || []).filter(d => d.count > 0)
+          .map(({name, count}) => count > 1 ? `${name}×${count}` : name);
+        const p = document.createElement('p');
+        p.style.cssText = 'font-size:.82rem;color:#666;margin:.3rem 0 0';
+        p.textContent = `装飾品: ${decorItems.length ? decorItems.join('、') : 'なし'}`;
+        detail.append(p);
+      }
       const allSkillsText = Object.entries(saved.skills || {}).map(([n, l]) => `${n} Lv${l}`).join('　');
-      if (allSkillsText) addDetailRow('スキル', allSkillsText);
+      if (allSkillsText) {
+        const p = document.createElement('p');
+        p.style.cssText = 'font-size:.82rem;color:#444;margin:.3rem 0 0';
+        p.textContent = `スキル: ${allSkillsText}`;
+        detail.append(p);
+      }
 
       toggleBtn.addEventListener('click', () => {
         detail.hidden = !detail.hidden;
@@ -1473,11 +1509,17 @@
         const decorations = [...counts].map(([id, count]) => ({
           id, name: jewels.find(j => j.id === id)?.name || '', count,
         }));
+        const slotDecos = displayBuild.decorations.map(d => ({
+          id: d.jewel.id, name: d.jewel.name, kind: d.kind, size: d.size,
+        }));
         savedBuildsData.push({
           id: `sb_${Date.now()}_${Math.random().toString(36).slice(2)}`,
           name, savedAt: new Date().toISOString(),
-          weapon: candidate.weapon, parts: candidate.parts, charm: candidate.charm,
-          skills: candidate.skills, defense: candidate.defense, maxDefense: candidate.maxDefense, decorations,
+          weapon: {id: weapon.id, name: weapon.name, slots: weapon.slots || []},
+          parts: displayBuild.pieces.map(({id, name, slots, skills}) => ({id, name, slots: slots || [], skills: skills || []})),
+          charm: candidate.charm,
+          skills: candidate.skills, defense: candidate.defense, maxDefense: candidate.maxDefense,
+          decorations, slotDecos,
           searchConditions: captureSearchConditions(),
         });
         persistSavedBuilds();
