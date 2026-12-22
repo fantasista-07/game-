@@ -242,8 +242,57 @@
     deleteBtn.textContent = '×';
     deleteBtn.title = 'このスキル条件を削除';
     deleteBtn.style.cssText = 'font-size:.85rem;padding:.18rem .45rem;border:1px solid #aab;border-radius:.3rem;background:white;cursor:pointer;color:#555;align-self:center';
-    deleteBtn.addEventListener('click', () => { skillLabel.remove(); levelLabel.remove(); deleteBtn.remove(); });
+    deleteBtn.addEventListener('click', () => {
+      const deletedIdx = parseInt(skillSelect.id.replace('skill-', ''));
+      skillLabel.remove(); levelLabel.remove(); deleteBtn.remove();
+      // Shift remaining dynamic rows down by one
+      for (let old = deletedIdx + 1; old <= skillCount; old++) {
+        const neo = old - 1;
+        const sel = byId(`skill-${old}`);
+        const inp = byId(`level-${old}`);
+        if (!sel) continue;
+        for (const node of sel.parentElement.childNodes) {
+          if (node.nodeType === 3) {
+            node.textContent = node.textContent.replace(`追加スキル${old - 1} `, `追加スキル${neo - 1} `);
+            break;
+          }
+        }
+        sel.id = `skill-${neo}`;
+        if (inp) inp.id = `level-${neo}`;
+        if (skillCombos[`skill-${old}`]) {
+          skillCombos[`skill-${neo}`] = skillCombos[`skill-${old}`];
+          delete skillCombos[`skill-${old}`];
+        }
+      }
+      skillCount--;
+    });
     byId('add-skill-btn').before(skillLabel, levelLabel, deleteBtn);
+  }
+
+  function clearDynamicSkillRows() {
+    for (let i = skillCount; i >= 4; i--) {
+      const lbl1 = byId(`skill-${i}`)?.parentElement;
+      const lbl2 = byId(`level-${i}`)?.parentElement;
+      const btn = lbl2?.nextElementSibling;
+      lbl1?.remove(); lbl2?.remove();
+      if (btn?.tagName === 'BUTTON') btn.remove();
+      delete skillCombos[`skill-${i}`];
+    }
+    skillCount = 3;
+  }
+
+  function applyCompactSkillsToFields(fields) {
+    const skills = [];
+    for (let i = 1; i <= skillCount; i++) {
+      const v = byId(`skill-${i}`)?.value || '';
+      if (v) skills.push({skill: v, level: byId(`level-${i}`)?.value || '1'});
+    }
+    for (let i = 1; i <= 3; i++) { fields[`skill-${i}`] = ''; fields[`level-${i}`] = '1'; }
+    skills.forEach(({skill, level}, idx) => {
+      fields[`skill-${idx + 1}`] = skill;
+      fields[`level-${idx + 1}`] = level;
+    });
+    fields['skill-count'] = skills.length;
   }
 
   function reSearchFromBuild(saved) {
@@ -262,14 +311,28 @@
         'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order',
         'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense', 'limit-break', 'suggest-resist']) setField(id, sc[id]);
       byId('build-weapon').dispatchEvent(new Event('change'));
-      const targetCount = Number(sc['skill-count']) || 3;
-      while (skillCount < targetCount) { skillCount++; addSkillRow(skillCount); }
-      for (let index = 1; index <= skillCount; index++) {
-        if (!byId(`skill-${index}`)) continue;
-        setField(`skill-${index}`, sc[`skill-${index}`]);
-        byId(`skill-${index}`).dispatchEvent(new Event('change'));
-        skillCombos[`skill-${index}`]?.refresh();
-        setField(`level-${index}`, sc[`level-${index}`]);
+      const totalCount = Number(sc['skill-count']) || 3;
+      const filledSkills = [];
+      for (let i = 1; i <= totalCount; i++) {
+        const v = sc[`skill-${i}`] || '';
+        if (v) filledSkills.push({skill: v, level: sc[`level-${i}`] || '1'});
+      }
+      for (let i = 1; i <= 3; i++) {
+        const e = filledSkills[i - 1];
+        setField(`skill-${i}`, e?.skill || '');
+        byId(`skill-${i}`)?.dispatchEvent(new Event('change'));
+        skillCombos[`skill-${i}`]?.refresh();
+        setField(`level-${i}`, e?.level || '1');
+      }
+      clearDynamicSkillRows();
+      for (const {skill, level} of filledSkills.slice(3)) {
+        skillCount++;
+        addSkillRow(skillCount);
+        const sel = byId(`skill-${skillCount}`);
+        sel.value = skill;
+        sel.dispatchEvent(new Event('change'));
+        skillCombos[`skill-${skillCount}`]?.refresh();
+        byId(`level-${skillCount}`).value = level;
       }
     } else {
       // Fallback for builds saved before searchConditions was added
@@ -776,13 +839,7 @@
       const input = byId(id);
       return [id, input?.type === 'checkbox' ? input.checked : (input?.value ?? '')];
     }));
-    for (let i = 4; i <= skillCount; i++) {
-      const skillEl = byId(`skill-${i}`);
-      const levelEl = byId(`level-${i}`);
-      if (skillEl) fields[`skill-${i}`] = skillEl.value;
-      if (levelEl) fields[`level-${i}`] = levelEl.value;
-    }
-    fields['skill-count'] = skillCount;
+    applyCompactSkillsToFields(fields);
     return fields;
   }
 
@@ -826,13 +883,7 @@
       const input = byId(id);
       return [id, input.type === 'checkbox' ? input.checked : input.value];
     }));
-    for (let i = 4; i <= skillCount; i++) {
-      const skillEl = byId(`skill-${i}`);
-      const levelEl = byId(`level-${i}`);
-      if (skillEl) fields[`skill-${i}`] = skillEl.value;
-      if (levelEl) fields[`level-${i}`] = levelEl.value;
-    }
-    fields['skill-count'] = skillCount;
+    applyCompactSkillsToFields(fields);
     const id = overwrite ? current.id : (crypto.randomUUID?.() || String(Date.now()));
     const preset = {id, name, fields, opponents: [...matchups.chosen], opponentParts: Object.fromEntries(matchups.selectedParts), wounded: [...matchups.wounded], locks: Object.fromEntries(locks.map(([part, input]) => [part, input.value]))};
     const next = overwrite ? presets.map(item => item.id === id ? preset : item) : [...presets, preset];
@@ -875,14 +926,37 @@
       select.value = [...select.options].some(option => option.value === value) ? value : '';
       if (value && !select.value) missing.push(select.labels[0].textContent.trim());
     }
-    const targetCount = Number(preset.fields['skill-count']) || 3;
-    while (skillCount < targetCount) { skillCount++; addSkillRow(skillCount); }
-    for (let index = 1; index <= skillCount; index++) {
-      if (!byId(`skill-${index}`)) continue;
-      set(`skill-${index}`);
-      byId(`skill-${index}`).dispatchEvent(new Event('change'));
-      skillCombos[`skill-${index}`]?.refresh();
-      set(`level-${index}`);
+    const totalCount = Number(preset.fields['skill-count']) || 3;
+    const presetSkills = [];
+    for (let i = 1; i <= totalCount; i++) {
+      const v = preset.fields[`skill-${i}`] || '';
+      if (v) presetSkills.push({skill: v, level: preset.fields[`level-${i}`] || '1'});
+    }
+    for (let i = 1; i <= 3; i++) {
+      const e = presetSkills[i - 1];
+      const sel = byId(`skill-${i}`);
+      const inp = byId(`level-${i}`);
+      if (sel) {
+        const v = e?.skill || '';
+        const found = v && [...sel.options].some(o => o.value === v);
+        sel.value = found ? v : '';
+        if (v && !found) missing.push(v);
+        sel.dispatchEvent(new Event('change'));
+        skillCombos[`skill-${i}`]?.refresh();
+      }
+      if (inp) inp.value = e?.level || '1';
+    }
+    clearDynamicSkillRows();
+    for (const {skill, level} of presetSkills.slice(3)) {
+      skillCount++;
+      addSkillRow(skillCount);
+      const sel = byId(`skill-${skillCount}`);
+      const found = [...sel.options].some(o => o.value === skill);
+      sel.value = found ? skill : '';
+      if (!found) missing.push(skill);
+      sel.dispatchEvent(new Event('change'));
+      skillCombos[`skill-${skillCount}`]?.refresh();
+      byId(`level-${skillCount}`).value = level;
     }
     byId('preset-name').value = preset.name;
     byId('build-results').replaceChildren();
