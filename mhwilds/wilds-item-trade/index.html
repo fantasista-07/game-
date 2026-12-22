@@ -39,21 +39,26 @@ main > section, main > details { margin-bottom: 1.5rem; }
 .material-progress output[data-complete] { color: #1d6041; }
 .related-pages { display: flex; flex-wrap: wrap; gap: .45rem .75rem; }
 .related-pages a { color: inherit; }
+.food-check { display: flex; align-items: center; gap: .4rem; cursor: pointer; margin: .6rem 0; font-weight: normal; }
+.food-check input[type="checkbox"] { width: auto; padding: 0; accent-color: #1d6041; }
+article:has([data-food]:checked) { opacity: .55; }
+article:has([data-food]:checked) h4 { text-decoration: line-through; color: #6b7c6b; }
 </style>
 <script defer src="../wilds-material-notebook/data/catalog.js"></script>
 <script defer src="../wilds-material-notebook/data/rest-conditions.js?v=18"></script>
-<script defer src="trade.js?v=3"></script>
+<script defer src="trade.js?v=4"></script>
 </head>
 <body>
 <header><div class="wrap">
 <a href="../wilds-weapon-guide/">ワイルズ攻略</a>
-<h1>もちもの交換</h1>
+<h1>もちもの交換 <small id="page-version" style="font-size:.5em;opacity:.6;font-weight:normal;letter-spacing:.05em"></small></h1>
 
 <nav class="related-pages" aria-label="攻略手帳"><a href="../wilds-material-notebook/">TOP</a><a href="../wilds-material-notebook/cooking.html">焚き火料理レシピ</a><a href="../wilds-material-notebook/guides/materials.html">ワイルズ 素材集め・環境ガイド</a></nav>
 </div></header>
 <main class="wrap">
 <nav class="jump" aria-label="ページ内メニュー">
 <a href="#featured">採取装備・おすすめ交換</a>
+<a href="#food-ingredients">食事の食材</a>
 <a href="#trade-list">全交換を検索</a>
 <a href="#spawn-summary">特産品の出現情報</a>
 <a href="#rotation">交換リストの更新</a>
@@ -141,6 +146,114 @@ main > section, main > details { margin-bottom: 1.5rem; }
 <a href="?item=241&amp;direction=give#trade-list">ジェネシスオパールの交換先を見る</a>
 </article>
 </div>
+<h3 id="food-ingredients">食事の食材</h3>
+<p>もちもの交換で確保できる追加食材と仕上げ食材です。確保済みにチェックするとこのブラウザーに保存されます。</p>
+<div class="featured-grid">
+<article>
+<h4><a href="../wilds-material-notebook/?item=186">濃厚クナファチーズ</a></h4>
+<p>追加食材 — <strong>防御術【大】</strong>。確率で被ダメージを軽減。</p>
+<label class="food-check"><input type="checkbox" data-food="186"> 確保済み</label>
+<ul>
+<li>キラマに<a href="../wilds-material-notebook/?item=205">ドスヘダテアロエ</a>×1で×2</li>
+<li>キラマに<a href="../wilds-material-notebook/?item=210">轟天蒼雷晶</a>×1で×1</li>
+</ul>
+<small>節約するなら<a href="?item=185&amp;direction=receive#trade-list">クナファチーズ</a>（防御術【小】）。</small>
+<a href="?item=186&amp;direction=receive#trade-list">交換ルートを見る</a>
+</article>
+<article>
+<h4><a href="../wilds-material-notebook/?item=192">フワンフワン卵</a></h4>
+<p>追加食材 — <strong>ムラ気術【大】</strong>。一定時間、攻撃力が上がることがある。</p>
+<label class="food-check"><input type="checkbox" data-food="192"> 確保済み</label>
+<ul>
+<li>セッカに<a href="../wilds-material-notebook/?item=242">冬竜夏草</a>×1で×2</li>
+</ul>
+<a href="?item=192&amp;direction=receive#trade-list">交換ルートを見る</a>
+</article>
+<article>
+<h4><a href="../wilds-material-notebook/?item=194">シルドニンニク・特秀</a></h4>
+<p>追加食材 — <strong>ド根性【大】</strong>。条件を満たすと致死ダメージを一度耐え回復。</p>
+<label class="food-check"><input type="checkbox" data-food="194"> 確保済み</label>
+<ul>
+<li>レンに<a href="../wilds-material-notebook/?item=241">ジェネシスオパール</a>×1で×2</li>
+</ul>
+<small>節約するなら<a href="?item=193&amp;direction=receive#trade-list">シルドニンニク</a>（ド根性【小】）。</small>
+<a href="?item=194&amp;direction=receive#trade-list">交換ルートを見る</a>
+</article>
+<article>
+<h4><a href="../wilds-material-notebook/?item=190">ドスマッドシュリンプ</a></h4>
+<p>追加食材 — <strong>回避術【大】</strong>。回避性能がLv3分上がる。</p>
+<label class="food-check"><input type="checkbox" data-food="190"> 確保済み</label>
+<ul>
+<li>ヤブランに<a href="../wilds-material-notebook/?item=232">暦年の大リュウヌ玉</a>×1で×2</li>
+</ul>
+<a href="?item=190&amp;direction=receive#trade-list">交換ルートを見る</a>
+</article>
+<article>
+<h4><a href="../wilds-material-notebook/?item=188">ゴチソウダケ</a></h4>
+<p>追加食材 — <strong>体術【大】</strong>。回避などのスタミナ消費を抑える（Lv3分）。</p>
+<label class="food-check"><input type="checkbox" data-food="188"> 確保済み</label>
+<ul>
+<li>メキキマシュに<a href="../wilds-material-notebook/?item=213">悠久の大緋琥珀</a>×1で×1</li>
+</ul>
+<a href="?item=188&amp;direction=receive#trade-list">交換ルートを見る</a>
+</article>
+<article>
+<h4><a href="../wilds-material-notebook/?item=196">イーストハニー</a></h4>
+<p>仕上げ食材 — <strong>医療術</strong>。体力の回復量が増える。複数のレシピで使用。</p>
+<label class="food-check"><input type="checkbox" data-food="196"> 確保済み</label>
+<ul>
+<li>レンに<a href="../wilds-material-notebook/?item=240">化石の美色オパール</a>×3で×3</li>
+</ul>
+<a href="?item=196&amp;direction=receive#trade-list">交換ルートを見る</a>
+</article>
+<article>
+<h4><a href="../wilds-material-notebook/?item=199">ワイルドシードオイル</a></h4>
+<p>仕上げ食材 — <strong>特殊攻撃術</strong>。状態異常攻撃を強化。</p>
+<label class="food-check"><input type="checkbox" data-food="199"> 確保済み</label>
+<ul>
+<li>ヤブランに<a href="../wilds-material-notebook/?item=231">リュウヌ玉石</a>×1で×3</li>
+</ul>
+<a href="?item=199&amp;direction=receive#trade-list">交換ルートを見る</a>
+</article>
+<article>
+<h4><a href="../wilds-material-notebook/?item=197">モンスターチリ</a></h4>
+<p>仕上げ食材 — <strong>火照り術</strong>。暑さ・寒さの影響を防ぎ、対象エリアで防御力が上がる。</p>
+<label class="food-check"><input type="checkbox" data-food="197"> 確保済み</label>
+<ul>
+<li>キラマに<a href="../wilds-material-notebook/?item=207">上質な沙胡椒の実</a>×1で×3</li>
+<li>アイダに<a href="../wilds-material-notebook/?item=235">ロイヤルツボボヤ</a>×1で×6</li>
+</ul>
+<a href="?item=197&amp;direction=receive#trade-list">交換ルートを見る</a>
+</article>
+<article>
+<h4><a href="../wilds-material-notebook/?item=195">ワイルドハーブ</a></h4>
+<p>仕上げ食材 — <strong>免疫術</strong>。対象の状態異常の持続時間を短縮。</p>
+<label class="food-check"><input type="checkbox" data-food="195"> 確保済み</label>
+<ul>
+<li>メキキマシュに<a href="../wilds-material-notebook/?item=214">女王華の蠱惑粉</a>×1で×3</li>
+</ul>
+<a href="?item=195&amp;direction=receive#trade-list">交換ルートを見る</a>
+</article>
+<article>
+<h4><a href="../wilds-material-notebook/?item=198">ジュエルカラスミ</a></h4>
+<p>仕上げ食材 — <strong>水心術</strong>。濡れている間、攻撃力が上がる。</p>
+<label class="food-check"><input type="checkbox" data-food="198"> 確保済み</label>
+<ul>
+<li>メキキマシュに<a href="../wilds-material-notebook/?item=214">女王華の蠱惑粉</a>×1で×3</li>
+</ul>
+<a href="?item=198&amp;direction=receive#trade-list">交換ルートを見る</a>
+</article>
+<article>
+<h4><a href="../wilds-material-notebook/?item=200">トリュフ・ド・コンガ</a></h4>
+<p>仕上げ食材 — <strong>採取術</strong>。鉱脈・骨塚などで取得数が増えることがある。</p>
+<label class="food-check"><input type="checkbox" data-food="200"> 確保済み</label>
+<ul>
+<li>ルロウに<a href="../wilds-material-notebook/?item=237">グラングラスウィード</a>×1で×3</li>
+</ul>
+<a href="?item=200&amp;direction=receive#trade-list">交換ルートを見る</a>
+</article>
+</div>
+<p><a href="../wilds-material-notebook/cooking.html">焚き火料理レシピで食材と効果を確認する</a></p>
 </section>
 <p><a href="#spawn-summary">特産品と環境サマリーの対応表を見る</a></p>
 <section aria-labelledby="trade-list">

@@ -1,5 +1,9 @@
 'use strict';
 
+const versionScript = document.querySelector('script[src*="trade.js"]');
+const versionMatch = versionScript?.src.match(/[?&]v=(\d+)/);
+if (versionMatch) document.getElementById('page-version').textContent = `v${versionMatch[1]}`;
+
 for (const tracker of document.querySelectorAll('[data-material][data-required]')) {
     const input = tracker.querySelector('input');
     const status = tracker.querySelector('output');
@@ -125,3 +129,14 @@ function filterSpawnRows() {
 
 spawnQuery.addEventListener('input', filterSpawnRows);
 filterSpawnRows();
+
+for (const cb of document.querySelectorAll('[data-food]')) {
+    const key = `wilds.food.checked.${cb.dataset.food}`;
+    try { cb.checked = localStorage.getItem(key) === '1'; } catch {}
+    cb.addEventListener('change', () => {
+        try {
+            if (cb.checked) localStorage.setItem(key, '1');
+            else localStorage.removeItem(key);
+        } catch {}
+    });
+}
