@@ -1299,8 +1299,12 @@
     visibleComparisons = visibleComparisons.filter(([panel]) => panel.isConnected);
     visibleHitPreviews = [];
     matchups.showWeaponMatchups(weapon);
-    if (!weapon || !validLevels(requested)) {
-      status.textContent = '武器を選び、スキルを指定する場合は重複とLvを確認してください。';
+    if (!weapon) {
+      status.textContent = '「使用する武器」を選んでください（必須）。武器名を入力してリストから選択してください。';
+      return;
+    }
+    if (!validLevels(requested)) {
+      status.textContent = 'スキルの指定に問題があります。重複しているスキルやLvの上限を確認してください。';
       return;
     }
     if (!weaponAvailableForBuild(weapon)) {
@@ -1316,13 +1320,7 @@
       status.textContent = '指定したスキルのレベルを確認してください。';
       return;
     }
-    const selectedCharm = byId('charm').value;
-    const compare = selectedCharm === 'all';
-    const charms = compare ? [null, ...allCharms()] :
-      [allCharms().find(item => item.id === selectedCharm) || null];
-    const allowMissing = byId('allow-missing').checked;
-    const owned = jewel => inventory.jewels[jewel.id] || 0;
-    const stock = jewels.map(jewel => ({...jewel, count: owned(jewel)}));
+
     const order = byId('build-order').value;
     const wantsOffense = order.startsWith('offense-');
     const exact = byId('exact-offense').checked;
@@ -1336,6 +1334,16 @@
       status.textContent = '火力優先には、各相手で有効な肉質データと、0より大きな合計試算値が必要です。';
       return;
     }
+
+    status.textContent = '検索中…';
+    setTimeout(() => {
+    const selectedCharm = byId('charm').value;
+    const compare = selectedCharm === 'all';
+    const charms = compare ? [null, ...allCharms()] :
+      [allCharms().find(item => item.id === selectedCharm) || null];
+    const allowMissing = byId('allow-missing').checked;
+    const owned = jewel => inventory.jewels[jewel.id] || 0;
+    const stock = jewels.map(jewel => ({...jewel, count: owned(jewel)}));
     const fillOffense = byId('fill-offense-slots').checked;
     const offense = wantsOffense ? skills => {
       const gains = matchups.candidateHits(weapon, skills).map(hit => hit.totalAdjusted / hit.totalBase - 1);
@@ -1669,6 +1677,7 @@
       article.append(hitPreview, pin, saveRow, comparison);
       output.append(article);
     }
+    }, 0);
   });
 
   const compareIds = new Set();
