@@ -127,6 +127,9 @@ details.eq-group > summary::marker, details.eq-group > summary::-webkit-details-
 details.eq-group > summary::before { content: '▸ '; }
 details.eq-group[open] > summary::before { content: '▾ '; }
 .eq-desc { font-size: .82rem; color: var(--text); margin-top: .35rem; line-height: 1.45; }
+.eq-target { font-size: .88rem; font-weight: bold; color: var(--accent); margin: .2rem 0 0 .05rem; }
+.eq-filter-row { padding: .3rem 0 .4rem; }
+.eq-filter-input { width: 100%; box-sizing: border-box; padding: .32rem .6rem; font-size: .85rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface-2); color: var(--text); }
 mark.eq-reward-hl { background: rgba(192,57,43,.13); color: #b03a2a; border-radius: .2rem; padding: 0 .18rem; font-style: normal; }
 mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 .checklist-sync-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .5rem 0 .2rem; border-top: 1px solid var(--border); margin-top: .5rem; font-size: .82rem; }
@@ -157,7 +160,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v56</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v57</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -190,6 +193,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
   <span id="checklist-sync-status" class="checklist-sync-status">読み込み中…</span>
   <button id="checklist-sync-login" class="checklist-sync-btn" disabled>Googleでログイン</button>
   <button id="checklist-sync-refresh" class="checklist-sync-btn" hidden>同期</button>
+  <button id="checklist-sync-pull" class="checklist-sync-btn" hidden>クラウドから取得</button>
   <button id="checklist-sync-import" class="checklist-sync-btn" hidden>端末→クラウドへ保存</button>
   <button id="checklist-sync-logout" class="checklist-sync-btn" hidden>ログアウト</button>
 </div>
@@ -855,7 +859,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     return `${mm}/${dd}まで`;
   }
 
-  const REWARD_KEYWORDS = ['鎧玉', '歴戦錬磨の証', '光るお守り', '古びたお守り', '変異した兵装物', '限定のチャーム'];
+  const REWARD_KEYWORDS = ['重鎧玉', '鎧玉', '歴戦錬磨の証', '光るお守り', '古びたお守り', '変異した兵装物', '限定のチャーム'];
 
   function highlightDesc(text) {
     if (!text) return '';
@@ -868,20 +872,30 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     return h;
   }
 
+  function extractTarget(cc) {
+    if (!cc || cc.includes('全てのターゲット')) return null;
+    const m = cc.match(/^(.+?)の(狩猟|討伐|捕獲)/);
+    return m ? m[1] : null;
+  }
+
   function renderCard(q) {
     const days = daysLeft(q.end_at);
     const urgent = days !== null && days <= 3;
     const endStr = formatEnd(q.end_at);
     const collab = q.is_collab ? '<span class="ctype" style="background:#c0392b;color:#fff;">コラボ</span>' : '';
     const descHtml = q.description ? `<div class="eq-desc">${highlightDesc(q.description)}</div>` : '';
-    return `<div class="info-card${urgent?' is-expired':''}">
+    const target = extractTarget(q.clear_condition);
+    const targetLabel = target || (q.clear_condition?.includes('全て') ? '複数ターゲット' : null);
+    const targetHtml = targetLabel ? `<div class="eq-target">🎯 ${targetLabel.replace(/</g,'&lt;')}</div>` : '';
+    const searchText = `${q.name} ${targetLabel||''} ${q.description||''} ${q.field||''}`.toLowerCase();
+    return `<div class="info-card${urgent?' is-expired':''}" data-eq-search="${searchText.replace(/"/g,'&quot;')}">
       <div class="game-bounty-card-header">
         <span class="game-bounty-category">${q.name}</span>
         <span style="font-size:.8rem;color:${urgent?'#b05020':'var(--muted)'};">${endStr}</span>
         <span class="ctype">${q.level}</span>${collab}
       </div>
-      ${q.clear_condition?`<div style="font-size:.82rem;color:var(--muted);margin:.15rem 0 0 .1rem;">🎯 ${q.clear_condition}</div>`:''}
-      ${q.field?`<div style="font-size:.8rem;color:var(--muted);margin-top:.1rem;">📍 ${q.field}</div>`:''}
+      ${targetHtml}
+      ${q.field?`<div style="font-size:.8rem;color:var(--muted);margin-top:.15rem;">📍 ${q.field}</div>`:''}
       ${descHtml}
     </div>`;
   }
@@ -905,12 +919,30 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       </details>`);
     }
     if (permanent.length) {
-      html.push(`<details class="eq-group">
-        <summary>常設 ${permanent.length}件</summary>
-        ${permanent.map(renderCard).join('')}
+      html.push(`<details class="eq-group" id="eq-perm-group">
+        <summary>常設 <span id="eq-perm-count">${permanent.length}</span>件</summary>
+        <div class="eq-filter-row">
+          <input type="search" class="eq-filter-input" id="eq-perm-filter" placeholder="名前・ターゲットで絞り込み…">
+        </div>
+        <div id="eq-perm-cards">${permanent.map(renderCard).join('')}</div>
       </details>`);
     }
     cardsEl.innerHTML = html.join('');
+
+    if (permanent.length) {
+      const filterInput = document.getElementById('eq-perm-filter');
+      const countEl = document.getElementById('eq-perm-count');
+      filterInput?.addEventListener('input', function() {
+        const q = this.value.trim().toLowerCase();
+        let visible = 0;
+        document.querySelectorAll('#eq-perm-cards .info-card').forEach(card => {
+          const match = !q || card.dataset.eqSearch.includes(q);
+          card.style.display = match ? '' : 'none';
+          if (match) visible++;
+        });
+        if (countEl) countEl.textContent = q ? `${visible}/${permanent.length}` : permanent.length;
+      });
+    }
   }
 
   async function load() {
@@ -1156,6 +1188,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
   const loginBtn = document.getElementById('checklist-sync-login');
   const logoutBtn = document.getElementById('checklist-sync-logout');
   const refreshBtn = document.getElementById('checklist-sync-refresh');
+  const pullBtn = document.getElementById('checklist-sync-pull');
   const importBtn = document.getElementById('checklist-sync-import');
 
   const config = window.wildsSyncConfig;
@@ -1177,6 +1210,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     loginBtn.disabled = !client || busy;
     logoutBtn.hidden = !user; logoutBtn.disabled = busy;
     refreshBtn.hidden = !user; refreshBtn.disabled = busy;
+    pullBtn.hidden = !user; pullBtn.disabled = busy;
     importBtn.hidden = !user; importBtn.disabled = busy;
   }
 
@@ -1213,8 +1247,10 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     if (typeof window._reloadMemo === 'function') window._reloadMemo();
   }
 
-  const sync = () => { if (user && !busy) run(async () => { await push(); await pull(); }).catch(report); };
+  // pull-first: サーバーデータを先に取得してからローカルを送る（ローカルが空でもサーバーデータを守れる）
+  const sync = () => { if (user && !busy) run(async () => { await pull(); await push(); }).catch(report); };
   refreshBtn.onclick = sync;
+  pullBtn.onclick = () => { if (user && !busy) run(async () => { await pull(); }).catch(report); };
   window.addEventListener('focus', sync);
 
   loginBtn.onclick = () => run(async () => {
