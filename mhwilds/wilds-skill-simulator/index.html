@@ -113,7 +113,7 @@ thead { background: #e5eee7; }
 <script defer src="src/inventory-sync.js?v=6"></script>
 <script defer src="src/skill-categories.js?v=4"></script>
 <script defer src="src/skill-combo.js?v=2"></script>
-<script defer src="src/build-ui.js?v=56"></script>
+<script defer src="src/build-ui.js?v=57"></script>
 <script defer src="src/artia-weapons.js?v=2"></script>
 <script defer src="src/artia-simulator.js?v=1"></script>
 <script defer src="data/monster-details.js"></script>
@@ -170,7 +170,7 @@ thead { background: #e5eee7; }
 <div id="search-view" data-view>
 <section id="build">
 <h2>装備構成を検索</h2>
-<p class="hint">武器を選んで検索できます。スキルを指定すると、その条件を満たす構成を探します。</p>
+<p class="hint">武器を選んで検索できます。スキルを指定すると、その条件を満たす構成を探します。条件を変えてもう一度「構成を検索」を押すと再検索できます。</p>
 <form id="build-form">
 <div class="filters">
 <label class="skill-combo" style="position:relative">使用する武器 <span style="font-size:.7rem;background:#c0392b;color:white;padding:.08rem .28rem;border-radius:.2rem;vertical-align:middle">必須</span>
@@ -233,7 +233,8 @@ thead { background: #e5eee7; }
 <p class="hint">複数の相手を選んで相手ごとに狙う部位を選び、固定武器の1ヒットを試算できます。モーション値100%と属性補正1は入力の初期値です。弱点特効は肉質45以上を弱点とし、傷口のチェックは会心率の追加分に適用します。火力優先は相手ごとの物理＋属性の伸び率を使います。斬れ味を「研ぎ直すまでの平均」にすると、業物・達人芸・匠・剛刃研磨を試算します。最適解の検証は火力優先で使えます。装飾品の組み合わせも探索し、上限に達した場合は暫定結果を表示します。</p>
 </details>
 <details><summary>防具を部位ごとに固定</summary><div id="armor-locks" class="filters"></div></details>
-<div class="filters search-actions"><button class="primary" type="submit">構成を検索</button><button id="recommend-fixed-weapon" type="button">この武器のおすすめ防具</button></div>
+<div class="filters search-actions"><button class="primary" type="submit" title="上で指定したスキル条件を満たす防具セットを探します">構成を検索</button><button id="recommend-fixed-weapon" type="button" title="スキル指定なしで、この武器に合う属性・物理向けの防具を自動推薦します（「属性別に探す」と同機能）">この武器のおすすめ防具</button></div>
+<p style="font-size:.78rem;color:#666;margin:.2rem 0 0">構成を検索：指定したスキル条件を満たす防具を探す　／　この武器のおすすめ防具：スキル指定なしで属性・物理向けを自動推薦（属性別に探すと同機能）</p>
 </form>
 <details><summary>検索条件の保存・呼び出し</summary>
 <div class="filters">

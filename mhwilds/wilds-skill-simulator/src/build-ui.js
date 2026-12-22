@@ -1336,7 +1336,7 @@
     }
 
     status.textContent = '検索中…';
-    setTimeout(() => {
+    requestAnimationFrame(() => setTimeout(() => {
     const selectedCharm = byId('charm').value;
     const compare = selectedCharm === 'all';
     const charms = compare ? [null, ...allCharms()] :
@@ -1677,7 +1677,7 @@
       article.append(hitPreview, pin, saveRow, comparison);
       output.append(article);
     }
-    }, 0);
+    }, 0));
   });
 
   const compareIds = new Set();
