@@ -160,18 +160,18 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v58</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v59</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
 </header>
 <nav class="jump" aria-label="確認するタイミング">
 <a href="#today-info">今日の情報</a>
-<a href="#start">上位に入ったら</a>
 <a href="#login">ログイン時</a>
 <a href="#quest">クエスト前後</a>
 <a href="#tempered">歴戦解放後</a>
 <a href="#memo">メモ</a>
+<a href="#start">上位に入ったら</a>
 </nav>
 <details>
 <summary>デイリーのリマインダー</summary>
@@ -185,6 +185,12 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 </div>
 <p id="reminder-status" role="status" hidden></p>
 </details>
+<div class="game-bounty-upload-area" style="margin: .4rem 0 .8rem;">
+  <label for="game-bounty-file-input" class="game-bounty-upload-btn">📷 スクショ選択</label>
+  <input type="file" id="game-bounty-file-input" accept="image/*" multiple style="display:none">
+  <button id="game-bounty-paste-btn" class="game-bounty-upload-btn">📋 貼り付け</button>
+  <span id="game-bounty-ocr-status"></span>
+</div>
 <div class="card-grid" id="card-grid">
 
 <section id="today-info" aria-label="今日の情報" data-card-id="today-info" class="full-width">
@@ -199,41 +205,11 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 </div>
 <div id="bounty-info"><p class="info-loading">バウンティ情報を読み込み中…</p></div>
 <div id="game-bounty-cards"></div>
-<div class="game-bounty-upload-area">
-  <label for="game-bounty-file-input" class="game-bounty-upload-btn">📷 スクショ選択</label>
-  <input type="file" id="game-bounty-file-input" accept="image/*" multiple style="display:none">
-  <button id="game-bounty-paste-btn" class="game-bounty-upload-btn">📋 貼り付け</button>
-  <span id="game-bounty-ocr-status"></span>
-</div>
 <div id="event-quest-section">
   <h3 style="font-size:.95rem;margin:.8rem 0 .3rem;color:var(--accent);">イベントクエスト <small id="event-quest-fetch-time" style="font-size:.75rem;color:var(--muted);font-weight:normal;"></small></h3>
   <div id="event-quest-cards"><p id="event-quest-loading" style="color:var(--muted);font-size:.85rem;">読み込み中…</p></div>
 </div>
 </section>
-
-<section id="start" data-card-id="start" class="full-width"><h2>上位に入ったら｜一度やればOK<button class="section-toggle" aria-label="折りたたむ" aria-expanded="true">▾</button></h2><div class="section-body"><ul>
-<li><label><input type="checkbox" id="charms"><span><strong>力の護符・守りの護符を取ってポーチに入れる。</strong>
-<span class="step"><b>守りの護符</b>（防御力アップ）｜チャプター4-2「竜谷に潜む影」クリア後、交わりの峰スージャのコーディに話しかける。フリークエスト「竜谷の安全確保」でヒラバミ2頭を狩猟し、コーディに報告。</span>
-<span class="step"><b>力の護符</b>（攻撃力アップ）｜チャプター4-3「眠れる竜と薔薇の棘」クリア後、同じくスージャのレックスに話しかける。フリークエスト「門衛として」でアジャラカン2頭を狩猟し、レックスに報告。</span>
-<span class="step">入手した護符はアイテムポーチに入れておくと効果が発動する。</span></span></label>
-<a href="https://game8.jp/mhwilds/674628">竜谷の安全確保</a>
-<a href="https://game8.jp/mhwilds/674904">門衛として</a></li>
-<li class="has-sub">
-<div class="group-title">素材採取依頼を解放する。</div>
-<ul class="sub-checks">
-<li><label><input type="checkbox" id="gathering-1"><span><b>ムタバ（隔ての砂原）</b>｜チャプター4-2到達後、クナファのザトーから「毒怪鳥にご用心」を受け、クリア後にムタバと話す。</span></label></li>
-<li><label><input type="checkbox" id="gathering-2"><span><b>モモムックリ（緋の森）</b>｜チャプター4-2クリア後、フリークエスト「取引しようよ。ふさふさ」をクリアし、モモムックリと話す。</span></label></li>
-<li><label><input type="checkbox" id="gathering-3"><span><b>サバル（油涌き谷）</b>｜チャプター4-2クリア後、アズズのアイダのフリークエスト「アイダの憂慮」をクリアし、サバルと話す。</span></label></li>
-<li><label><input type="checkbox" id="gathering-4"><span><b>アパル（交わりの峰スージャ）</b>｜チャプター4-2クリア後、スージャのアパルに話しかけると解放。</span></label></li>
-<li><label><input type="checkbox" id="gathering-5"><span><b>ライシャ（竜都の跡形）</b>｜チャプター5-1以降、タシンのフリークエスト「適応のかたち」をクリアし、ライシャと話す。解放した依頼先はナタからまとめて管理できる。</span></label></li>
-</ul>
-<a href="https://game8.jp/mhwilds/672502">素材採取依頼の場所と解放条件</a></li>
-<li><label><input type="checkbox" id="palico"><span><strong>オトモのサイドミッションを進める。</strong> ベースキャンプのオトモアイルーに話しかけ、順に依頼をこなすとサポート行動が増える。ソロ中心なら早めに。</span></label></li>
-<li><label><input type="checkbox" id="camps"><span><strong>周回先の簡易キャンプを設営する。</strong>
-<span class="step">フィールドの「簡易キャンプ候補地」を見つけて、現地かベースキャンプの設営窓口から設営する。周回ルートの起点にするなら、まず安全な候補地を選ぶ。</span></span></label>
-<a href="https://game8.jp/mhwilds/635022">簡易キャンプの候補地</a></li>
-<li><label><input type="checkbox" id="hub"><span><strong>HR16になったら大集会所を解放する。</strong> スージャのテツザンに話しかける。解放後は全域マップから移動でき、闘技大会やタルコロチャレンジを利用できる。</span></label><a href="https://game8.jp/mhwilds/678868">大集会所の解放条件</a></li>
-</ul></div></section>
 
 <section id="login" data-card-id="login"><h2>ログイン時｜毎回確認</h2><ul class="ref-list">
 <li><strong>ログインボーナスと激運チケットを確認する。</strong>
@@ -278,6 +254,30 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <li><a href="https://www.youtube.com/watch?v=2xjbdy-5nU8">上位以降で知っておきたい攻略方法10選</a></li>
 <li><a href="https://www.youtube.com/watch?v=Gap4YKyGpTk">上位解放後にやるべきこと12選・Switch 2</a></li>
 </ul></section>
+
+<section id="start" data-card-id="start" class="full-width"><h2>上位に入ったら｜一度やればOK<button class="section-toggle" aria-label="折りたたむ" aria-expanded="true">▾</button></h2><div class="section-body"><ul>
+<li><label><input type="checkbox" id="charms"><span><strong>力の護符・守りの護符を取ってポーチに入れる。</strong>
+<span class="step"><b>守りの護符</b>（防御力アップ）｜チャプター4-2「竜谷に潜む影」クリア後、交わりの峰スージャのコーディに話しかける。フリークエスト「竜谷の安全確保」でヒラバミ2頭を狩猟し、コーディに報告。</span>
+<span class="step"><b>力の護符</b>（攻撃力アップ）｜チャプター4-3「眠れる竜と薔薇の棘」クリア後、同じくスージャのレックスに話しかける。フリークエスト「門衛として」でアジャラカン2頭を狩猟し、レックスに報告。</span>
+<span class="step">入手した護符はアイテムポーチに入れておくと効果が発動する。</span></span></label>
+<a href="https://game8.jp/mhwilds/674628">竜谷の安全確保</a>
+<a href="https://game8.jp/mhwilds/674904">門衛として</a></li>
+<li class="has-sub">
+<div class="group-title">素材採取依頼を解放する。</div>
+<ul class="sub-checks">
+<li><label><input type="checkbox" id="gathering-1"><span><b>ムタバ（隔ての砂原）</b>｜チャプター4-2到達後、クナファのザトーから「毒怪鳥にご用心」を受け、クリア後にムタバと話す。</span></label></li>
+<li><label><input type="checkbox" id="gathering-2"><span><b>モモムックリ（緋の森）</b>｜チャプター4-2クリア後、フリークエスト「取引しようよ。ふさふさ」をクリアし、モモムックリと話す。</span></label></li>
+<li><label><input type="checkbox" id="gathering-3"><span><b>サバル（油涌き谷）</b>｜チャプター4-2クリア後、アズズのアイダのフリークエスト「アイダの憂慮」をクリアし、サバルと話す。</span></label></li>
+<li><label><input type="checkbox" id="gathering-4"><span><b>アパル（交わりの峰スージャ）</b>｜チャプター4-2クリア後、スージャのアパルに話しかけると解放。</span></label></li>
+<li><label><input type="checkbox" id="gathering-5"><span><b>ライシャ（竜都の跡形）</b>｜チャプター5-1以降、タシンのフリークエスト「適応のかたち」をクリアし、ライシャと話す。解放した依頼先はナタからまとめて管理できる。</span></label></li>
+</ul>
+<a href="https://game8.jp/mhwilds/672502">素材採取依頼の場所と解放条件</a></li>
+<li><label><input type="checkbox" id="palico"><span><strong>オトモのサイドミッションを進める。</strong> ベースキャンプのオトモアイルーに話しかけ、順に依頼をこなすとサポート行動が増える。ソロ中心なら早めに。</span></label></li>
+<li><label><input type="checkbox" id="camps"><span><strong>周回先の簡易キャンプを設営する。</strong>
+<span class="step">フィールドの「簡易キャンプ候補地」を見つけて、現地かベースキャンプの設営窓口から設営する。周回ルートの起点にするなら、まず安全な候補地を選ぶ。</span></span></label>
+<a href="https://game8.jp/mhwilds/635022">簡易キャンプの候補地</a></li>
+<li><label><input type="checkbox" id="hub"><span><strong>HR16になったら大集会所を解放する。</strong> スージャのテツザンに話しかける。解放後は全域マップから移動でき、闘技大会やタルコロチャレンジを利用できる。</span></label><a href="https://game8.jp/mhwilds/678868">大集会所の解放条件</a></li>
+</ul></div></section>
 
 </div>
 <script src="checklist.js" defer></script>
