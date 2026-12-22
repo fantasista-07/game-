@@ -1415,16 +1415,11 @@
         sum + p.defense + (UPGRADE_BONUS_BY_RARITY[p.rarity] || 0), 0);
       // LB additional defense per piece: (lbMax - normalMax) * 2
       const LB_BONUS = {5:16, 6:12, 7:10, 8:8};
-      const isLimitBreak = byId('limit-break')?.checked;
-      const maxDefenseAfterLB = isLimitBreak
-        ? build.pieces.reduce((sum, p) => sum + p.defense + (UPGRADE_BONUS_BY_RARITY[p.rarity] || 0) + (LB_BONUS[p.rarity] || 0), 0)
-        : null;
+      const maxDefenseAfterLB = build.pieces.reduce((sum, p) => sum + p.defense + (UPGRADE_BONUS_BY_RARITY[p.rarity] || 0) + (LB_BONUS[p.rarity] || 0), 0);
       const defLabel = defChanged
         ? `防御力　${statsBefore.effectiveDefense} → ${statsAfter.effectiveDefense}（基礎 ${build.defense}）`
         : `基礎防御力　${build.defense}`;
-      const defUpgradeStr = maxDefenseAfterLB
-        ? `基礎 ${build.defense} → 強化後最大 ${maxDefenseAfterUpgrade} → 限界突破後最大 ${maxDefenseAfterLB}`
-        : `基礎 ${build.defense} → 強化後最大 ${maxDefenseAfterUpgrade}`;
+      const defUpgradeStr = `基礎 ${build.defense} → 強化後最大 ${maxDefenseAfterUpgrade} → 限界突破後最大 ${maxDefenseAfterLB}`;
       line(metrics, 'p', defChanged ? `${defLabel}　／　${defUpgradeStr}` : defUpgradeStr);
       if (wantsOffense) {
         const gain = (build.offenseScore * 100).toFixed(1);
