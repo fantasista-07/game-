@@ -66,19 +66,56 @@
       });
       header.append(nameEl, dateEl, reSearchBtn, delBtn);
       article.append(header);
-      const row = (text, style = '') => {
-        const p = document.createElement('p');
-        p.textContent = text;
-        p.style.cssText = `font-size:.83rem;margin:.15rem 0;${style}`;
-        article.append(p);
+
+      // 概要（常時表示）
+      const summary = document.createElement('p');
+      summary.style.cssText = 'font-size:.82rem;color:#666;margin:.1rem 0 .3rem';
+      const defText = saved.defense != null ? `防御 ${saved.defense}${saved.maxDefense ? `→${saved.maxDefense}` : ''}` : '';
+      const topSkills = Object.entries(saved.skills || {}).slice(0, 4).map(([n, l]) => `${n}Lv${l}`).join(' ');
+      summary.textContent = [defText, topSkills].filter(Boolean).join('　');
+      article.append(summary);
+
+      // 詳細トグルボタン
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.textContent = '▼ 装備詳細を見る';
+      toggleBtn.style.cssText = 'font-size:.75rem;padding:.12rem .5rem;border:1px solid #aac;color:#446;background:#f8f8ff;border-radius:.3rem;cursor:pointer';
+
+      // 詳細パネル（初期非表示）
+      const detail = document.createElement('div');
+      detail.hidden = true;
+      detail.style.cssText = 'margin-top:.5rem;font-size:.83rem;border-top:1px solid #ddeadf;padding-top:.5rem;display:grid;gap:.2rem';
+
+      const addDetailRow = (label, value) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:.5rem';
+        const lbl = document.createElement('span');
+        lbl.style.cssText = 'min-width:3.2rem;color:#888;flex-shrink:0;text-align:right';
+        lbl.textContent = label;
+        const val = document.createElement('span');
+        val.style.cssText = 'color:#222;word-break:break-all';
+        val.textContent = value;
+        row.append(lbl, val);
+        detail.append(row);
       };
-      row(`武器: ${saved.weapon?.name || '—'}`, 'color:#333');
-      row((saved.parts || []).map((p, i) => `${pNames[i]}: ${p.name}`).join(' ／ '), 'color:#333');
-      const decorText = (saved.decorations || []).map(({name, count}) => `${name}×${count}`).join('、');
-      row(`護石: ${saved.charm?.name || 'なし'}　装飾品: ${decorText || 'なし'}`, 'color:#555');
-      row(`基礎防御力: ${saved.defense ?? '—'}${saved.maxDefense ? `（強化後最大 ${saved.maxDefense}）` : ''}`, 'color:#555');
-      const skillsText = Object.entries(saved.skills || {}).map(([name, lv]) => `${name} Lv${lv}`).join('　');
-      row(`スキル: ${skillsText || 'なし'}`, 'color:#444');
+
+      if (saved.weapon?.name) addDetailRow('武器', saved.weapon.name);
+      for (const [i, part] of (saved.parts || []).entries()) {
+        if (part?.name) addDetailRow(pNames[i], part.name);
+      }
+      addDetailRow('護石', saved.charm?.name || 'なし');
+      const decorItems = (saved.decorations || []).filter(d => d.count > 0)
+        .map(({name, count}) => count > 1 ? `${name}×${count}` : name);
+      addDetailRow('装飾品', decorItems.length ? decorItems.join('、') : 'なし');
+      const allSkillsText = Object.entries(saved.skills || {}).map(([n, l]) => `${n} Lv${l}`).join('　');
+      if (allSkillsText) addDetailRow('スキル', allSkillsText);
+
+      toggleBtn.addEventListener('click', () => {
+        detail.hidden = !detail.hidden;
+        toggleBtn.textContent = detail.hidden ? '▼ 装備詳細を見る' : '▲ 装備詳細を閉じる';
+      });
+
+      article.append(toggleBtn, detail);
       container.append(article);
     }
   }
