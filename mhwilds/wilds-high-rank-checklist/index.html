@@ -160,7 +160,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v57</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v58</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -1232,6 +1232,17 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     if (error) throw error;
   }
 
+  // メモアイテムはIDベースでマージ（サーバー優先 + ローカル専有アイテムを追加）
+  function mergeMemoItems(serverJson, localJson) {
+    try {
+      const server = JSON.parse(serverJson) || [];
+      const local = JSON.parse(localJson || '[]') || [];
+      const serverIds = new Set(server.map(i => i.id));
+      const localOnly = local.filter(i => !serverIds.has(i.id));
+      return JSON.stringify([...server, ...localOnly]);
+    } catch { return serverJson; }
+  }
+
   async function pull() {
     const current = user;
     if (!current) return;
@@ -1239,7 +1250,13 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     if (error) throw error;
     if (user?.id !== current.id) return;
     for (const {entry_key: key, value} of data) {
-      try { localStorage.setItem(key, value); } catch {}
+      try {
+        if (key === 'wilds-memo:items') {
+          localStorage.setItem(key, mergeMemoItems(value, localStorage.getItem(key)));
+        } else {
+          localStorage.setItem(key, value);
+        }
+      } catch {}
     }
     statusEl.textContent = '同期しました。';
     if (typeof window._reloadChecklist === 'function') window._reloadChecklist();
@@ -1247,7 +1264,6 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     if (typeof window._reloadMemo === 'function') window._reloadMemo();
   }
 
-  // pull-first: サーバーデータを先に取得してからローカルを送る（ローカルが空でもサーバーデータを守れる）
   const sync = () => { if (user && !busy) run(async () => { await pull(); await push(); }).catch(report); };
   refreshBtn.onclick = sync;
   pullBtn.onclick = () => { if (user && !busy) run(async () => { await pull(); }).catch(report); };
