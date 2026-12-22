@@ -179,7 +179,14 @@ function render() {
   const choices = window.wildsWeapons.filter(eligibleWeapon)
     .sort((a, b) => expectedRaw(b) - expectedRaw(a) || a.id - b.id);
   showWeaponChoices(choices);
-  const weapons = choices.filter(weapon => weapon.name.normalize('NFKC').toLowerCase().includes(query));
+  const elemFilter = document.getElementById('weapon-element-filter')?.value || '';
+  const weapons = choices.filter(weapon => {
+    if (!weapon.name.normalize('NFKC').toLowerCase().includes(query)) return false;
+    if (!elemFilter) return true;
+    if (elemFilter === 'none') return !weapon.elements?.length && !weapon.statuses?.length;
+    if (elemFilter === 'status') return weapon.statuses?.length > 0;
+    return weapon.elements?.some(e => e.element === elemFilter);
+  });
   const scope = controls.confirmed.checked ? '解放確認済み' :
     document.getElementById('show-all-weapons').checked ? '全レア度' :
       `未確認の装備はレア${window.wildsUnlocks?.rarityAtHr(hr) ?? '—'}以下`;
@@ -261,6 +268,7 @@ for (const id of ['kind', 'confirmed']) {
   });
 }
 controls.query.addEventListener('input', render);
+document.getElementById('weapon-element-filter')?.addEventListener('change', render);
 controls.hr.addEventListener('input', render);
 controls.hr.addEventListener('change', () => {
   if (validHr(controls.hr.valueAsNumber)) save();

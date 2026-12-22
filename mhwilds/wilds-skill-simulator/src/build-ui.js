@@ -309,7 +309,7 @@
       byId('kind').dispatchEvent(new Event('change'));
       for (const id of ['build-weapon', 'armor-rank', 'charm', 'allow-missing', 'resistance-priority', 'hit-type',
         'motion-value', 'element-factor', 'sharpness', 'sharpness-hits', 'sharpness-rate', 'hit-critical', 'build-order',
-        'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense', 'limit-break', 'suggest-resist']) setField(id, sc[id]);
+        'fill-offense-slots', 'suggest-defense', 'suggest-utility', 'exact-offense', 'suggest-resist']) setField(id, sc[id]);
       byId('build-weapon').dispatchEvent(new Event('change'));
       const totalCount = Number(sc['skill-count']) || 3;
       const filledSkills = [];
@@ -1181,7 +1181,7 @@
     const prev = select.value;
     const n = matchups.chosen.size;
     const opts = [
-      new Option(n ? '火力優先（自動）' : 'スロット・防御重視（相手未設定）', ''),
+      new Option(n ? '火力優先（自動）' : '汎用（スロット・スキル重視）', ''),
       new Option('防御力を優先する', 'defense'),
     ];
     if (n === 1) opts.push(new Option('火力優先', 'offense-average'));
@@ -1798,8 +1798,8 @@
   byId('compare-weapon-add').addEventListener('click', () => {
     const id = comparePicker.value;
     if (!id || compareIds.has(id)) return;
-    if (compareIds.size >= 3) {
-      compareStatus.textContent = '比較できる武器は3本までです。';
+    if (compareIds.size >= 5) {
+      compareStatus.textContent = '比較できる武器は5本までです。';
       return;
     }
     compareIds.add(id);
@@ -1815,7 +1815,7 @@
     const opponents = [...matchups.chosen];
     const requested = readLevels('');
     if (selected.length < 2 || !opponents.length || opponents.length > 3 || !validLevels(requested)) {
-      compareStatus.textContent = '武器を2〜3本、対戦相手を1〜3体選び、必須スキルの重複やLvを確認してください。';
+      compareStatus.textContent = '武器を2〜5本、対戦相手を1〜3体選び、必須スキルの重複やLvを確認してください。';
       return;
     }
     const unavailable = selected.find(weapon => !weaponAvailableForBuild(weapon));

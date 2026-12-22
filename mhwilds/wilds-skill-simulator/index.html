@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [v115]</title>
+<title>ワイルズ 装備シミュレーター [v116]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -96,7 +96,7 @@ thead { background: #e5eee7; }
 <script defer src="data/armor-recipes.js"></script>
 <script defer src="data/charm-presets.js"></script>
 <script defer src="src/sharpness.js"></script>
-<script defer src="src/weapons.js?v=5"></script>
+<script defer src="src/weapons.js?v=6"></script>
 <script defer src="data/equipment.js"></script>
 <script defer src="data/jewel-melding.js"></script>
 <script defer src="data/monsters.js"></script>
@@ -113,8 +113,9 @@ thead { background: #e5eee7; }
 <script defer src="src/inventory-sync.js?v=6"></script>
 <script defer src="src/skill-categories.js?v=4"></script>
 <script defer src="src/skill-combo.js?v=2"></script>
-<script defer src="src/build-ui.js?v=55"></script>
+<script defer src="src/build-ui.js?v=56"></script>
 <script defer src="src/artia-weapons.js?v=2"></script>
+<script defer src="src/artia-simulator.js?v=1"></script>
 <script defer src="data/monster-details.js"></script>
 <script defer src="src/skill-list.js?v=2"></script>
 <script defer src="src/monster-list.js?v=3"></script>
@@ -125,7 +126,7 @@ thead { background: #e5eee7; }
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v115]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v116]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">構成を探す</a>
 <a href="#hr-recommendation" data-page="recommend-view">属性別に探す</a>
@@ -191,7 +192,7 @@ thead { background: #e5eee7; }
 <label>検索で使う護石 <select id="charm"></select></label>
 <label class="toggle"><input id="allow-missing" type="checkbox"> 未所持・不足分の装飾品も含める</label>
 <label class="toggle"><input id="resist-nonneg-build" type="checkbox"> マイナス耐性を避ける構成にする</label>
-<label class="toggle"><input id="limit-break" type="checkbox"> 防具の限界突破を適用（HR100+・レア5は+3スロット、レア6は+2スロット）</label>
+<label class="toggle" hidden><input id="limit-break" type="checkbox" checked> 防具の限界突破を適用（HR100+・レア5は+3スロット、レア6は+2スロット）</label>
 <a href="#owned-jewels">所持品を管理</a>
 </div>
 <p id="selected-weapon-element" hidden></p>
@@ -331,8 +332,21 @@ thead { background: #e5eee7; }
 </div>
 <div id="compare-view" data-view hidden>
 <section id="weapon-table">
-<h2>武器の比較</h2>
+<h2>武器一覧</h2>
+<p class="hint" style="margin:.1rem 0 .5rem">上で選んだ進行度と武器種に合わせた一覧です。武器名やリンクから防具検索・おすすめ防具へ移動できます。</p>
+<div class="filters" style="align-items:end;margin-bottom:.5rem">
 <label>武器名 <input id="query" type="search" placeholder="名前で絞る"></label>
+<label>属性 <select id="weapon-element-filter">
+<option value="">全属性</option>
+<option value="none">無属性</option>
+<option value="fire">火</option>
+<option value="water">水</option>
+<option value="thunder">雷</option>
+<option value="ice">氷</option>
+<option value="dragon">龍</option>
+<option value="status">状態異常</option>
+</select></label>
+</div>
 <p id="count" aria-live="polite"></p>
 <p>会心込み物理は基礎攻撃力に会心率を反映した目安です。属性、斬れ味、弾・ビン、スキル補正は計算外です。</p>
 <div class="scroll"><table>
@@ -352,7 +366,7 @@ thead { background: #e5eee7; }
 </section>
 <section id="weapon-matchup">
 <h2>武器込みの構成比較</h2>
-<p class="hint">同じ武器種を2〜3本選び、対戦相手ごとに最適な構成と火力を比較します。</p>
+<p class="hint">同じ武器種を2〜5本選び、対戦相手ごとに最適な構成と火力を比較します。</p>
 <div class="filters" style="align-items:flex-start">
 <div>
 <p style="margin:0 0 .4rem;font-size:.88rem;font-weight:bold">対戦相手（1〜3体）</p>
@@ -363,7 +377,7 @@ thead { background: #e5eee7; }
 <div id="compare-opponent-list" aria-live="polite" style="display:flex;flex-wrap:wrap;gap:.3rem"></div>
 </div>
 <div>
-<label class="skill-combo" style="position:relative">比較する武器（2〜3本）
+<label class="skill-combo" style="position:relative">比較する武器（2〜5本）
 <input id="compare-weapon-picker-input" class="skill-combo-input" type="text" autocomplete="off" placeholder="名前で検索...">
 <div id="compare-weapon-picker-listbox" class="skill-combo-listbox" hidden></div>
 <select id="compare-weapon-picker" hidden aria-hidden="true"></select>
@@ -528,6 +542,162 @@ thead { background: #e5eee7; }
 </details>
 <p style="font-size:.82rem;color:#666;margin-top:.5rem">※ レア8の基礎攻撃力は暫定値（230）です。正確な値が判明次第更新します。</p>
 </section>
+
+<section id="artia-prod-sim">
+<h2>生産ボーナス — 確率計算</h2>
+<p class="hint">生産ごとにランダムで付与されるボーナスの確率と期待値を計算します。</p>
+<div class="filters">
+<label>レア度
+<select id="asim-prod-rarity">
+<option value="3" selected>レア8（3スロット）</option>
+<option value="2">レア7（2スロット）</option>
+<option value="1">レア6（1スロット）</option>
+</select>
+</label>
+<label>目標：攻撃+5
+<select id="asim-prod-target-atk">
+<option value="0">0回</option><option value="1">1回</option><option value="2">2回</option><option value="3" selected>3回</option>
+</select>
+</label>
+<label>目標：会心+5%
+<select id="asim-prod-target-aff">
+<option value="0" selected>0回</option><option value="1">1回</option><option value="2">2回</option><option value="3">3回</option>
+</select>
+</label>
+</div>
+<div id="asim-prod-table"></div>
+<div id="asim-prod-stats"></div>
+<details>
+<summary>結果ログ（実績集計）</summary>
+<div class="filters" style="margin-top:.5rem">
+<label>攻撃+5 回数 <input id="asim-log-prod-atk" type="number" min="0" max="3" value="0" style="width:4rem"></label>
+<label>会心+5% 回数 <input id="asim-log-prod-aff" type="number" min="0" max="3" value="0" style="width:4rem"></label>
+<button id="asim-log-prod-add">記録</button>
+<button id="asim-log-prod-clear">リセット</button>
+</div>
+<div id="asim-prod-log-stats"></div>
+<div id="asim-prod-log-list"></div>
+</details>
+</section>
+
+<section id="artia-rest-sim">
+<h2>復元ボーナス — 確率シミュレーション</h2>
+<p class="hint">精練で付与されるボーナスの確率を10万回試行で計算します。武器種・属性によって選択肢が変わります。</p>
+<div class="filters">
+<label>武器種
+<select id="asim-rest-kind">
+<option value="melee" selected>近接（剣士系）</option>
+<option value="bow">弓</option>
+<option value="bowgun">ボウガン</option>
+</select>
+</label>
+<label>属性
+<select id="asim-rest-attr">
+<option value="none" selected>無属性</option>
+<option value="element">属性あり</option>
+</select>
+</label>
+</div>
+<div class="filters" style="margin-top:.5rem">
+<span style="font-size:.85rem;font-weight:650;align-self:center">目標スロット</span>
+<label>攻撃+5 <input id="asim-rest-t-atk" type="number" min="0" max="5" value="5" style="width:4rem"></label>
+<label>会心+5% <input id="asim-rest-t-aff" type="number" min="0" max="3" value="0" style="width:4rem"></label>
+<label id="asim-rest-sharp-wrap">切れ味 <input id="asim-rest-t-sharp" type="number" min="0" max="2" value="0" style="width:4rem"></label>
+<label id="asim-rest-elem-wrap" hidden>属性 <input id="asim-rest-t-elem" type="number" min="0" max="4" value="0" style="width:4rem"></label>
+<label id="asim-rest-mag-wrap" hidden>装填数 <input id="asim-rest-t-mag" type="number" min="0" max="2" value="0" style="width:4rem"></label>
+<button id="asim-rest-run">シミュレーション実行</button>
+</div>
+<div id="asim-rest-stats"></div>
+<div id="asim-rest-dist"></div>
+<details>
+<summary>結果ログ（実績集計）</summary>
+<div class="filters" style="margin-top:.5rem">
+<label>攻撃+5 <input id="asim-log-rest-atk" type="number" min="0" max="5" value="0" style="width:4rem"></label>
+<label>会心+5% <input id="asim-log-rest-aff" type="number" min="0" max="3" value="0" style="width:4rem"></label>
+<label id="asim-log-rest-sharp-wrap">切れ味 <input id="asim-log-rest-sharp" type="number" min="0" max="2" value="0" style="width:4rem"></label>
+<label id="asim-log-rest-elem-wrap" hidden>属性 <input id="asim-log-rest-elem" type="number" min="0" max="4" value="0" style="width:4rem"></label>
+<label id="asim-log-rest-mag-wrap" hidden>装填数 <input id="asim-log-rest-mag" type="number" min="0" max="2" value="0" style="width:4rem"></label>
+<button id="asim-log-rest-add">記録</button>
+<button id="asim-log-rest-clear">リセット</button>
+</div>
+<div id="asim-rest-log-stats"></div>
+<div id="asim-rest-log-list"></div>
+</details>
+</section>
+
+<section id="artia-table-sim">
+<h2>テーブルあわせ</h2>
+<p class="hint">生産ボーナスはRNGテーブルの現在位置で決まります。コミュニティ解析のテーブルデータを入力し、目標位置まで消費操作を行うことで狙いのボーナスを引けます。</p>
+<details>
+<summary>テーブルあわせの手順</summary>
+<ol style="font-size:.85rem;margin:.4rem 0;padding-left:1.3rem">
+<li>武器を1本生産して結果を確認し「現在位置の特定」に入力</li>
+<li>テーブル位置が確定したら目標スロットの検索を実行</li>
+<li>表示された「必要RNG消費数」だけ採取などを行う</li>
+<li>武器を生産して目標のボーナスを取得する</li>
+</ol>
+</details>
+<details open>
+<summary>テーブルデータ入力</summary>
+<p class="hint" style="margin-top:.4rem">各行を「位置番号,攻撃回数,会心回数」の形式で入力してください（コミュニティ解析データを貼り付け）。</p>
+<textarea id="asim-table-data" rows="6" style="width:100%;font:0.82rem/1.4 monospace;border:1px solid #cbd8ce;border-radius:.35rem;padding:.4rem;margin-top:.3rem" placeholder="1,3,0&#10;2,2,1&#10;3,1,2&#10;4,0,3&#10;5,3,0"></textarea>
+<div class="filters" style="margin-top:.4rem">
+<button id="asim-table-load">テーブルを読み込む</button>
+<button id="asim-table-clear">クリア</button>
+<span id="asim-table-status" class="hint" style="align-self:center"></span>
+</div>
+</details>
+<div class="filters" style="margin-top:.6rem">
+<label>現在のテーブル位置 <input id="asim-table-pos" type="number" min="1" value="1" style="width:5rem"></label>
+<label>目標：攻撃
+<select id="asim-table-t-atk">
+<option value="-1" selected>指定なし</option>
+<option value="0">0回</option><option value="1">1回</option><option value="2">2回</option><option value="3">3回</option>
+</select>
+</label>
+<label>目標：会心
+<select id="asim-table-t-aff">
+<option value="-1" selected>指定なし</option>
+<option value="0">0回</option><option value="1">1回</option><option value="2">2回</option><option value="3">3回</option>
+</select>
+</label>
+<button id="asim-table-search">次の目標位置を探す</button>
+</div>
+<div id="asim-table-search-result"></div>
+<div class="filters" style="margin-top:.8rem;align-items:center">
+<span style="font-size:.9rem;font-weight:650">RNG消費カウンター</span>
+<span id="asim-rng-counter" style="font-size:1.6rem;font-weight:700;min-width:3rem;text-align:center">0</span>
+<button id="asim-rng-advance" style="font-size:1rem">+1 消費</button>
+<button id="asim-rng-reset">リセット</button>
+<span id="asim-rng-preview" class="hint" style="align-self:center"></span>
+</div>
+<details style="margin-top:.5rem">
+<summary>現在位置の特定（逆引き）</summary>
+<p class="hint" style="margin-top:.4rem">生産結果を入力するとテーブル位置の候補を表示します。テーブルデータが必要です。</p>
+<div class="filters">
+<label>攻撃+5 回数 <input id="asim-rev-atk" type="number" min="0" max="3" value="3" style="width:4rem"></label>
+<label>会心+5% 回数 <input id="asim-rev-aff" type="number" min="0" max="3" value="0" style="width:4rem"></label>
+<button id="asim-rev-search">位置を特定</button>
+</div>
+<div id="asim-rev-result"></div>
+</details>
+</section>
+
+<section id="artia-mat-sim">
+<h2>素材・期待値</h2>
+<p class="hint">目標確率から期待試行回数・素材消費量を計算します。生産ボーナス確率は上の確率表から参照してください。</p>
+<div class="filters">
+<label>目標確率（%） <input id="asim-mat-prob" type="number" min="0.01" max="100" step="0.01" value="12.5" style="width:7rem"></label>
+<label>生産1回あたりゼニー <input id="asim-mat-zenny" type="number" min="0" value="40" style="width:7rem"></label>
+<button id="asim-mat-calc">計算</button>
+</div>
+<div id="asim-mat-result"></div>
+<details style="margin-top:.5rem">
+<summary>確率別 期待値表</summary>
+<div class="scroll" style="margin-top:.5rem"><table class="charm-list-table"><thead><tr><th>目標確率</th><th>期待試行数</th><th>80%到達</th><th>90%到達</th><th>99%到達</th></tr></thead><tbody id="asim-exp-table"></tbody></table></div>
+</details>
+</section>
+
 </div>
 <div id="monster-list-view" data-view hidden>
 <section id="monster-list">
