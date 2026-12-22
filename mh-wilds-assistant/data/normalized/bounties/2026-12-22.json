@@ -291,7 +291,7 @@
           "condition_text": "上位のウズ·トゥナを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieevgwbzeitapveatzgkdzszsiyvcafyjfrlvervv7h4hz6hffaii@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreicj2fdmdgnfyrpu5kvmmypshqgfo66ucqilzdykl3mxvsm6kx4alq@jpeg",
@@ -1353,7 +1353,12 @@
           "condition_text": "上位のレ·ダウを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "placeholder",
+          "count": 0
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidlvh4vv75hgas26vwe6idw7lmhftuelf6ppphqipj3w7jshfpu2m@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreichizd3fdf4sb77emqeks3dftu5v2zz7g2ma4ulp22revrfpy5dxm@jpeg",
