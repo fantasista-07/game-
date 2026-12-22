@@ -1689,6 +1689,89 @@
       "conditions": [],
       "rewards": null,
       "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n5ao3zcfus2d",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n5ao3zcfus2d",
+      "fetched_at": "2026-12-22T20:27:57.841090+09:00",
+      "published_at": "2026-12-22T08:46:54.750Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-22",
+      "valid_until": "2026-12-23T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/22の内容になります。(12/23の09:00まで)\nフィールドは隔ての砂原、モンスターはレ・ダウとタリオスが指定されています。\n\n隔ての砂原のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のタリオスを\n4頭討伐する。\n\n上位のレ·ダウを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと22日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "隔ての砂原",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "隔ての砂原のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "討伐",
+          "target_field": null,
+          "target_monster": "タリオス",
+          "required_count": 4,
+          "quest_rank": "上位",
+          "condition_text": "上位のタリオスを 4頭討伐する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "レ·ダウ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のレ·ダウを 1頭狩猟する"
+        }
+      ],
+      "rewards": [
+        {
+          "item": "秘薬",
+          "count": 5
+        },
+        {
+          "item": "強走薬",
+          "count": 3
+        },
+        {
+          "item": "生命の粉塵",
+          "count": 3
+        },
+        {
+          "item": "鎧玉",
+          "count": 5
+        },
+        {
+          "item": "重鎧玉",
+          "count": 2
+        }
+      ],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiasknv74go7wi4y7h6jhb6vhsrdwvt3s252olixqtxuokbpkxdrsm@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigy3nqymgoz3jeumrlaib3qzdikysyhe5iocrgtml4g4aos62pyr4@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiav3jcevw75lwopflt745ngoypbbzzy5q2jipjeaiqknnecgdigpq@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidjfomnzojzcyddpjwojnuwur2x7zrvpmbv5f7l3lgaii5vmlqzci@jpeg"
+      ]
     }
   ]
 }
