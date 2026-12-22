@@ -121,6 +121,14 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 .info-card.is-expired { opacity: .65; }
 .bounty-expired-notice { font-size: .8rem; color: #b05020; background: #fdf0ea; border: 1px solid #e8c4a8; border-radius: .5rem; padding: .3rem .65rem; margin: .2rem 0 .4rem; }
 #event-quest-cards { margin-top: .5rem; }
+details.eq-group { margin-bottom: .4rem; }
+details.eq-group > summary { cursor: pointer; font-size: .88rem; font-weight: bold; color: var(--accent); padding: .3rem .4rem; list-style: none; user-select: none; }
+details.eq-group > summary::marker, details.eq-group > summary::-webkit-details-marker { display: none; }
+details.eq-group > summary::before { content: '▸ '; }
+details.eq-group[open] > summary::before { content: '▾ '; }
+.eq-desc { font-size: .82rem; color: var(--text); margin-top: .35rem; line-height: 1.45; }
+mark.eq-reward-hl { background: rgba(192,57,43,.13); color: #b03a2a; border-radius: .2rem; padding: 0 .18rem; font-style: normal; }
+mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 .checklist-sync-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .5rem 0 .2rem; border-top: 1px solid var(--border); margin-top: .5rem; font-size: .82rem; }
 .checklist-sync-bar button { font-size: .78rem; padding: .2rem .55rem; }
 #checklist-sync-status { color: var(--muted); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -149,7 +157,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">12/19 11:47</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">12/23 09:30</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -847,6 +855,37 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
     return `${mm}/${dd}まで`;
   }
 
+  const REWARD_KEYWORDS = ['鎧玉', '歴戦錬磨の証', '光るお守り', '古びたお守り', '変異した兵装物', '限定のチャーム'];
+
+  function highlightDesc(text) {
+    if (!text) return '';
+    let h = text.replace(/</g, '&lt;');
+    for (const kw of REWARD_KEYWORDS) {
+      h = h.replace(new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'),
+        `<mark class="eq-reward-hl">${kw}</mark>`);
+    }
+    h = h.replace(/【[^】]*γ】シリーズ/g, m => `<mark class="eq-reward-hl eq-armor-hl">${m}</mark>`);
+    return h;
+  }
+
+  function renderCard(q) {
+    const days = daysLeft(q.end_at);
+    const urgent = days !== null && days <= 3;
+    const endStr = formatEnd(q.end_at);
+    const collab = q.is_collab ? '<span class="ctype" style="background:#c0392b;color:#fff;">コラボ</span>' : '';
+    const descHtml = q.description ? `<div class="eq-desc">${highlightDesc(q.description)}</div>` : '';
+    return `<div class="info-card${urgent?' is-expired':''}">
+      <div class="game-bounty-card-header">
+        <span class="game-bounty-category">${q.name}</span>
+        <span style="font-size:.8rem;color:${urgent?'#b05020':'var(--muted)'};">${endStr}</span>
+        <span class="ctype">${q.level}</span>${collab}
+      </div>
+      ${q.clear_condition?`<div style="font-size:.82rem;color:var(--muted);margin:.15rem 0 0 .1rem;">🎯 ${q.clear_condition}</div>`:''}
+      ${q.field?`<div style="font-size:.8rem;color:var(--muted);margin-top:.1rem;">📍 ${q.field}</div>`:''}
+      ${descHtml}
+    </div>`;
+  }
+
   function renderQuests(quests) {
     const now = Date.now();
     const active = quests.filter(q => !q.end_at || new Date(q.end_at) > now);
@@ -854,29 +893,24 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
       cardsEl.innerHTML = '<p style="color:var(--muted);font-size:.85rem;">開催中のイベントクエストはありません。</p>';
       return;
     }
-    // Sort: ending soon first, then by end date, then no-end-date last
-    active.sort((a, b) => {
-      if (!a.end_at && !b.end_at) return 0;
-      if (!a.end_at) return 1;
-      if (!b.end_at) return -1;
-      return new Date(a.end_at) - new Date(b.end_at);
-    });
 
-    cardsEl.innerHTML = active.map(q => {
-      const days = daysLeft(q.end_at);
-      const urgent = days !== null && days <= 3;
-      const endStr = formatEnd(q.end_at);
-      const collab = q.is_collab ? '<span class="ctype" style="background:#c0392b;color:#fff;">コラボ</span>' : '';
-      return `<div class="info-card${urgent?' is-expired':''}">
-        <div class="game-bounty-card-header">
-          <span class="game-bounty-category">${q.name}</span>
-          <span style="font-size:.8rem;color:${urgent?'#b05020':'var(--muted)'};">${endStr}</span>
-          <span class="ctype">${q.level}</span>${collab}
-        </div>
-        ${q.clear_condition?`<div style="font-size:.82rem;color:var(--muted);margin:.15rem 0 0 .1rem;">🎯 ${q.clear_condition}</div>`:''}
-        ${q.field?`<div style="font-size:.8rem;color:var(--muted);margin-top:.1rem;">📍 ${q.field}</div>`:''}
-      </div>`;
-    }).join('');
+    const limited = active.filter(q => q.end_at).sort((a, b) => new Date(a.end_at) - new Date(b.end_at));
+    const permanent = active.filter(q => !q.end_at);
+
+    const html = [];
+    if (limited.length) {
+      html.push(`<details class="eq-group" open>
+        <summary>期間限定 ${limited.length}件</summary>
+        ${limited.map(renderCard).join('')}
+      </details>`);
+    }
+    if (permanent.length) {
+      html.push(`<details class="eq-group">
+        <summary>常設 ${permanent.length}件</summary>
+        ${permanent.map(renderCard).join('')}
+      </details>`);
+    }
+    cardsEl.innerHTML = html.join('');
   }
 
   async function load() {
@@ -956,6 +990,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
     if (e.key === 'Enter' && !e.isComposing) { add(input.value); input.value = ''; }
   });
 
+  window._reloadMemo = render;
   render();
 })();
 </script>
@@ -1175,6 +1210,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
     statusEl.textContent = '同期しました。';
     if (typeof window._reloadChecklist === 'function') window._reloadChecklist();
     if (typeof window._renderGameBountyCards === 'function') window._renderGameBountyCards();
+    if (typeof window._reloadMemo === 'function') window._reloadMemo();
   }
 
   const sync = () => { if (user && !busy) run(async () => { await push(); await pull(); }).catch(report); };
