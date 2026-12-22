@@ -1230,7 +1230,7 @@
           "condition_text": "上位のジン·ダハドを 1頭討伐する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreibarcpytnmepsagnpbckoqpuihgqjpukn54h7z5qywvbnxrykehfa@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreibipb3j2bnwpcjwrygipomzvyywbjshgizqb7sleohgofpzntjzna@jpeg",
@@ -1421,7 +1421,12 @@
           "condition_text": "上位のレ·ダウを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "placeholder",
+          "count": 0
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidlvh4vv75hgas26vwe6idw7lmhftuelf6ppphqipj3w7jshfpu2m@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreichizd3fdf4sb77emqeks3dftu5v2zz7g2ma4ulp22revrfpy5dxm@jpeg",
