@@ -161,7 +161,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v64</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v65</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -622,7 +622,16 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       throw new Error(e.name === 'AbortError' ? 'Gemini APIタイムアウト（60秒）' : `通信エラー: ${e.message}`);
     }
     clearTimeout(ocrTimer);
-    if (!r.ok) { const e=await r.json().catch(()=>({})); throw new Error(`Gemini ${r.status}: ${e?.error?.message??r.statusText}`); }
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      const msg = e?.error?.message ?? r.statusText;
+      if (r.status === 429) {
+        const retryMatch = msg.match(/retry in ([\dhms.]+)/i);
+        const retry = retryMatch ? `約${retryMatch[1].replace(/(\d+)h/,'$1時間').replace(/(\d+)m/,'$1分').replace(/[\d.]+s/,'')}後` : '時間をおいて';
+        throw Object.assign(new Error(`API使用上限超過（1日20回）。${retry}リトライしてください。`), {isQuotaError: true});
+      }
+      throw new Error(`Gemini ${r.status}: ${msg.slice(0, 120)}`);
+    }
     const data = await r.json();
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) return null;
@@ -773,7 +782,8 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       } catch (err) {
         ocrLog(`❌ エラー: ${err?.name}: ${err?.message}`);
         errors++;
-        statusEl.textContent = `❌ ${idx} / ${files.length}：${err?.message ?? err}`;
+        statusEl.textContent = `❌ ${err?.message ?? err}`;
+        if (err?.isQuotaError) break;
       }
     }
 
