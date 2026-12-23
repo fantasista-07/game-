@@ -116,6 +116,7 @@ thead { background: #e5eee7; }
 <script defer src="src/build-ui.js?v=57"></script>
 <script defer src="src/artia-weapons.js?v=2"></script>
 <script defer src="src/artia-simulator.js?v=3"></script>
+<script defer src="src/artia-box.js?v=2"></script>
 <script defer src="data/monster-details.js"></script>
 <script defer src="src/skill-list.js?v=2"></script>
 <script defer src="src/monster-list.js?v=3"></script>
@@ -682,6 +683,113 @@ thead { background: #e5eee7; }
 </div>
 <div id="asim-rev-result"></div>
 </details>
+</section>
+
+<section id="artia-box">
+<h2>パーツBox読み取り</h2>
+<p class="hint">アーティアパーツBOX画面のスクショをOCRで一括読み取りし、RARE×ボーナス種別の在庫を登録します。7ページ分まとめてペーストして「すべて読み取る」で一括処理できます。</p>
+<details open><summary>スクショを読み取る</summary>
+<div class="filters" style="margin-top:.5rem">
+<label>対象武器種
+<select id="abox-scan-kind">
+<option value="">（選択してください）</option>
+<option value="bow">弓</option>
+<option value="charge-blade">チャージアックス</option>
+<option value="dual-blades">双剣</option>
+<option value="great-sword">大剣</option>
+<option value="gunlance">ガンランス</option>
+<option value="hammer">ハンマー</option>
+<option value="heavy-bowgun">ヘビィボウガン</option>
+<option value="hunting-horn">狩猟笛</option>
+<option value="insect-glaive">操虫棍</option>
+<option value="lance">ランス</option>
+<option value="light-bowgun">ライトボウガン</option>
+<option value="long-sword">太刀</option>
+<option value="switch-axe">スラッシュアックス</option>
+<option value="sword-shield">片手剣</option>
+</select>
+</label>
+</div>
+<div class="filters" style="margin-top:.4rem">
+<label>写真を選択（複数可） <input id="abox-photo" type="file" accept="image/*" multiple></label>
+<button id="abox-paste-btn" type="button">画像を貼り付け</button>
+</div>
+<p class="hint" style="margin-top:.25rem">iPhoneは下の入力欄を長押し→「ペースト」でも追加できます（複数回ペースト可）</p>
+<input id="abox-paste-field" type="text" inputmode="none" placeholder="ここを長押しして画像をペースト（iPhone）" style="width:100%;font:inherit;padding:.35rem;border:1px solid #cbd8ce;border-radius:.35rem;margin-bottom:.3rem">
+<div id="abox-queue" style="display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0;min-height:0"></div>
+<div class="filters" style="margin-top:.4rem">
+<button id="abox-scan" type="button" disabled>すべて読み取る</button>
+<span id="abox-progress" class="hint" style="align-self:center"></span>
+</div>
+</details>
+
+<div id="abox-ocr-candidates" style="margin-top:.6rem"></div>
+
+<h3 style="font-size:.97rem;margin:1rem 0 .4rem">在庫テーブル</h3>
+<div id="abox-inv-table"></div>
+<div class="filters" style="margin-top:.5rem">
+<span style="font-size:.85rem;font-weight:650;align-self:center">手動追加</span>
+<label>武器種
+<select id="abox-add-kind">
+<option value="">選択</option>
+<option value="bow">弓</option>
+<option value="charge-blade">チャージアックス</option>
+<option value="dual-blades">双剣</option>
+<option value="great-sword">大剣</option>
+<option value="gunlance">ガンランス</option>
+<option value="hammer">ハンマー</option>
+<option value="heavy-bowgun">ヘビィボウガン</option>
+<option value="hunting-horn">狩猟笛</option>
+<option value="insect-glaive">操虫棍</option>
+<option value="lance">ランス</option>
+<option value="light-bowgun">ライトボウガン</option>
+<option value="long-sword">太刀</option>
+<option value="switch-axe">スラッシュアックス</option>
+<option value="sword-shield">片手剣</option>
+</select>
+</label>
+<label>RARE
+<select id="abox-add-rare">
+<option value="8">RARE 8</option>
+<option value="7">RARE 7</option>
+</select>
+</label>
+<label>ボーナス
+<select id="abox-add-bonus">
+<option value="atk">攻撃増強</option>
+<option value="aff">会心増強</option>
+</select>
+</label>
+<label>個数 <input id="abox-add-count" type="number" min="0" value="1" style="width:4.5rem"></label>
+<button id="abox-add-btn" type="button">追加</button>
+<button id="abox-clear-btn" type="button" style="margin-left:auto">在庫をクリア</button>
+</div>
+
+<h3 style="font-size:.97rem;margin:1rem 0 .4rem">在庫から組み合わせシミュレーション</h3>
+<p class="hint">現在の在庫パーツで作れる最善の組み合わせを表示します。各スロットに1パーツを割り当て、ボーナスを最大化します。</p>
+<div class="filters">
+<label>武器種
+<select id="abox-sim-kind">
+<option value="">（武器種を選択）</option>
+<option value="bow">弓</option>
+<option value="charge-blade">チャージアックス</option>
+<option value="dual-blades">双剣</option>
+<option value="great-sword">大剣</option>
+<option value="gunlance">ガンランス</option>
+<option value="hammer">ハンマー</option>
+<option value="heavy-bowgun">ヘビィボウガン</option>
+<option value="hunting-horn">狩猟笛</option>
+<option value="insect-glaive">操虫棍</option>
+<option value="lance">ランス</option>
+<option value="light-bowgun">ライトボウガン</option>
+<option value="long-sword">太刀</option>
+<option value="switch-axe">スラッシュアックス</option>
+<option value="sword-shield">片手剣</option>
+</select>
+</label>
+<label>RARE8スロット数 <input id="abox-slots" type="number" min="1" max="5" value="3" style="width:3.5rem"></label>
+</div>
+<div id="abox-sim-result" style="margin-top:.6rem"></div>
 </section>
 
 <section id="artia-mat-sim">
