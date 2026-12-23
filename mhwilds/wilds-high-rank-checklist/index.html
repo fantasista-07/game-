@@ -161,7 +161,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v61</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v62</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -379,15 +379,18 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     const parts = b64Parts.filter(Boolean);
     if (!parts.length) throw new Error('画像の読み込みに失敗しました');
 
-    const model = localStorage.getItem('geminiModel') || 'gemini-3.5-flash-lite';
+    const model = localStorage.getItem('geminiModel') || 'gemini-2.0-flash-lite';
+    const rwdCtrl = new AbortController();
+    const rwdTimer = setTimeout(() => rwdCtrl.abort(), 60000);
     const r = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {method: 'POST', headers: {'Content-Type': 'application/json'},
+      {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: rwdCtrl.signal,
         body: JSON.stringify({
           contents: [{parts: [...parts, prompt]}],
           generationConfig: {responseMimeType: 'application/json', responseSchema: schema}
         })}
     );
+    clearTimeout(rwdTimer);
     if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(`Gemini ${r.status}: ${e?.error?.message ?? r.statusText}`); }
     const data = await r.json();
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -581,15 +584,18 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       rd.readAsDataURL(file);
     });
     const mimeType = file.type || 'image/jpeg';
-    const model = localStorage.getItem('geminiModel') || 'gemini-3.5-flash-lite';
+    const model = localStorage.getItem('geminiModel') || 'gemini-2.0-flash-lite';
+    const ocrCtrl = new AbortController();
+    const ocrTimer = setTimeout(() => ocrCtrl.abort(), 60000);
     const r = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {method:'POST', headers:{'Content-Type':'application/json'},
+      {method:'POST', headers:{'Content-Type':'application/json'}, signal: ocrCtrl.signal,
         body: JSON.stringify({
           contents:[{parts:[{inlineData:{mimeType, data:b64}},{text:OCR_PROMPT}]}],
           generationConfig:{responseMimeType:'application/json', responseSchema:OCR_SCHEMA}
         })}
     );
+    clearTimeout(ocrTimer);
     if (!r.ok) { const e=await r.json().catch(()=>({})); throw new Error(`Gemini ${r.status}: ${e?.error?.message??r.statusText}`); }
     const data = await r.json();
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
