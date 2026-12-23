@@ -132,7 +132,8 @@ details.eq-group[open] > summary::before { content: '▾ '; }
 .eq-filter-input { width: 100%; box-sizing: border-box; padding: .32rem .6rem; font-size: .85rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface-2); color: var(--text); }
 mark.eq-reward-hl { background: rgba(192,57,43,.13); color: #b03a2a; border-radius: .2rem; padding: 0 .18rem; font-style: normal; }
 mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
-.checklist-sync-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .5rem 0 .2rem; border-top: 1px solid var(--border); margin-top: .5rem; font-size: .82rem; }
+.checklist-sync-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .3rem 0 .2rem; font-size: .82rem; }
+.sync-ocr-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 1.1rem; padding: .6rem 1.1rem .5rem; margin-top: 1rem; }
 .checklist-sync-bar button { font-size: .78rem; padding: .2rem .55rem; }
 #checklist-sync-status { color: var(--muted); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref-list { list-style: none; padding: 0; margin: 0; }
@@ -160,7 +161,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v60</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v61</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -185,24 +186,26 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 </div>
 <p id="reminder-status" role="status" hidden></p>
 </details>
+<div class="sync-ocr-bar">
+  <div id="checklist-sync-bar" class="checklist-sync-bar">
+    <span id="checklist-sync-status" class="checklist-sync-status">読み込み中…</span>
+    <button id="checklist-sync-login" class="checklist-sync-btn" disabled>Googleでログイン</button>
+    <button id="checklist-sync-refresh" class="checklist-sync-btn" hidden>同期</button>
+    <button id="checklist-sync-pull" class="checklist-sync-btn" hidden>クラウドから取得</button>
+    <button id="checklist-sync-import" class="checklist-sync-btn" hidden>端末→クラウドへ保存</button>
+    <button id="checklist-sync-logout" class="checklist-sync-btn" hidden>ログアウト</button>
+  </div>
+  <div class="game-bounty-upload-area">
+    <label for="game-bounty-file-input" class="game-bounty-upload-btn">📷 スクショ選択</label>
+    <input type="file" id="game-bounty-file-input" accept="image/*" multiple style="display:none">
+    <button id="game-bounty-paste-btn" class="game-bounty-upload-btn">📋 貼り付け</button>
+    <span id="game-bounty-ocr-status"></span>
+  </div>
+</div>
 <div class="card-grid" id="card-grid">
 
 <section id="today-info" aria-label="今日の情報" data-card-id="today-info" class="full-width">
 <h2>今日の情報</h2>
-<div id="checklist-sync-bar" class="checklist-sync-bar">
-  <span id="checklist-sync-status" class="checklist-sync-status">読み込み中…</span>
-  <button id="checklist-sync-login" class="checklist-sync-btn" disabled>Googleでログイン</button>
-  <button id="checklist-sync-refresh" class="checklist-sync-btn" hidden>同期</button>
-  <button id="checklist-sync-pull" class="checklist-sync-btn" hidden>クラウドから取得</button>
-  <button id="checklist-sync-import" class="checklist-sync-btn" hidden>端末→クラウドへ保存</button>
-  <button id="checklist-sync-logout" class="checklist-sync-btn" hidden>ログアウト</button>
-</div>
-<div class="game-bounty-upload-area">
-  <label for="game-bounty-file-input" class="game-bounty-upload-btn">📷 スクショ選択</label>
-  <input type="file" id="game-bounty-file-input" accept="image/*" multiple style="display:none">
-  <button id="game-bounty-paste-btn" class="game-bounty-upload-btn">📋 貼り付け</button>
-  <span id="game-bounty-ocr-status"></span>
-</div>
 <div id="bounty-info"><p class="info-loading">バウンティ情報を読み込み中…</p></div>
 <div id="game-bounty-cards"></div>
 <div id="event-quest-section">
