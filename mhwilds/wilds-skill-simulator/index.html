@@ -115,7 +115,7 @@ thead { background: #e5eee7; }
 <script defer src="src/skill-combo.js?v=2"></script>
 <script defer src="src/build-ui.js?v=57"></script>
 <script defer src="src/artia-weapons.js?v=2"></script>
-<script defer src="src/artia-simulator.js?v=1"></script>
+<script defer src="src/artia-simulator.js?v=3"></script>
 <script defer src="data/monster-details.js"></script>
 <script defer src="src/skill-list.js?v=2"></script>
 <script defer src="src/monster-list.js?v=3"></script>
@@ -697,6 +697,26 @@ thead { background: #e5eee7; }
 <summary>確率別 期待値表</summary>
 <div class="scroll" style="margin-top:.5rem"><table class="charm-list-table"><thead><tr><th>目標確率</th><th>期待試行数</th><th>80%到達</th><th>90%到達</th><th>99%到達</th></tr></thead><tbody id="asim-exp-table"></tbody></table></div>
 </details>
+</section>
+
+<section id="artia-inventory">
+<h2>保持素材</h2>
+<p class="hint">手持ち素材と1回あたりの消費数を入力すると、残り生産可能回数を計算します。「スクショ用カードを生成」で共有用の画像を作れます。</p>
+<div id="asim-inv-list"></div>
+<div class="filters" style="margin-top:.5rem">
+<label>素材名 <input id="asim-inv-name" type="text" placeholder="例：アーティア素材" style="width:11rem"></label>
+<label>手持ち <input id="asim-inv-count" type="number" min="0" value="0" style="width:5rem"></label>
+<label>1回消費 <input id="asim-inv-cost" type="number" min="0" value="1" style="width:4.5rem"></label>
+<button id="asim-inv-add" type="button">追加</button>
+</div>
+<div class="filters" style="margin-top:.8rem">
+<button id="asim-card-gen" type="button">スクショ用カードを生成</button>
+<button id="asim-card-share" type="button" hidden>共有（iPhone対応）</button>
+<button id="asim-card-copy" type="button" hidden>コピー</button>
+<button id="asim-card-dl" type="button" hidden>保存</button>
+</div>
+<p id="asim-card-tip" class="hint" hidden></p>
+<div id="asim-card-preview" style="margin-top:.6rem;overflow-x:auto"></div>
 </section>
 
 </div>
