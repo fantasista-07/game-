@@ -742,7 +742,28 @@
           "condition_text": "上位のヌ·エグドラを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "油湧き谷のクエストを3回クリアする。",
+          "count": 3
+        },
+        {
+          "item": "イベントクエストを1回クリアする。",
+          "count": 1
+        },
+        {
+          "item": "上位のクラノダスを4頭討伐する。",
+          "count": 4
+        },
+        {
+          "item": "上位のヌ・エグドラを1頭狩猟する。",
+          "count": 1
+        },
+        {
+          "item": "★9ランク以上のクエストを1回クリアする。",
+          "count": 1
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieiwvmcthblavdoe27bkoiodium6qu7nkpjncbq54jj3oizdwhwbq@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigblvbfhk36oe5dfp45omvnggqthwhi5zp6f454efqqjcca5pjnlm@jpeg",
