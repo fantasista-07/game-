@@ -3,24 +3,19 @@
 (() => {
   if (!document.getElementById('abox-photo')) return;
 
-  // ── 武器種マスター ──────────────────────────────────────────
-  const WEAPON_KINDS = [
-    { kind: 'bow',           label: '弓' },
-    { kind: 'charge-blade',  label: 'チャージアックス' },
-    { kind: 'dual-blades',   label: '双剣' },
-    { kind: 'great-sword',   label: '大剣' },
-    { kind: 'gunlance',      label: 'ガンランス' },
-    { kind: 'hammer',        label: 'ハンマー' },
-    { kind: 'heavy-bowgun',  label: 'ヘビィボウガン' },
-    { kind: 'hunting-horn',  label: '狩猟笛' },
-    { kind: 'insect-glaive', label: '操虫棍' },
-    { kind: 'lance',         label: 'ランス' },
-    { kind: 'light-bowgun',  label: 'ライトボウガン' },
-    { kind: 'long-sword',    label: '太刀' },
-    { kind: 'switch-axe',    label: 'スラッシュアックス' },
-    { kind: 'sword-shield',  label: '片手剣' },
+  // ── 属性マスター ─────────────────────────────────────────────
+  const ATTRIBUTES = [
+    { attr: 'fire',      label: '火' },
+    { attr: 'water',     label: '水' },
+    { attr: 'thunder',   label: '雷' },
+    { attr: 'ice',       label: '氷' },
+    { attr: 'dragon',    label: '龍' },
+    { attr: 'paralysis', label: '麻痺' },
+    { attr: 'poison',    label: '毒' },
+    { attr: 'blast',     label: '爆破' },
+    { attr: 'none',      label: '無属性' },
   ];
-  const KIND_LABEL = Object.fromEntries(WEAPON_KINDS.map(w => [w.kind, w.label]));
+  const ATTR_LABEL = Object.fromEntries(ATTRIBUTES.map(a => [a.attr, a.label]));
 
   // ── ユーティリティ ───────────────────────────────────────────
   const $ = id => document.getElementById(id);
@@ -30,26 +25,26 @@
   const toHalf = s => s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
 
   // ── 在庫（localStorage） ─────────────────────────────────────
-  // { [kind]: { r8atk: N, r8aff: M, r7atk: P, r7aff: Q } }
+  // { [attr]: { r8atk: N, r8aff: M, r7atk: P, r7aff: Q } }
   let inventory = (() => {
-    try { return JSON.parse(localStorage.getItem('asim-box-inventory2') || '{}'); } catch { return {}; }
+    try { return JSON.parse(localStorage.getItem('asim-box-inventory3') || '{}'); } catch { return {}; }
   })();
   const saveInv = () => {
-    try { localStorage.setItem('asim-box-inventory2', JSON.stringify(inventory)); } catch {}
+    try { localStorage.setItem('asim-box-inventory3', JSON.stringify(inventory)); } catch {}
     document.dispatchEvent(new CustomEvent('artia-inventory-change', {detail: {...inventory}}));
   };
-  const getKind = kind => inventory[kind] ?? { r8atk: 0, r8aff: 0, r7atk: 0, r7aff: 0 };
-  const setKindKey = (kind, key, val) => {
-    inventory[kind] ??= { r8atk: 0, r8aff: 0, r7atk: 0, r7aff: 0 };
-    inventory[kind][key] = Math.max(0, val);
-    if (!Object.values(inventory[kind]).some(v => v > 0)) delete inventory[kind];
+  const getAttr = attr => inventory[attr] ?? { r8atk: 0, r8aff: 0, r7atk: 0, r7aff: 0 };
+  const setAttrKey = (attr, key, val) => {
+    inventory[attr] ??= { r8atk: 0, r8aff: 0, r7atk: 0, r7aff: 0 };
+    inventory[attr][key] = Math.max(0, val);
+    if (!Object.values(inventory[attr]).some(v => v > 0)) delete inventory[attr];
   };
 
   // ── 在庫テーブル描画 ─────────────────────────────────────────
   function renderInvTable() {
     const wrap = $('abox-inv-table');
-    const kinds = WEAPON_KINDS.filter(w => inventory[w.kind]);
-    if (!kinds.length) {
+    const attrs = ATTRIBUTES.filter(a => inventory[a.attr]);
+    if (!attrs.length) {
       wrap.innerHTML = '<p class="hint">在庫がありません。スクショを読み取るか手動で追加してください。</p>';
       return;
     }
@@ -60,16 +55,16 @@
       { key: 'r7aff', label: 'R7 会心' },
     ];
     let html = `<div class="scroll"><table class="charm-list-table"><thead><tr>
-      <th>武器種</th>${KEY_INFO.map(k => `<th>${k.label}</th>`).join('')}<th></th></tr></thead><tbody>`;
-    for (const { kind, label } of kinds) {
-      const d = getKind(kind);
+      <th>属性</th>${KEY_INFO.map(k => `<th>${k.label}</th>`).join('')}<th></th></tr></thead><tbody>`;
+    for (const { attr, label } of attrs) {
+      const d = getAttr(attr);
       html += `<tr><td>${label}</td>`;
       for (const { key } of KEY_INFO) {
         html += `<td><input type="number" min="0" value="${d[key]}"
-          data-kind="${kind}" data-key="${key}" class="abox-qty-input"
+          data-attr="${attr}" data-key="${key}" class="abox-qty-input"
           style="width:3.8rem;font:inherit;padding:.15rem .3rem;border:1px solid #cbd8ce;border-radius:.3rem"></td>`;
       }
-      html += `<td><button class="abox-del-btn" data-kind="${kind}"
+      html += `<td><button class="abox-del-btn" data-attr="${attr}"
         style="background:none;border:none;cursor:pointer;color:#999;font-size:.8rem">✕</button></td></tr>`;
     }
     html += '</tbody></table></div>';
@@ -77,7 +72,7 @@
 
     wrap.querySelectorAll('.abox-qty-input').forEach(inp => {
       inp.addEventListener('change', () => {
-        setKindKey(inp.dataset.kind, inp.dataset.key, parseInt(inp.value) || 0);
+        setAttrKey(inp.dataset.attr, inp.dataset.key, parseInt(inp.value) || 0);
         saveInv();
         renderInvTable();
         renderSim();
@@ -85,7 +80,7 @@
     });
     wrap.querySelectorAll('.abox-del-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        delete inventory[btn.dataset.kind];
+        delete inventory[btn.dataset.attr];
         saveInv();
         renderInvTable();
         renderSim();
@@ -95,14 +90,14 @@
 
   // ── 手動追加 ─────────────────────────────────────────────────
   $('abox-add-btn').addEventListener('click', () => {
-    const kind  = $('abox-add-kind').value;
+    const attr  = $('abox-add-kind').value;
     const rare  = $('abox-add-rare').value;   // "8" or "7"
     const bonus = $('abox-add-bonus').value;  // "atk" or "aff"
     const count = parseInt($('abox-add-count').value) || 0;
-    if (!kind || count <= 0) return;
+    if (!attr || count <= 0) return;
     const key = `r${rare}${bonus}`;
-    const d = getKind(kind);
-    setKindKey(kind, key, d[key] + count);
+    const d = getAttr(attr);
+    setAttrKey(attr, key, d[key] + count);
     saveInv();
     renderInvTable();
     renderSim();
@@ -256,8 +251,8 @@
 
   $('abox-scan').addEventListener('click', async () => {
     if (!imageQueue.length) return;
-    const kind = $('abox-scan-kind').value;
-    if (!kind) { alert('対象武器種を選択してください。'); return; }
+    const attr = $('abox-scan-kind').value;
+    if (!attr) { alert('パーツ属性を選択してください。'); return; }
 
     $('abox-scan').disabled = true;
     $('abox-progress').textContent = 'OCRを準備中…';
@@ -276,7 +271,7 @@
       }
 
       $('abox-progress').textContent = `完了（${imageQueue.length}枚 / ${allResults.length}行認識）`;
-      showCandidates(allResults, kind);
+      showCandidates(allResults, attr);
     } catch (e) {
       $('abox-progress').textContent = '読み取りに失敗しました。ネット接続とJPEG/PNG形式を確認してください。';
     } finally {
@@ -308,8 +303,6 @@
       const rare = [...ctxHalf.matchAll(/\b([78])\b/g)].map(m => parseInt(m[1])).find(n => n === 7 || n === 8) ?? 8;
 
       // 所持数: ボーナスキーワード以降の最初の合理的な数字 (1-99)
-      // ボーナスキーワード後のコンテキスト
-      const kwEnd = line.search(/基礎攻撃力増強|攻撃力増強|会心率増強/) + 5;
       const afterCtx = toHalf(lines.slice(i, Math.min(lines.length, i + 4)).join(' '));
       const afterNums = [...afterCtx.matchAll(/\b([1-9][0-9]*)\b/g)].map(m => parseInt(m[1]));
       // RARE値(7,8)を除いた最初の数字を所持数とする
@@ -322,7 +315,7 @@
   }
 
   // ── OCR候補表示 ─────────────────────────────────────────────
-  function showCandidates(rows, kind) {
+  function showCandidates(rows, attr) {
     const wrap = $('abox-ocr-candidates');
     if (!rows.length) {
       wrap.innerHTML = '<p class="hint">パーツ情報を認識できませんでした。スクショにアーティアボーナスの列（基礎攻撃力増強／会心率増強）が写っているか確認してください。</p>';
@@ -341,9 +334,9 @@
       { key: 'r7atk', label: 'RARE7 攻撃増強' },
       { key: 'r7aff', label: 'RARE7 会心増強' },
     ];
-    const kindLabel = KIND_LABEL[kind] || kind;
+    const attrLabel = ATTR_LABEL[attr] || attr;
 
-    let html = `<p class="hint">以下を認識しました（${kindLabel}として登録）。数量を確認して「在庫に追加」してください。</p>
+    let html = `<p class="hint">以下を認識しました（${attrLabel}属性として登録）。数量を確認して「在庫に追加」してください。</p>
       <div class="filters" style="margin-bottom:.5rem">`;
     for (const { key, label } of KEY_INFO) {
       html += `<label>${label}<input type="number" min="0" value="${totals[key]}"
@@ -365,20 +358,20 @@
     wrap.innerHTML = html;
 
     $('abox-cand-apply').addEventListener('click', () => {
-      const d = getKind(kind);
+      const d = getAttr(attr);
       let added = 0;
       for (const { key } of KEY_INFO) {
         const v = parseInt(document.getElementById(`abox-cand-${key}`)?.value) || 0;
-        if (v > 0) { setKindKey(kind, key, d[key] + v); added++; }
+        if (v > 0) { setAttrKey(attr, key, d[key] + v); added++; }
       }
       if (added) {
         saveInv();
         renderInvTable();
         renderSim();
-        // シミュレーション武器種を自動選択
-        $('abox-sim-kind').value = kind;
+        // シミュレーション属性を自動選択
+        $('abox-sim-kind').value = attr;
         renderSim();
-        wrap.innerHTML = `<p class="hint" style="color:#2a7a50">${kindLabel}の在庫を更新しました。</p>`;
+        wrap.innerHTML = `<p class="hint" style="color:#2a7a50">${attrLabel}属性の在庫を更新しました。</p>`;
       }
     });
   }
@@ -391,13 +384,13 @@
   const PER_SLOT_ATK = 5, PER_SLOT_AFF = 5;
 
   function renderSim() {
-    const kind = $('abox-sim-kind').value;
+    const attr = $('abox-sim-kind').value;
     const wrap = $('abox-sim-result');
-    if (!kind) { wrap.innerHTML = ''; return; }
+    if (!attr) { wrap.innerHTML = ''; return; }
 
-    const d = getKind(kind);
+    const d = getAttr(attr);
     const slots = Math.max(1, parseInt($('abox-slots').value) || 3);
-    const kindLabel = KIND_LABEL[kind] || kind;
+    const attrLabel = ATTR_LABEL[attr] || attr;
 
     const r8total = d.r8atk + d.r8aff;
     const r7total = d.r7atk + d.r7aff;
@@ -449,10 +442,9 @@
     // オススメ
     const best = combos.filter(c => d.r8atk >= c.atk && d.r8aff >= c.aff);
     if (best.length === combos.length) {
-      html += `<p class="hint" style="color:#1a5c30;margin-top:.4rem">✓ ${kindLabel}のすべての組み合わせが現在の在庫で実現可能です。</p>`;
+      html += `<p class="hint" style="color:#1a5c30;margin-top:.4rem">✓ ${attrLabel}属性のすべての組み合わせが現在の在庫で実現可能です。</p>`;
     } else if (best.length) {
       html += `<p class="hint" style="margin-top:.4rem">✓ 現在実現可能：${best.map(c => c.label).join('、')}</p>`;
-      // どれが狙い目か
       const neededForAtkMax = Math.max(0, slots - d.r8atk);
       const neededForAffMax = Math.max(0, slots - d.r8aff);
       if (neededForAtkMax <= neededForAffMax) {
@@ -466,7 +458,6 @@
 
     // 追加クラフト確率の補足
     if (best.length < combos.length) {
-      const pAtk = 1 / 2; // 各スロット50%で攻撃
       html += `<p class="hint" style="margin-top:.3rem;font-size:.82rem">※ 新しくパーツをクラフトする場合、各スロットの攻撃/会心は50%ずつ。
         上の「生産ボーナス確率」セクションで詳細確率を確認できます。</p>`;
     }
@@ -483,7 +474,7 @@
     applyInventory(data) {
       if (!data || typeof data !== 'object') return;
       inventory = {...data};
-      try { localStorage.setItem('asim-box-inventory2', JSON.stringify(inventory)); } catch {}
+      try { localStorage.setItem('asim-box-inventory3', JSON.stringify(inventory)); } catch {}
       renderInvTable();
       renderSim();
     },

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [v124]</title>
+<title>ワイルズ 装備シミュレーター [v125]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -116,7 +116,7 @@ thead { background: #e5eee7; }
 <script defer src="src/build-ui.js?v=62"></script>
 <script defer src="src/artia-weapons.js?v=2"></script>
 <script defer src="src/artia-simulator.js?v=3"></script>
-<script defer src="src/artia-box.js?v=5"></script>
+<script defer src="src/artia-box.js?v=6"></script>
 <script defer src="data/monster-details.js"></script>
 <script defer src="src/skill-list.js?v=2"></script>
 <script defer src="src/monster-list.js?v=3"></script>
@@ -127,7 +127,7 @@ thead { background: #e5eee7; }
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v124]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v125]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">構成を探す</a>
 <a href="#hr-recommendation" data-page="recommend-view">属性別に探す</a>
@@ -687,23 +687,18 @@ thead { background: #e5eee7; }
 <p class="hint">アーティアパーツBOX画面のスクショをOCRで一括読み取りし、RARE×ボーナス種別の在庫を登録します。7ページ分まとめてペーストして「すべて読み取る」で一括処理できます。</p>
 <details open><summary>スクショを読み取る</summary>
 <div class="filters" style="margin-top:.5rem">
-<label>対象武器種
+<label>パーツ属性
 <select id="abox-scan-kind">
 <option value="">（選択してください）</option>
-<option value="bow">弓</option>
-<option value="charge-blade">チャージアックス</option>
-<option value="dual-blades">双剣</option>
-<option value="great-sword">大剣</option>
-<option value="gunlance">ガンランス</option>
-<option value="hammer">ハンマー</option>
-<option value="heavy-bowgun">ヘビィボウガン</option>
-<option value="hunting-horn">狩猟笛</option>
-<option value="insect-glaive">操虫棍</option>
-<option value="lance">ランス</option>
-<option value="light-bowgun">ライトボウガン</option>
-<option value="long-sword">太刀</option>
-<option value="switch-axe">スラッシュアックス</option>
-<option value="sword-shield">片手剣</option>
+<option value="fire">火</option>
+<option value="water">水</option>
+<option value="thunder">雷</option>
+<option value="ice">氷</option>
+<option value="dragon">龍</option>
+<option value="paralysis">麻痺</option>
+<option value="poison">毒</option>
+<option value="blast">爆破</option>
+<option value="none">無属性</option>
 </select>
 </label>
 </div>
@@ -726,23 +721,18 @@ thead { background: #e5eee7; }
 <div id="abox-inv-table"></div>
 <div class="filters" style="margin-top:.5rem">
 <span style="font-size:.85rem;font-weight:650;align-self:center">手動追加</span>
-<label>武器種
+<label>属性
 <select id="abox-add-kind">
 <option value="">選択</option>
-<option value="bow">弓</option>
-<option value="charge-blade">チャージアックス</option>
-<option value="dual-blades">双剣</option>
-<option value="great-sword">大剣</option>
-<option value="gunlance">ガンランス</option>
-<option value="hammer">ハンマー</option>
-<option value="heavy-bowgun">ヘビィボウガン</option>
-<option value="hunting-horn">狩猟笛</option>
-<option value="insect-glaive">操虫棍</option>
-<option value="lance">ランス</option>
-<option value="light-bowgun">ライトボウガン</option>
-<option value="long-sword">太刀</option>
-<option value="switch-axe">スラッシュアックス</option>
-<option value="sword-shield">片手剣</option>
+<option value="fire">火</option>
+<option value="water">水</option>
+<option value="thunder">雷</option>
+<option value="ice">氷</option>
+<option value="dragon">龍</option>
+<option value="paralysis">麻痺</option>
+<option value="poison">毒</option>
+<option value="blast">爆破</option>
+<option value="none">無属性</option>
 </select>
 </label>
 <label>RARE
@@ -765,23 +755,18 @@ thead { background: #e5eee7; }
 <h3 style="font-size:.97rem;margin:1rem 0 .4rem">在庫から組み合わせシミュレーション</h3>
 <p class="hint">現在の在庫パーツで作れる最善の組み合わせを表示します。各スロットに1パーツを割り当て、ボーナスを最大化します。</p>
 <div class="filters">
-<label>武器種
+<label>属性
 <select id="abox-sim-kind">
-<option value="">（武器種を選択）</option>
-<option value="bow">弓</option>
-<option value="charge-blade">チャージアックス</option>
-<option value="dual-blades">双剣</option>
-<option value="great-sword">大剣</option>
-<option value="gunlance">ガンランス</option>
-<option value="hammer">ハンマー</option>
-<option value="heavy-bowgun">ヘビィボウガン</option>
-<option value="hunting-horn">狩猟笛</option>
-<option value="insect-glaive">操虫棍</option>
-<option value="lance">ランス</option>
-<option value="light-bowgun">ライトボウガン</option>
-<option value="long-sword">太刀</option>
-<option value="switch-axe">スラッシュアックス</option>
-<option value="sword-shield">片手剣</option>
+<option value="">（属性を選択）</option>
+<option value="fire">火</option>
+<option value="water">水</option>
+<option value="thunder">雷</option>
+<option value="ice">氷</option>
+<option value="dragon">龍</option>
+<option value="paralysis">麻痺</option>
+<option value="poison">毒</option>
+<option value="blast">爆破</option>
+<option value="none">無属性</option>
 </select>
 </label>
 <label>RARE8スロット数 <input id="abox-slots" type="number" min="1" max="5" value="3" style="width:3.5rem"></label>
