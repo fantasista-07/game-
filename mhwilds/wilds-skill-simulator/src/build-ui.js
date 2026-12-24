@@ -1364,11 +1364,10 @@
       buildArmor = buildArmor.map(piece => {
         const tokens = piece.rarity === 5 ? 3 : piece.rarity === 6 ? 2 : 0;
         if (!tokens) return piece;
-        const slots = [...piece.slots].sort((a, b) => b - a);
-        let i = 0, rem = tokens;
-        while (rem-- > 0) {
-          if (i < slots.length) slots[i] = Math.min(slots[i++] + 1, 3);
-          else { slots.push(1); i++; }
+        const slots = [...(piece.slots || [])].sort((a, b) => b - a);
+        for (let i = 0, rem = tokens; rem > 0; ) {
+          if (i < slots.length) { if (slots[i] < 3) { slots[i]++; rem--; } i++; }
+          else { slots.push(1); i++; rem--; }
         }
         return {...piece, slots: slots.sort((a, b) => b - a)};
       });
