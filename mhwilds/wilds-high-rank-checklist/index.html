@@ -161,7 +161,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v71</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v72</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -1329,6 +1329,15 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     } catch { return serverJson; }
   }
 
+  // チェック・スキップはunionマージ（両方の済みインデックスを保持）
+  function mergeIndexArray(serverJson, localJson) {
+    try {
+      const server = JSON.parse(serverJson) || [];
+      const local = JSON.parse(localJson || '[]') || [];
+      return JSON.stringify([...new Set([...server, ...local])]);
+    } catch { return serverJson; }
+  }
+
   // バウンティデータはcaptured_atが新しい方を優先
   function mergeBountyData(serverJson, localJson) {
     try {
@@ -1351,8 +1360,10 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       try {
         if (key === 'wilds-memo:items') {
           localStorage.setItem(key, mergeMemoItems(value, localStorage.getItem(key)));
-        } else if (key.startsWith('wilds-game-bounty:')) {
+        } else if (key.startsWith('wilds-game-bounty:') && !key.includes('-checks:') && !key.includes('-skips:')) {
           localStorage.setItem(key, mergeBountyData(value, localStorage.getItem(key)));
+        } else if (key.startsWith('wilds-game-bounty-checks:') || key.startsWith('wilds-game-bounty-skips:')) {
+          localStorage.setItem(key, mergeIndexArray(value, localStorage.getItem(key)));
         } else {
           localStorage.setItem(key, value);
         }
