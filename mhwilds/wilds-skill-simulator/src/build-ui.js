@@ -1212,14 +1212,16 @@
 
   const GENERIC_OFFENSE_SKILLS = new Set([
     '攻撃', '見切り', '超会心', '業物', '達人芸', '匠', '剛刃研磨',
-    '弱点特効', '渾身', '連撃', '逆恨み', '逆襲', '挑戦者', '急襲', '攻勢',
+    '弱点特効', '渾身', '連撃', '逆恨み', '逆襲', '挑戦者', '急襲',
   ]);
+  const STATUS_OFFENSE = {poison: '攻勢', paralysis: '攻勢'};
   const ELEM_MAP = {fire: '火', water: '水', thunder: '雷', ice: '氷', dragon: '龍'};
   function weaponOffenseSet(w) {
     return new Set([
       ...GENERIC_OFFENSE_SKILLS,
       ...(weaponKindOffense[w.kind] || []),
       ...(w.elements || []).map(({element}) => ELEM_MAP[element]).filter(Boolean).map(e => `${e}属性攻撃強化`),
+      ...(w.statuses || []).map(s => STATUS_OFFENSE[s]).filter(Boolean),
     ]);
   }
 
