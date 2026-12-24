@@ -161,7 +161,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v66</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v67</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -603,16 +603,17 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       rd.readAsDataURL(file);
     });
     const mimeType = file.type || 'image/jpeg';
-    const model = localStorage.getItem('geminiModel') || 'gemini-2.0-flash-lite';
-    const MAX_RETRIES = 3;
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-      if (attempt > 0) {
-        const wait = attempt * 5;
-        onStatus?.(`🔄 503リトライ中 (${attempt}/${MAX_RETRIES}) ${wait}秒待機…`);
-        ocrLog(`503リトライ ${attempt}/${MAX_RETRIES}: ${wait}秒待機`);
-        await new Promise(r => setTimeout(r, wait * 1000));
+    const primaryModel = localStorage.getItem('geminiModel') || 'gemini-2.0-flash-lite';
+    const FALLBACK_MODELS = ['gemini-2.0-flash-lite', 'gemini-1.5-flash'];
+    const models = [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
+
+    for (let i = 0; i < models.length; i++) {
+      const model = models[i];
+      if (i > 0) {
+        onStatus?.(`🔄 フォールバック: ${model} で再試行…`);
+        ocrLog(`フォールバック (${i}/${models.length - 1}): ${model}`);
       }
-      onStatus?.('🤖 AI解析中…');
+      onStatus?.(`🤖 AI解析中… [${model}]`);
       const ocrCtrl = new AbortController();
       const ocrTimer = setTimeout(() => ocrCtrl.abort(), 60000);
       let r;
@@ -627,7 +628,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
         );
       } catch(e) {
         clearTimeout(ocrTimer);
-        throw new Error(e.name === 'AbortError' ? 'Gemini APIタイムアウト（60秒）' : `通信エラー: ${e.message}`);
+        throw new Error(e.name === 'AbortError' ? `Gemini APIタイムアウト（60秒）[${model}]` : `通信エラー: ${e.message}`);
       }
       clearTimeout(ocrTimer);
       if (!r.ok) {
@@ -638,8 +639,8 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
           const retry = retryMatch ? `約${retryMatch[1].replace(/(\d+)h/,'$1時間').replace(/(\d+)m/,'$1分').replace(/[\d.]+s/,'')}後` : '時間をおいて';
           throw Object.assign(new Error(`API使用上限超過（1日20回）。${retry}リトライしてください。`), {isQuotaError: true});
         }
-        if (r.status === 503 && attempt < MAX_RETRIES) {
-          ocrLog(`503 サーバー過負荷 (attempt ${attempt + 1})`);
+        if (r.status === 503 && i < models.length - 1) {
+          ocrLog(`503 サーバー過負荷 [${model}]、次のモデルへ`);
           continue;
         }
         throw new Error(`Gemini ${r.status}: ${msg.slice(0, 120)}`);
@@ -650,9 +651,10 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       const result = JSON.parse(text);
       if (result.remaining_time) result.valid_until = parseExpiry(result.remaining_time);
       result.captured_at = new Date().toISOString();
+      if (i > 0) ocrLog(`✅ ${model} で成功`);
       return result;
     }
-    throw new Error('Gemini 503: サーバー過負荷（3回リトライしても失敗）。しばらく後に再試行してください。');
+    throw new Error('Gemini 503: 全モデルでサーバー過負荷。しばらく後に再試行してください。');
   }
 
   function loadData(category) {
