@@ -82,12 +82,12 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 .info-card strong { display: block; margin-bottom: .4rem; color: #1a2820; }
 .info-loading, .info-error, .info-placeholder { color: var(--muted); font-size: .9rem; margin: 0; }
 .bounty-conditions { list-style: none; padding: 0; margin: .5rem 0 0; }
-.bounty-condition { display: flex; align-items: flex-start; padding: .3rem 0; border-top: 1px solid var(--border); font-size: .9rem; color: #3a4a44; overflow-wrap: anywhere; }
+.bounty-condition { display: flex; flex-wrap: wrap; align-items: flex-start; padding: .3rem 0; border-top: 1px solid var(--border); font-size: .9rem; color: #3a4a44; gap: .15rem 0; }
 .bounty-condition:first-child { border-top: none; }
-.bounty-label { display: flex; align-items: flex-start; gap: .5rem; padding: 0; cursor: pointer; flex: 1; min-width: 0; }
-.bounty-ctext { overflow-wrap: anywhere; min-width: 0; }
+.bounty-label { display: flex; align-items: flex-start; gap: .5rem; padding: 0; cursor: pointer; flex: 1 1 100%; min-width: 0; }
+.bounty-ctext { overflow-wrap: anywhere; min-width: 0; flex: 1; }
 .bounty-check { flex-shrink: 0; width: 1.1rem; height: 1.1rem; margin-top: .1rem; accent-color: var(--accent); cursor: pointer; }
-.bounty-rewards-inline { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; flex-shrink: 0; }
+.bounty-rewards-inline { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; flex: 1; padding-left: 1.6rem; }
 .bounty-skip { flex-shrink: 0; align-self: flex-start; font-size: .75rem; background: transparent; border: 1px solid var(--muted); border-radius: .4rem; color: var(--muted); cursor: pointer; padding: .1rem .4rem; line-height: 1.4; margin-left: .4rem; font: inherit; }
 .bounty-skip:hover { border-color: #b05020; color: #b05020; }
 .bounty-condition.skipped { opacity: .4; }
@@ -167,7 +167,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v74</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v75</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
