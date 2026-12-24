@@ -1368,7 +1368,7 @@
         let i = 0, rem = tokens;
         while (rem-- > 0) {
           if (i < slots.length) slots[i] = Math.min(slots[i++] + 1, 3);
-          else slots.push(1);
+          else { slots.push(1); i++; }
         }
         return {...piece, slots: slots.sort((a, b) => b - a)};
       });
