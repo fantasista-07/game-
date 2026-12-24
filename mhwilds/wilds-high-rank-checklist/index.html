@@ -113,7 +113,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 .game-bounty-upload-btn:hover { border-color: var(--accent); color: var(--accent); }
 .game-bounty-ocr-status { font-size: .78rem; color: var(--muted); }
 .game-bounty-card-header { display: flex; align-items: center; gap: .5rem; margin-bottom: .3rem; flex-wrap: wrap; }
-.game-bounty-category { font-weight: bold; color: var(--accent); font-size: .9rem; flex: 1; }
+.game-bounty-category { font-weight: bold; color: var(--accent); font-size: .9rem; flex: 1; word-break: keep-all; }
 .game-bounty-expires { font-size: .75rem; color: var(--muted); }
 .game-bounty-expires.expired { color: #b05020; }
 .game-bounty-del { font-size: .7rem; background: transparent; border: 1px solid #c8d4d0; border-radius: .3rem; color: #8a9e98; cursor: pointer; padding: .1rem .35rem; flex-shrink: 0; }
@@ -167,7 +167,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v77</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v78</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
