@@ -646,6 +646,7 @@
       charms: inventory.charms,
       'saved-builds': savedBuildsData,
       presets,
+      'artia-box': window.wildsArtiaBox?.getInventory() ?? null,
     }),
     applyUserData(data) {
       if (Array.isArray(data.charms)) {
@@ -664,9 +665,15 @@
         try { localStorage.setItem(presetKey, JSON.stringify(presets)); } catch {}
         showPresets();
       }
+      if (data['artia-box'] && typeof data['artia-box'] === 'object') {
+        window.wildsArtiaBox?.applyInventory(data['artia-box']);
+      }
     },
   });
   _sync = sync;
+  document.addEventListener('artia-inventory-change', e => {
+    _sync?.saveUserData('artia-box', e.detail).catch(() => {});
+  });
   const waitSyncIdle = (timeoutMs = 10000) => new Promise((resolve, reject) => {
     if (!sync.isBusy?.()) { resolve(); return; }
     const start = Date.now();

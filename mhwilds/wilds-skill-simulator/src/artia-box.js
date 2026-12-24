@@ -34,7 +34,10 @@
   let inventory = (() => {
     try { return JSON.parse(localStorage.getItem('asim-box-inventory2') || '{}'); } catch { return {}; }
   })();
-  const saveInv = () => { try { localStorage.setItem('asim-box-inventory2', JSON.stringify(inventory)); } catch {} };
+  const saveInv = () => {
+    try { localStorage.setItem('asim-box-inventory2', JSON.stringify(inventory)); } catch {}
+    document.dispatchEvent(new CustomEvent('artia-inventory-change', {detail: {...inventory}}));
+  };
   const getKind = kind => inventory[kind] ?? { r8atk: 0, r8aff: 0, r7atk: 0, r7aff: 0 };
   const setKindKey = (kind, key, val) => {
     inventory[kind] ??= { r8atk: 0, r8aff: 0, r7atk: 0, r7aff: 0 };
@@ -474,4 +477,15 @@
   $('abox-sim-kind').addEventListener('change', renderSim);
   $('abox-slots').addEventListener('change', renderSim);
   renderSim();
+
+  window.wildsArtiaBox = {
+    getInventory: () => ({...inventory}),
+    applyInventory(data) {
+      if (!data || typeof data !== 'object') return;
+      inventory = {...data};
+      try { localStorage.setItem('asim-box-inventory2', JSON.stringify(inventory)); } catch {}
+      renderInvTable();
+      renderSim();
+    },
+  };
 })();
