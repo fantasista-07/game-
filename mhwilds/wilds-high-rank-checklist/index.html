@@ -167,7 +167,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v76</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v77</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -1354,7 +1354,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     if (error) throw error;
     if (user?.id !== current.id) return;
     // サーバーデータをマップに展開（checks/skipsのcaptured_at比較に使う）
-    const serverMap = Object.fromEntries(data.map(({entry_key, value}) => [entry_key, value]));
+    const serverMap = Object.fromEntries((data || []).map(({entry_key, value}) => [entry_key, value]));
     for (const [key, value] of Object.entries(serverMap)) {
       try {
         if (key === 'wilds-memo:items') {
@@ -1378,7 +1378,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     if (typeof window._reloadMemo === 'function') window._reloadMemo();
   }
 
-  const sync = () => { if (user && !busy) run(async () => { await pull(); await push(); }).catch(report); };
+  const sync = () => { if (user && !busy) run(async () => { statusEl.textContent = '同期中…'; await pull(); await push(); }).catch(report); };
   refreshBtn.onclick = sync;
   pullBtn.onclick = () => { if (user && !busy) run(async () => { await pull(); }).catch(report); };
   window.addEventListener('focus', sync);
@@ -1402,7 +1402,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       owner_id: user.id, entry_key: key, value,
     }));
     if (rows.length) {
-      const {error} = await client.from(TABLE).upsert(rows, {onConflict: 'owner_id,entry_key', ignoreDuplicates: true});
+      const {error} = await client.from(TABLE).upsert(rows, {onConflict: 'owner_id,entry_key'});
       if (error) throw error;
     }
     statusEl.textContent = `端末のデータをクラウドに保存しました（${rows.length}件）。`;
