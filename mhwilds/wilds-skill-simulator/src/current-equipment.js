@@ -116,7 +116,54 @@ window.wildsCurrentEquipment = {
       const counts = new Map();
       for (const {jewel} of decorations) counts.set(jewel.id, (counts.get(jewel.id) || 0) + 1);
       const defense = equipment.reduce((sum, piece) => sum + piece.defense, 0);
-      setBaseline(describeBuild(weapon, {pieces: equipment, charm, decorations, defense}, counts));
+      const candidate = describeBuild(weapon, {pieces: equipment, charm, decorations, defense}, counts);
+      setBaseline(candidate);
+
+      // 結果パネルにスキル・防御力を表示
+      const resultPanel = document.getElementById('current-equipment-result');
+      if (!resultPanel) return;
+      resultPanel.hidden = false;
+      resultPanel.replaceChildren();
+
+      // 防御力行
+      const defP = document.createElement('p');
+      defP.style.cssText = 'margin:.2rem 0 .5rem;font-size:.9rem';
+      defP.textContent = `防御力 ${candidate.defense}（強化後最大 ${candidate.maxDefense}）`;
+      resultPanel.append(defP);
+
+      // 装備一覧
+      const partNames = ['頭', '胴', '腕', '腰', '脚'];
+      const equipLines = [
+        `武器：${candidate.weapon.name}`,
+        ...candidate.parts.map((p, i) => `${partNames[i]}：${p.name}`),
+        `護石：${candidate.charm?.name || 'なし'}`,
+      ];
+      const equipP = document.createElement('p');
+      equipP.style.cssText = 'font-size:.8rem;color:#666;margin:.2rem 0 .6rem;line-height:1.6';
+      equipP.textContent = equipLines.join('　');
+      resultPanel.append(equipP);
+
+      // 合計スキル
+      const skillEntries = Object.entries(candidate.skills).sort((a, b) => b[1] - a[1]);
+      if (skillEntries.length) {
+        const skillTitle = document.createElement('p');
+        skillTitle.style.cssText = 'font-size:.85rem;font-weight:650;margin:.3rem 0 .2rem';
+        skillTitle.textContent = '合計スキル';
+        resultPanel.append(skillTitle);
+        const ul = document.createElement('ul');
+        ul.className = 'build-skill-list';
+        for (const [name, level] of skillEntries) {
+          const li = document.createElement('li');
+          li.textContent = `${name} Lv${level}`;
+          ul.append(li);
+        }
+        resultPanel.append(ul);
+      } else {
+        const noSkill = document.createElement('p');
+        noSkill.textContent = 'スキルなし';
+        noSkill.style.cssText = 'font-size:.85rem;color:#888;margin:.2rem 0';
+        resultPanel.append(noSkill);
+      }
     });
   },
 };

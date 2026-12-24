@@ -108,7 +108,7 @@ thead { background: #e5eee7; }
 <script defer src="data/unlocks.js?v=6"></script>
 <script defer src="src/unlocks.js?v=4"></script>
 <script defer src="src/hr-recommendations.js?v=45"></script>
-<script defer src="src/current-equipment.js"></script>
+<script defer src="src/current-equipment.js?v=2"></script>
 <script defer src="data/sync-config.js"></script>
 <script defer src="src/inventory-sync.js?v=6"></script>
 <script defer src="src/skill-categories.js?v=4"></script>
@@ -255,11 +255,12 @@ thead { background: #e5eee7; }
 </div>
 <p id="baseline-status" role="status"></p>
 <details id="current-equipment">
-<summary>現在の装備を手動で登録して比較</summary>
+<summary>装備を指定してスキルを確認・比較</summary>
 <form id="current-equipment-form">
 <div id="current-equipment-fields"></div>
-<p><button>登録する</button></p>
+<p><button>スキルを確認・検索結果と比較</button></p>
 </form>
+<div id="current-equipment-result" hidden style="margin-top:.8rem;border-top:1px solid #ddeadf;padding-top:.6rem"></div>
 </details>
 <div id="matchup-summary"></div>
 <div id="build-results"></div>
@@ -268,7 +269,7 @@ thead { background: #e5eee7; }
 <div id="recommend-view" data-view hidden>
 <section id="hr-recommendation">
 <h2>HR・武器種から装備を提案</h2>
-<p><a id="current-equipment-link" href="#current-equipment">今の装備を登録して比較</a> ／ <a href="#owned-jewels">所持品を管理</a></p>
+<p><a id="current-equipment-link" href="#current-equipment">装備を指定してスキルを確認・比較</a> ／ <a href="#owned-jewels">所持品を管理</a></p>
 <p>上で指定したHRと武器種で、無属性・属性別・状態異常の候補を検索します。登録済みの解放条件を優先し、条件が未確認の装備はHRから推定したレア度を使います。</p>
 <details><summary>装備の解放条件・クリア済みクエスト</summary>
 <label>★ 波衣竜の狩猟証Ｓの入手状況（チャタロッドⅣ）
