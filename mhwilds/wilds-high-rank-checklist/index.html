@@ -161,7 +161,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v68</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v69</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -603,6 +603,12 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       rd.readAsDataURL(file);
     });
     const mimeType = file.type || 'image/jpeg';
+    const DEPRECATED_MODELS = ['gemini-2.0-flash-lite', 'gemini-flash-latest', 'gemini-3.5-flash-lite-preview'];
+    const storedModel = localStorage.getItem('geminiModel');
+    if (storedModel && DEPRECATED_MODELS.includes(storedModel)) {
+      ocrLog(`廃止モデル検出: ${storedModel} → localStorageから削除`);
+      localStorage.removeItem('geminiModel');
+    }
     const primaryModel = localStorage.getItem('geminiModel') || 'gemini-3.5-flash-lite';
     const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-1.5-flash'];
     const models = [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
@@ -638,6 +644,10 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
           const retryMatch = msg.match(/retry in ([\dhms.]+)/i);
           const retry = retryMatch ? `約${retryMatch[1].replace(/(\d+)h/,'$1時間').replace(/(\d+)m/,'$1分').replace(/[\d.]+s/,'')}後` : '時間をおいて';
           throw Object.assign(new Error(`API使用上限超過（1日20回）。${retry}リトライしてください。`), {isQuotaError: true});
+        }
+        if (r.status === 404 && localStorage.getItem('geminiModel') === model) {
+          localStorage.removeItem('geminiModel');
+          ocrLog(`廃止モデル: ${model} → localStorageから自動削除`);
         }
         if ((r.status === 503 || r.status === 404) && i < models.length - 1) {
           ocrLog(`${r.status} [${model}]、次のモデルへ`);
