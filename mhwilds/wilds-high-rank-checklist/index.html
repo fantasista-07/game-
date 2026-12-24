@@ -121,6 +121,11 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 .info-card.is-expired { opacity: .65; }
 .bounty-expired-notice { font-size: .8rem; color: #b05020; background: #fdf0ea; border: 1px solid #e8c4a8; border-radius: .5rem; padding: .3rem .65rem; margin: .2rem 0 .4rem; }
 #event-quest-cards { margin-top: .5rem; }
+details.bounty-accordion > summary { cursor:pointer; user-select:none; list-style:none; display:flex; align-items:center; gap:.4rem; padding:.7rem 1rem; }
+details.bounty-accordion > summary::marker, details.bounty-accordion > summary::-webkit-details-marker { display:none; }
+details.bounty-accordion > summary .ba-arrow::before { content:'▸'; font-size:.8rem; color:var(--muted); }
+details.bounty-accordion[open] > summary .ba-arrow::before { content:'▾'; }
+details.bounty-accordion .ba-body { padding:0 1rem .7rem; }
 details.eq-group { margin-bottom: .4rem; }
 details.eq-group > summary { cursor: pointer; font-size: .88rem; font-weight: bold; color: var(--accent); padding: .3rem .4rem; list-style: none; user-select: none; }
 details.eq-group > summary::marker, details.eq-group > summary::-webkit-details-marker { display: none; }
@@ -161,7 +166,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v72</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v73</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -339,12 +344,14 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
   const rewards = target.rewards;
   const ocrCacheKey = 'wilds-bounty-ocr:' + (target.valid_until?.slice(0, 10) ?? dates[0]);
 
-  el.innerHTML = `<div class="info-card">
-    <strong>今日のバウンティ</strong>${until}
-    ${timestampHtml}
-    <ul class="bounty-conditions">${condHtml}</ul>
-    <p class="info-source"><a href="${target.source_url}" target="_blank" rel="noopener">詳細・報酬は元投稿を確認 →</a></p>
-  </div>`;
+  el.innerHTML = `<details class="info-card bounty-accordion">
+    <summary><span class="ba-arrow"></span><strong>今日のバウンティ</strong>${until}</summary>
+    <div class="ba-body">
+      ${timestampHtml}
+      <ul class="bounty-conditions">${condHtml}</ul>
+      <p class="info-source"><a href="${target.source_url}" target="_blank" rel="noopener">詳細・報酬は元投稿を確認 →</a></p>
+    </div>
+  </details>`;
 
   function showRewards(items) {
     const card = el.querySelector('.info-card');
@@ -796,14 +803,8 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
               r.name = r.text_name || resolveIcon(r.icon_kind, r.icon_color, iconMap) || `[${r.icon_kind}:${r.icon_color}]`;
             }
           }
-          const existing = loadData(result.category);
-          const existingTexts = (existing?.conditions || []).map(c => c.text).join('|');
-          const newTexts = (result.conditions || []).map(c => c.text).join('|');
-          if (existingTexts && existingTexts !== newTexts) {
-            try { localStorage.removeItem(CHECKS_PFX + result.category); } catch {}
-            try { localStorage.removeItem(SKIPS_PFX + result.category); } catch {}
-            ocrLog(`条件変更を検出: チェック情報をリセット`);
-          }
+          try { localStorage.removeItem(CHECKS_PFX + result.category); } catch {}
+          try { localStorage.removeItem(SKIPS_PFX + result.category); } catch {}
           try { localStorage.setItem(DATA_PFX + result.category, JSON.stringify(result)); } catch {}
           done++;
           ocrLog(`✅ 成功: category=${result.category}`);
@@ -1329,15 +1330,6 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     } catch { return serverJson; }
   }
 
-  // チェック・スキップはunionマージ（両方の済みインデックスを保持）
-  function mergeIndexArray(serverJson, localJson) {
-    try {
-      const server = JSON.parse(serverJson) || [];
-      const local = JSON.parse(localJson || '[]') || [];
-      return JSON.stringify([...new Set([...server, ...local])]);
-    } catch { return serverJson; }
-  }
-
   // バウンティデータはcaptured_atが新しい方を優先
   function mergeBountyData(serverJson, localJson) {
     try {
@@ -1350,20 +1342,30 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     } catch { return serverJson; }
   }
 
+  function bountyTime(json) {
+    try { return new Date(JSON.parse(json)?.captured_at || 0).getTime(); } catch { return 0; }
+  }
+
   async function pull() {
     const current = user;
     if (!current) return;
     const {data, error} = await client.from(TABLE).select('entry_key,value').eq('owner_id', current.id);
     if (error) throw error;
     if (user?.id !== current.id) return;
-    for (const {entry_key: key, value} of data) {
+    // サーバーデータをマップに展開（checks/skipsのcaptured_at比較に使う）
+    const serverMap = Object.fromEntries(data.map(({entry_key, value}) => [entry_key, value]));
+    for (const [key, value] of Object.entries(serverMap)) {
       try {
         if (key === 'wilds-memo:items') {
           localStorage.setItem(key, mergeMemoItems(value, localStorage.getItem(key)));
         } else if (key.startsWith('wilds-game-bounty:') && !key.includes('-checks:') && !key.includes('-skips:')) {
           localStorage.setItem(key, mergeBountyData(value, localStorage.getItem(key)));
         } else if (key.startsWith('wilds-game-bounty-checks:') || key.startsWith('wilds-game-bounty-skips:')) {
-          localStorage.setItem(key, mergeIndexArray(value, localStorage.getItem(key)));
+          // バウンティデータが新しい方のchecks/skipsを使う
+          const cat = key.replace('wilds-game-bounty-checks:', '').replace('wilds-game-bounty-skips:', '');
+          const serverBountyTime = bountyTime(serverMap['wilds-game-bounty:' + cat]);
+          const localBountyTime = bountyTime(localStorage.getItem('wilds-game-bounty:' + cat));
+          if (localBountyTime <= serverBountyTime) localStorage.setItem(key, value);
         } else {
           localStorage.setItem(key, value);
         }
