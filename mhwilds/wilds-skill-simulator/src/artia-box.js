@@ -177,18 +177,18 @@
   document.head.appendChild(style);
   pasteField.addEventListener('input', updatePlaceholder);
 
-  function extractImageItem(items) {
-    return Array.from(items ?? []).find(i => i.kind === 'file' && i.type.startsWith('image/'));
+  function extractImageItems(items) {
+    return Array.from(items ?? []).filter(i => i.kind === 'file' && i.type.startsWith('image/'));
   }
 
   $('abox-paste-btn').addEventListener('click', async () => {
     $('abox-progress').textContent = 'クリップボードを確認中…';
     try {
       const items = await navigator.clipboard.read();
-      let found = false;
+      let found = 0;
       for (const item of items) {
         const type = item.types.find(t => t.startsWith('image/'));
-        if (type) { enqueueFile(await item.getType(type)); found = true; }
+        if (type) { enqueueFile(await item.getType(type)); found++; }
       }
       if (!found) $('abox-progress').textContent = '画像が見つかりませんでした。スクリーンショットをコピーしてからお試しください。';
       else $('abox-progress').textContent = `${imageQueue.length}枚追加済み`;
@@ -202,11 +202,12 @@
 
   pasteField.addEventListener('paste', e => {
     e.preventDefault();
-    const item = extractImageItem(e.clipboardData?.items);
-    if (item) {
-      enqueueFile(item.getAsFile());
+    const imgs = extractImageItems(e.clipboardData?.items);
+    if (imgs.length) {
+      imgs.forEach(i => enqueueFile(i.getAsFile()));
       pasteField.textContent = '';
       updatePlaceholder();
+      $('abox-progress').textContent = `${imageQueue.length}枚追加済み`;
     } else {
       $('abox-progress').textContent = '画像データが見つかりませんでした。スクリーンショットをコピーしてからペーストしてください。';
     }
@@ -215,9 +216,9 @@
   document.addEventListener('paste', e => {
     if (e.target === pasteField) return;
     if (!document.getElementById('artia-box')?.closest('[hidden]') === false) return;
-    const item = extractImageItem(e.clipboardData?.items);
-    if (item) {
-      enqueueFile(item.getAsFile());
+    const imgs = extractImageItems(e.clipboardData?.items);
+    if (imgs.length) {
+      imgs.forEach(i => enqueueFile(i.getAsFile()));
       $('abox-progress').textContent = `${imageQueue.length}枚追加済み`;
     }
   });
