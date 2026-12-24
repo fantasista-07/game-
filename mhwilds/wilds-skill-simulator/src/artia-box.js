@@ -289,8 +289,10 @@
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
-      const isAtk = /基礎攻撃力増強|攻撃力増強/.test(line);
-      const isAff = /会心率増強/.test(line);
+      // Tesseractが文字間にスペースを挿入する場合があるため、スペース除去版で判定
+      const lineCompact = line.replace(/\s+/g, '');
+      const isAtk = /基礎攻撃力増強|攻撃力増強/.test(lineCompact);
+      const isAff = /会心率増強/.test(lineCompact);
       if (!isAtk && !isAff) continue;
 
       const bonusType = isAtk ? 'atk' : 'aff';

@@ -717,6 +717,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
           const s = loadChecks(cat);
           cb.checked ? (!s.includes(i) && s.push(i)) : s.splice(s.indexOf(i),1);
           try { localStorage.setItem(CHECKS_PFX+cat, JSON.stringify(s)); } catch {}
+          window._touchKey?.(CHECKS_PFX+cat); window._syncChanged?.();
         });
         skipBtn?.addEventListener('click', () => {
           const skipped = li.classList.toggle('skipped');
@@ -724,6 +725,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
           const s = loadSkips(cat);
           skipped ? (!s.includes(i) && s.push(i)) : s.splice(s.indexOf(i),1);
           try { localStorage.setItem(SKIPS_PFX+cat, JSON.stringify(s)); } catch {}
+          window._touchKey?.(SKIPS_PFX+cat); window._syncChanged?.();
         });
       });
 
@@ -1063,6 +1065,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
   }
   function persist(items) {
     try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
+    window._touchKey?.(KEY); window._syncChanged?.();
   }
 
   function render() {
@@ -1269,7 +1272,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <script src="../wilds-skill-simulator/data/sync-config.js"></script>
 <script>
 (function checklistSync() {
-  const SYNC_PREFIXES = ['wilds-high-rank:', 'wilds-game-bounty:', 'wilds-game-bounty-checks:', 'wilds-game-bounty-skips:', 'wilds-memo:items'];
+  const SYNC_PREFIXES = ['wilds-high-rank:', 'wilds-game-bounty:', 'wilds-game-bounty-checks:', 'wilds-game-bounty-skips:', 'wilds-memo:items', 'wilds-sync-meta'];
   const TABLE = 'wilds_checklist';
 
   const statusEl = document.getElementById('checklist-sync-status');
@@ -1347,31 +1350,66 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     try { return new Date(JSON.parse(json)?.captured_at || 0).getTime(); } catch { return 0; }
   }
 
+  // キーごとの最終更新タイムスタンプを wilds-sync-meta に記録
+  function touchKey(key) {
+    try {
+      const meta = JSON.parse(localStorage.getItem('wilds-sync-meta') || '{}');
+      meta[key] = new Date().toISOString();
+      localStorage.setItem('wilds-sync-meta', JSON.stringify(meta));
+    } catch {}
+  }
+  window._touchKey = touchKey;
+
+  // 変更検知 → 3秒 debounce で自動push
+  let _pushTimer = null;
+  window._syncChanged = () => {
+    if (_pushTimer) clearTimeout(_pushTimer);
+    _pushTimer = setTimeout(() => {
+      _pushTimer = null;
+      if (user && !busy) run(() => push()).catch(() => {});
+    }, 3000);
+  };
+
   async function pull() {
     const current = user;
     if (!current) return;
     const {data, error} = await client.from(TABLE).select('entry_key,value').eq('owner_id', current.id);
     if (error) throw error;
     if (user?.id !== current.id) return;
-    // サーバーデータをマップに展開（checks/skipsのcaptured_at比較に使う）
     const serverMap = Object.fromEntries((data || []).map(({entry_key, value}) => [entry_key, value]));
+
+    // タイムスタンプメタを取得（キーごとの最終更新時刻）
+    const serverMeta = JSON.parse(serverMap['wilds-sync-meta'] || '{}');
+    const localMeta  = JSON.parse(localStorage.getItem('wilds-sync-meta') || '{}');
+
     for (const [key, value] of Object.entries(serverMap)) {
       try {
+        if (key === 'wilds-sync-meta') continue; // 後でまとめてマージ
         if (key === 'wilds-memo:items') {
           localStorage.setItem(key, mergeMemoItems(value, localStorage.getItem(key)));
         } else if (key.startsWith('wilds-game-bounty:') && !key.includes('-checks:') && !key.includes('-skips:')) {
           localStorage.setItem(key, mergeBountyData(value, localStorage.getItem(key)));
         } else if (key.startsWith('wilds-game-bounty-checks:') || key.startsWith('wilds-game-bounty-skips:')) {
-          // バウンティデータが新しい方のchecks/skipsを使う
           const cat = key.replace('wilds-game-bounty-checks:', '').replace('wilds-game-bounty-skips:', '');
           const serverBountyTime = bountyTime(serverMap['wilds-game-bounty:' + cat]);
-          const localBountyTime = bountyTime(localStorage.getItem('wilds-game-bounty:' + cat));
+          const localBountyTime  = bountyTime(localStorage.getItem('wilds-game-bounty:' + cat));
           if (localBountyTime <= serverBountyTime) localStorage.setItem(key, value);
         } else {
-          localStorage.setItem(key, value);
+          // wilds-high-rank:* など: タイムスタンプで比較し新しい方を採用
+          const st = serverMeta[key] ? new Date(serverMeta[key]).getTime() : 0;
+          const lt = localMeta[key]  ? new Date(localMeta[key]).getTime()  : 0;
+          if (st >= lt) localStorage.setItem(key, value);
         }
       } catch {}
     }
+
+    // メタをマージ（キーごとに新しいタイムスタンプを保持）
+    const mergedMeta = {...localMeta};
+    for (const [k, v] of Object.entries(serverMeta)) {
+      if (!mergedMeta[k] || new Date(v) > new Date(mergedMeta[k])) mergedMeta[k] = v;
+    }
+    localStorage.setItem('wilds-sync-meta', JSON.stringify(mergedMeta));
+
     statusEl.textContent = '同期しました。';
     if (typeof window._reloadChecklist === 'function') window._reloadChecklist();
     if (typeof window._renderGameBountyCards === 'function') window._renderGameBountyCards();

@@ -15,6 +15,8 @@ function read(key) {
 function save(key, value) {
   try {
     localStorage.setItem(prefix + key, value);
+    window._touchKey?.(prefix + key);
+    window._syncChanged?.();
     return true;
   } catch {
     return false;
