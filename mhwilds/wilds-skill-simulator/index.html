@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [v120]</title>
+<title>ワイルズ 装備シミュレーター [v121]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -116,7 +116,7 @@ thead { background: #e5eee7; }
 <script defer src="src/build-ui.js?v=61"></script>
 <script defer src="src/artia-weapons.js?v=2"></script>
 <script defer src="src/artia-simulator.js?v=3"></script>
-<script defer src="src/artia-box.js?v=2"></script>
+<script defer src="src/artia-box.js?v=3"></script>
 <script defer src="data/monster-details.js"></script>
 <script defer src="src/skill-list.js?v=2"></script>
 <script defer src="src/monster-list.js?v=3"></script>
@@ -127,7 +127,7 @@ thead { background: #e5eee7; }
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v120]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v121]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">構成を探す</a>
 <a href="#hr-recommendation" data-page="recommend-view">属性別に探す</a>
@@ -716,7 +716,7 @@ thead { background: #e5eee7; }
 <button id="abox-paste-btn" type="button">画像を貼り付け</button>
 </div>
 <p class="hint" style="margin-top:.25rem">iPhoneは下の入力欄を長押し→「ペースト」でも追加できます（複数回ペースト可）</p>
-<input id="abox-paste-field" type="text" inputmode="none" placeholder="ここを長押しして画像をペースト（iPhone）" style="width:100%;font:inherit;padding:.35rem;border:1px solid #cbd8ce;border-radius:.35rem;margin-bottom:.3rem">
+<div id="abox-paste-field" contenteditable="true" inputmode="none" style="width:100%;font:inherit;padding:.35rem;border:1px solid #cbd8ce;border-radius:.35rem;margin-bottom:.3rem;min-height:1.8em;cursor:text" aria-label="ここを長押しして画像をペースト（iPhone）"></div>
 <div id="abox-queue" style="display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0;min-height:0"></div>
 <div class="filters" style="margin-top:.4rem">
 <button id="abox-scan" type="button" disabled>すべて読み取る</button>

@@ -163,6 +163,24 @@
     e.target.value = '';
   });
 
+  // contenteditable placeholder
+  const pasteField = $('abox-paste-field');
+  const PLACEHOLDER = 'ここを長押しして画像をペースト（iPhone）';
+  function updatePlaceholder() {
+    pasteField.dataset.empty = pasteField.textContent.trim() === '' ? '1' : '';
+  }
+  pasteField.dataset.placeholder = PLACEHOLDER;
+  pasteField.dataset.empty = '1';
+  pasteField.style.cssText += ';position:relative';
+  const style = document.createElement('style');
+  style.textContent = '#abox-paste-field[data-empty="1"]::before{content:attr(data-placeholder);color:#aaa;pointer-events:none}';
+  document.head.appendChild(style);
+  pasteField.addEventListener('input', updatePlaceholder);
+
+  function extractImageItem(items) {
+    return Array.from(items ?? []).find(i => i.kind === 'file' && i.type.startsWith('image/'));
+  }
+
   $('abox-paste-btn').addEventListener('click', async () => {
     $('abox-progress').textContent = 'クリップボードを確認中…';
     try {
@@ -172,24 +190,36 @@
         const type = item.types.find(t => t.startsWith('image/'));
         if (type) { enqueueFile(await item.getType(type)); found = true; }
       }
-      if (!found) $('abox-progress').textContent = '画像が見つかりませんでした。コピーしてからお試しください。';
+      if (!found) $('abox-progress').textContent = '画像が見つかりませんでした。スクリーンショットをコピーしてからお試しください。';
       else $('abox-progress').textContent = `${imageQueue.length}枚追加済み`;
     } catch {
-      $('abox-progress').textContent = '下の欄を長押し→「ペースト」でも読み取れます（iPhone）。';
+      const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
+      $('abox-progress').textContent = isIOS
+        ? '下の欄を長押し→「ペースト」でお試しください（iPhone）。'
+        : 'クリップボードへのアクセスが許可されていません。ブラウザのアドレスバー横のアイコンから許可するか、Ctrl+Vでペーストしてください。';
     }
   });
 
-  $('abox-paste-field').addEventListener('paste', e => {
+  pasteField.addEventListener('paste', e => {
     e.preventDefault();
-    const item = Array.from(e.clipboardData?.items ?? []).find(i => i.kind === 'file' && i.type.startsWith('image/'));
-    if (item) { enqueueFile(item.getAsFile()); $('abox-paste-field').value = ''; }
+    const item = extractImageItem(e.clipboardData?.items);
+    if (item) {
+      enqueueFile(item.getAsFile());
+      pasteField.textContent = '';
+      updatePlaceholder();
+    } else {
+      $('abox-progress').textContent = '画像データが見つかりませんでした。スクリーンショットをコピーしてからペーストしてください。';
+    }
   });
 
   document.addEventListener('paste', e => {
-    if (e.target === $('abox-paste-field')) return;
+    if (e.target === pasteField) return;
     if (!document.getElementById('artia-box')?.closest('[hidden]') === false) return;
-    const item = Array.from(e.clipboardData?.items ?? []).find(i => i.kind === 'file' && i.type.startsWith('image/'));
-    if (item) enqueueFile(item.getAsFile());
+    const item = extractImageItem(e.clipboardData?.items);
+    if (item) {
+      enqueueFile(item.getAsFile());
+      $('abox-progress').textContent = `${imageQueue.length}枚追加済み`;
+    }
   });
 
   // ── OCR本体 ─────────────────────────────────────────────────
