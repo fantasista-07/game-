@@ -459,7 +459,7 @@ function render() {
     const fieldRows = view !== 'recipes' && selected === null
         ? (window.wildsFieldEntries || []).filter(entry => {
             const smallMonster = entry.category === '小型モンスター';
-            if (view === 'monsters') return smallMonster && matches(entry.name);
+            if (view === 'monsters') return (smallMonster || entry.category === '環境生物') && [entry.name, ...(entry.aliases || [])].some(matches);
             const fieldCategory = {'魚': '魚素材', '小型モンスター': '虫素材'}[entry.category] ?? entry.category;
             return (!category || category === fieldCategory) &&
                 [entry.name, ...(entry.aliases || []), ...fieldItems(entry).map(item => item[1])].some(matches);
@@ -494,7 +494,7 @@ function refresh(nextLimit = 30) {
     limit = nextLimit;
     $('category').hidden = view !== 'items';
     $('query').placeholder = view === 'recipes' ? '番号・完成品名・材料名で検索' :
-        view === 'monsters' ? 'モンスター名で検索' :
+        view === 'monsters' ? '大型・小型モンスター、環境生物の名前で検索' :
         view === 'equipment' ? '防具・武器の名前で検索' :
         '素材・アイテム・生き物の名前で検索';
     for (const button of document.querySelectorAll('[data-view]')) {
