@@ -492,7 +492,7 @@
           "condition_text": "上位のウズ·トゥナを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieevgwbzeitapveatzgkdzszsiyvcafyjfrlvervv7h4hz6hffaii@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreicj2fdmdgnfyrpu5kvmmypshqgfo66ucqilzdykl3mxvsm6kx4alq@jpeg",
@@ -1887,6 +1887,125 @@
       "conditions": [],
       "rewards": null,
       "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n5fpwyhhas2c",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n5fpwyhhas2c",
+      "fetched_at": "2026-12-24T22:43:25.892474+09:00",
+      "published_at": "2026-12-24T09:03:16.446Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-24",
+      "valid_until": "2026-12-25T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/24の内容になります。(12/25の09:00まで)\nフィールドは油涌き谷、モンスターはヌ・エグドラとクラノダスが指定されています。\n\n油涌き谷のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のクラノダスを\n4頭討伐する。\n\n上位のヌ·エグドラを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと20日！\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "油涌き谷",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "油涌き谷のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "討伐",
+          "target_field": null,
+          "target_monster": "クラノダス",
+          "required_count": 4,
+          "quest_rank": "上位",
+          "condition_text": "上位のクラノダスを 4頭討伐する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ヌ·エグドラ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のヌ·エグドラを 1頭狩猟する"
+        }
+      ],
+      "rewards": [
+        {
+          "item": "油湧き谷のクエスト",
+          "count": 3
+        },
+        {
+          "item": "イベントクエスト",
+          "count": 1
+        },
+        {
+          "item": "上位のクラノダス",
+          "count": 4
+        },
+        {
+          "item": "上位のヌ・エグドラ",
+          "count": 1
+        },
+        {
+          "item": "★9ランク以上のクエスト",
+          "count": 1
+        },
+        {
+          "item": "チャレンジクエスト",
+          "count": 1
+        },
+        {
+          "item": "チャレンジクエスト",
+          "count": 2
+        },
+        {
+          "item": "チャレンジクエスト",
+          "count": 3
+        },
+        {
+          "item": "釣り竿で環境生物（魚）",
+          "count": 3
+        },
+        {
+          "item": "白金魚",
+          "count": 1
+        },
+        {
+          "item": "エスカナイト",
+          "count": 1
+        },
+        {
+          "item": "光る環境生物",
+          "count": 1
+        },
+        {
+          "item": "脚が6本以下の環境生物",
+          "count": 1
+        },
+        {
+          "item": "ケンランプテルス",
+          "count": 1
+        }
+      ],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreig7mp2ps7kxqgdcdcxuajlp25525j7g7lyk4epupv7lx4dseqltti@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiedvs3pekwh24fqq2eqpoz26eflqyzkioo7ehvyv43et2h55kw6g4@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreid26aa2banfv4n7luoejojvyt5aqbjs7wsta5pb2vbjrwj2h4ssfu@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreibadzizatqv5ba37z4tvucqzvf4hmoxpahtnxi3hxmw3wykbzn36a@jpeg"
+      ]
     }
   ]
 }
