@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [v123]</title>
+<title>ワイルズ 装備シミュレーター [v124]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -120,14 +120,14 @@ thead { background: #e5eee7; }
 <script defer src="data/monster-details.js"></script>
 <script defer src="src/skill-list.js?v=2"></script>
 <script defer src="src/monster-list.js?v=3"></script>
-<script defer src="src/navigation.js?v=3"></script>
+<script defer src="src/navigation.js?v=4"></script>
 <script defer src="src/weapon-recipes.js"></script>
 <script defer src="data/armor-upgrade.js?v=2"></script>
 <script defer src="src/upgrade-calc.js?v=6"></script>
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v123]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v124]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">構成を探す</a>
 <a href="#hr-recommendation" data-page="recommend-view">属性別に探す</a>
@@ -139,6 +139,7 @@ thead { background: #e5eee7; }
 <a href="#skill-list" data-page="skill-list-view">スキル一覧</a>
 <a href="#monster-list" data-page="monster-list-view">モンスター</a>
 <a href="#upgrade-calc" data-page="upgrade-calc-view">鎧玉強化</a>
+<a href="#account-view" data-page="account-view">アカウント</a>
 </nav></div></header>
 <main class="wrap">
 <section id="progress">
@@ -398,11 +399,6 @@ thead { background: #e5eee7; }
 </div>
 <div id="owned-jewels" data-view hidden>
 <h2>装飾品</h2>
-<p id="inventory-sync-status" role="status"></p>
-<button id="inventory-sync-login" type="button" disabled>Googleでログイン</button>
-<button id="inventory-sync-logout" type="button" hidden>ログアウト</button>
-<button id="inventory-sync-refresh" type="button" hidden>同期し直す</button>
-<button id="inventory-sync-import" type="button" hidden>この端末のデータを同期に追加</button>
 <h3>BOXの画像から登録</h3>
 <p>画像をコピーし、下の欄を長押しして「ペースト」を選びます。または複数の画像ファイルをまとめてアップロードして一括OCRできます。</p>
 <div id="jewel-image-paste" contenteditable="true" role="textbox" aria-label="装飾品BOXの画像を貼り付け">ここに画像をペースト</div>
@@ -850,6 +846,32 @@ thead { background: #e5eee7; }
 <div id="upgrade-calc-container"></div>
 </section>
 </div>
+
+<div id="account-view" data-view hidden>
+<h2>アカウント・データ管理</h2>
+<section style="max-width:36rem">
+  <h3>Googleアカウントで同期</h3>
+  <p class="hint">Googleアカウントでログインすると、以下のデータを複数端末間で自動同期できます。</p>
+  <ul class="hint" style="margin:.3rem 0 .8rem 1.2rem;line-height:1.8">
+    <li>装飾品の所持数</li>
+    <li>護石の登録内容</li>
+    <li>アーティアBOX在庫</li>
+    <li>保存した構成・プリセット</li>
+  </ul>
+  <div class="filters" style="flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem">
+    <button id="inventory-sync-login" type="button" disabled>Googleでログイン</button>
+    <button id="inventory-sync-logout" type="button" hidden>ログアウト</button>
+    <button id="inventory-sync-refresh" type="button" hidden>同期し直す</button>
+  </div>
+  <p id="inventory-sync-status" role="status" style="font-size:.9rem;margin:.3rem 0 .6rem"></p>
+  <details>
+    <summary class="hint" style="cursor:pointer">初めてログインする・別の端末のデータをサーバーに上書き保存したい</summary>
+    <p class="hint" style="margin:.4rem 0 .3rem">ログイン後、このボタンでこの端末のローカルデータをクラウドにアップロードします。すでにサーバーにデータがある場合は加算されます。</p>
+    <button id="inventory-sync-import" type="button" hidden>このデバイスのデータをアップロード</button>
+  </details>
+</section>
+</div>
+
 </main>
 <dialog id="skill-detail" aria-labelledby="skill-detail-title">
 <h2 id="skill-detail-title"></h2>
