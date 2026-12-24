@@ -129,6 +129,12 @@
         }
       }
       detail.append(tbl);
+      if (saved.slotDecos) {
+        const lbNote = document.createElement('p');
+        lbNote.style.cssText = 'font-size:.75rem;color:#888;margin:.2rem 0 0';
+        lbNote.textContent = '※ スロットは限界突破を適用した状態の値です（レア5+3・レア6+2スロット拡張）';
+        detail.append(lbNote);
+      }
       if (!saved.slotDecos) {
         // 旧データ: 装飾品フラットリスト表示
         const decorItems = (saved.decorations || []).filter(d => d.count > 0)

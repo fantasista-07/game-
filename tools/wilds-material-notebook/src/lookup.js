@@ -250,10 +250,18 @@ function renderItem(item, parent) {
         node('a', entry.name, row).href =
             `guides/materials.html?q=${encodeURIComponent(entry.name)}#rest`;
     }
-    const acquisition = window.wildsItemAcquisition?.[id];
+    const primaryAcquisition = window.wildsItemAcquisition?.[id];
+    const acquisition = primaryAcquisition?.method ? primaryAcquisition :
+        window.wildsSupplementalAcquisition?.[id] || primaryAcquisition;
     if (acquisition) {
+        if (acquisition.unlock) {
+            const {weapon, source} = acquisition.unlock;
+            const row = node('p', `★ キー素材（${weapon}の解放）`, parent);
+            row.append(' · ');
+            node('a', '解放条件の出典', row).href = source;
+        }
         if (acquisition.location) node('p', `場所：${acquisition.location}`, parent);
-        node('p', acquisition.method, parent);
+        if (acquisition.method) node('p', acquisition.method, parent);
         const references = node('p', '', parent);
         node('a', '入手情報の出典', references).href = acquisition.source;
         if (acquisition.additionalSource) {
@@ -270,12 +278,19 @@ function renderItem(item, parent) {
             link(row, monster, 'monsters');
             row.append(' · ' + conditionText(condition));
         }
-    } else if (!acquisition && !catches.length && !hasTrades) {
+    } else if (!acquisition?.method && !catches.length && !hasTrades) {
         const fish = description?.match(/^([^。\s]+)の(?:大きな)?ウロコ/);
         const source = description?.includes('鉱脈で') ? '鉱脈で採掘' :
             description?.includes('骨塚で') ? '骨塚で採取' :
             fish ? `${fish[1]}の釣り素材` : '';
-        node('p', source || (item[4].length ? '入手方法の一つは調合' : 'このデータには詳細な入手条件がありません。'), parent);
+        if (source) {
+            node('p', source, parent);
+        } else if (!item[4].length) {
+            const row = node('p', '収録データに入手先の記載がありません。', parent);
+            row.append(' ');
+            const query = encodeURIComponent(`モンハンワイルズ "${name}" 入手方法`);
+            node('a', 'この素材の入手先を検索', row).href = `https://www.google.com/search?q=${query}`;
+        }
     }
     if (item[4].length) {
         const list = detail(parent, '作り方（調合）');
