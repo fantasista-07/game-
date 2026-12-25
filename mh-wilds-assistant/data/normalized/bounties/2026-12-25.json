@@ -1237,7 +1237,12 @@
           "condition_text": "上位のセルレギオスを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "金剛の御守り",
+          "count": 1
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreid35s4niq2sln3kfovse5qgsubhh4dnb6xoaedezmb7yc76z4p3g4@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreic3ayuh5vy5bkdo53nkaeofwocdd4y2gmslfff5jz5wzvzjtvjuwi@jpeg",
@@ -1299,7 +1304,12 @@
           "condition_text": "上位のアルシュベルドを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "竜都の跡形",
+          "count": 38
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidwmz44fyergha32cdynrl6azfqw4fkrfpa5kk3gej2nwu2u2qo7i@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihe4mypfjgd3qbfnok3yam27ywc26zvk7ldly6wc3tj7x53ok75ai@jpeg",
