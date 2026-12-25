@@ -424,8 +424,8 @@ window.wildsFieldEntries = [
       563
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Gajau",
-    "method": "出現条件： いつでも 。有効な餌：、ジョイントドスベイト、イクチスリグ。",
-    "locationDetail": "緋の森 エリア12・13・17",
+    "method": "大物釣り（ビッグワン）の対象。出現条件： 豊穣期・朝〜夕方が出やすい（いつでも出現する可能性あり）。エリア17では湖の右端・左端を確認。有効な餌：ジョイントドスベイト、イクチスリグ。",
+    "locationDetail": "緋の森 エリア12・13・17（エリア17は湖の端が目安）",
     "locationSource": "https://game8.jp/mhwilds/650539"
   },
   {
