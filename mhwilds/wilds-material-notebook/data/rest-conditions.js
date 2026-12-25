@@ -441,7 +441,7 @@ window.wildsFieldEntries = [
       564
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Speartuna",
-    "method": "出現条件： 荒廃期・朝 。有効な餌：、ジョイントドスベイト。釣り場の候補：緋の森 エリア17。",
+    "method": "大物釣り（ビッグワン）の対象。出現条件： 荒廃期（異常気象も可）・朝または夕 。有効な餌：ジョイントドスベイト。",
     "locationDetail": "緋の森 エリア12・13・17",
     "locationSource": "https://game8.jp/mhwilds/650539"
   },
@@ -465,7 +465,7 @@ window.wildsFieldEntries = [
       200
     ],
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Gastronome_Tuna",
-    "method": "出現条件： 豊穣期 。有効な餌：、ジョイントドスベイト。釣り場の候補：緋の森 エリア17。",
+    "method": "大物釣り（ビッグワン）の対象。出現条件： 豊穣期（異常気象も可）・朝または夕 。有効な餌：ジョイントドスベイト。",
     "locationDetail": "緋の森 エリア12・17",
     "locationSource": "https://game8.jp/mhwilds/650539"
   },
@@ -479,7 +479,7 @@ window.wildsFieldEntries = [
     ],
     "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/b/bd/Goliath-squid-aquatic-life-mhwilds-wiki-guide-200px.png/80px-Goliath-squid-aquatic-life-mhwilds-wiki-guide-200px.png",
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Goliath_Squid",
-    "method": "出現条件： 豊穣期・夜 。有効な餌：、テンタクルエギ。",
+    "method": "大物釣り（ビッグワン）の対象。出現条件： 夜（豊穣期・荒廃期どちらでも可） 。有効な餌：テンタクルエギ。",
     "locationDetail": "緋の森 エリア17",
     "locationSource": "https://game8.jp/mhwilds/650539"
   },
@@ -802,7 +802,7 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原",
     "source": "https://game8.jp/mhwilds/668417",
     "image": "https://img.game8.jp/11107323/bcf4604dd0c79d8eae0e21bd95c00a17.png/show",
-    "method": "出現条件：豊穣期・荒廃期の夜に確認例あり。",
+    "method": "出現条件：豊穣期・荒廃期の夜〜深夜。青白く光るため高台から探すと見つけやすい。音に敏感なため音爆弾で気絶させてから捕獲用ネットで捕まえる。",
     "locationDetail": "隔ての砂原・エリア11と16の間を移動。",
     "locationSource": "https://gamewith.jp/mhwilds/471201"
   },
@@ -1072,7 +1072,7 @@ window.wildsFieldEntries = [
     "location": "竜都の跡形",
     "source": "https://game8.jp/mhwilds/672570",
     "image": "https://img.game8.jp/11095518/84557288c5d9607586285d3cfe9f07cb.png/show",
-    "method": "出現条件：環境を問わず出現することがある。捕獲用ネットで捕獲。",
+    "method": "出現条件：いつでも出現するが、異常気象にすると見つけやすい。壁面に低確率で出現するため見落としやすい。捕獲用ネットで捕獲。",
     "locationDetail": "竜都の跡形・エリア1・7・8・9・14。まずエリア8「瓦礫の隙間」キャンプから道なりに進み、キョムトンのいる壁や岩を確認。見つからなければ別マップを経由して探し直す。",
     "locationSource": "https://gamewith.jp/mhwilds/487649"
   },
