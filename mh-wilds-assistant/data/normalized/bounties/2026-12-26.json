@@ -47,7 +47,16 @@
           "condition_text": "上位のジン·ダハドを 1頭討伐する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "ジン・ダハドの素材",
+          "count": 1
+        },
+        {
+          "item": "ネルスキュラの素材",
+          "count": 1
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidyczp7xybs6upa4fam3ifjkr3zsawj4e4annsvsgvmakwaevzq2y@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreid2olicnzkqtf7uha5dcazmpno66zpulxwzz5rktlivb5pwfdjaj4@jpeg",
@@ -836,7 +845,7 @@
           "condition_text": "上位のジン·ダハドを 1頭討伐する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihdjektblafg644zs3kt5ukhizntgkijrwfodtekxjkm33xuu6toe@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifz4kyeymioh3v5frguijjj7gugt5ip4hegc2c5zpckjdrpmmjbjm@jpeg",
@@ -1312,7 +1321,28 @@
           "condition_text": "上位のラギアクルスを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "剥ぎ取った素材（大連続）",
+          "count": 2
+        },
+        {
+          "item": "剥ぎ取った素材（大連続）",
+          "count": 2
+        },
+        {
+          "item": "剥ぎ取った素材（大連続）",
+          "count": 2
+        },
+        {
+          "item": "剥ぎ取った素材（大連続）",
+          "count": 2
+        },
+        {
+          "item": "剥ぎ取った素材（大連続）",
+          "count": 2
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieuqzdmop4ugkr7dsughq3sbdh6mssxlhvbnx5nr5uperrj56mcya@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidqv4q2s3ywct4kulp7uqwx4ecwmm5f7o3kmj4fmzhfzusf4ia7oe@jpeg",
