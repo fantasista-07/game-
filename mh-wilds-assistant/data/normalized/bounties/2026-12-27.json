@@ -55,7 +55,7 @@
           "condition_text": "上位のアルシュベルドを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiajqephzcim4eckd6zqokj6mbqbbntejxqkww255w5s4jzkfxhevi@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieomd4hjqg533cjbftaxspxqj6p5enzunxx2rwcnxdptpeygcejce@jpeg",
@@ -1734,7 +1734,28 @@
           "condition_text": "上位のヌ·エグドラを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "油湧き谷のクエストを3回クリアする。",
+          "count": 3
+        },
+        {
+          "item": "イベントクエストを1回クリアする。",
+          "count": 1
+        },
+        {
+          "item": "上位のクラノダスを4頭討伐する。",
+          "count": 4
+        },
+        {
+          "item": "上位のヌ・エグドラを1頭狩猟する。",
+          "count": 1
+        },
+        {
+          "item": "★9ランク以上のクエストを1回クリアする。",
+          "count": 1
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifs6x3sossphrfyotoql5labf3cud6b6as7bbf24uvn3aqsvcyff4@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihsebralpyp3jazhg3dwzhwxq6m6fxj5vcv6isd2gibwnlmg5jabm@jpeg",
@@ -1867,7 +1888,12 @@
           "condition_text": "上位のレ·ダウを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "報酬アイテム",
+          "count": 0
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidlvh4vv75hgas26vwe6idw7lmhftuelf6ppphqipj3w7jshfpu2m@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreichizd3fdf4sb77emqeks3dftu5v2zz7g2ma4ulp22revrfpy5dxm@jpeg",
