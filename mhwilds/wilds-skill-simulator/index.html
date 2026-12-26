@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [v125]</title>
+<title>ワイルズ 装備シミュレーター [v126]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -107,7 +107,7 @@ thead { background: #e5eee7; }
 <script defer src="data/weapon-unlocks.js?v=2"></script>
 <script defer src="data/unlocks.js?v=6"></script>
 <script defer src="src/unlocks.js?v=4"></script>
-<script defer src="src/hr-recommendations.js?v=45"></script>
+<script defer src="src/hr-recommendations.js?v=46"></script>
 <script defer src="src/current-equipment.js?v=2"></script>
 <script defer src="data/sync-config.js"></script>
 <script defer src="src/inventory-sync.js?v=6"></script>
@@ -120,17 +120,18 @@ thead { background: #e5eee7; }
 <script defer src="data/monster-details.js"></script>
 <script defer src="src/skill-list.js?v=2"></script>
 <script defer src="src/monster-list.js?v=3"></script>
-<script defer src="src/navigation.js?v=4"></script>
+<script defer src="src/navigation.js?v=5"></script>
 <script defer src="src/weapon-recipes.js"></script>
 <script defer src="data/armor-upgrade.js?v=2"></script>
 <script defer src="src/upgrade-calc.js?v=6"></script>
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
-<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v125]</small></h1>
+<header><div class="wrap"><h1>ワイルズ 装備シミュレーター <small style="font-size:0.45em;opacity:0.55;font-weight:normal">[v126]</small></h1>
 <nav class="main-nav" aria-label="シミュレーター">
 <a href="#build" data-page="search-view">構成を探す</a>
 <a href="#hr-recommendation" data-page="recommend-view">属性別に探す</a>
+<a href="#gather-view" data-page="gather-view">採取・生活</a>
 <a href="#weapon-table" data-page="compare-view">武器を比べる</a>
 <a href="#owned-jewels" data-page="owned-jewels">装飾品</a>
 <a href="#owned-charms" data-page="owned-charms">護石</a>
@@ -306,11 +307,6 @@ thead { background: #e5eee7; }
 </details>
 <label id="melding-chapter-option" class="toggle" hidden><input id="melding-chapter-cleared" type="checkbox"> チャプター6-1「繋がり」をクリア済み</label>
 <p>このおすすめには、所持品と指定HRでマカ錬金できる装飾品を使います。錬金素材の所持数は考慮しません。</p>
-<div id="situation-presets">
-<p>採取・運搬の用途</p>
-<div class="filters" id="situation-buttons"></div>
-<p class="hint">全般は鉱石・骨・植物・きのこ・虫・特産品の採取と甲虫の剥ぎ取り向けです。</p>
-</div>
 <p><button id="recommend-hr" type="button">属性別の武器と防具を探す</button></p>
 <p id="hr-recommend-status" role="status"></p>
 <div id="hr-recommend-results"></div>
@@ -325,6 +321,19 @@ thead { background: #e5eee7; }
 </div>
 <p id="hr-preset-status" role="status"></p>
 </details>
+</section>
+</div>
+<div id="gather-view" data-view hidden>
+<section id="gather-recommendation">
+<h2>採取・生活スキル</h2>
+<p>用途を選ぶと、HR・所持品に合わせた最適な採取・ユーティリティ構成を提案します。</p>
+<div id="situation-presets">
+<p>採取・運搬の用途</p>
+<div class="filters" id="situation-buttons"></div>
+<p class="hint">全般は鉱石・骨・植物・きのこ・虫・特産品の採取と甲虫の剥ぎ取り向けです。</p>
+</div>
+<p id="hr-gather-status" role="status"></p>
+<div id="hr-gather-results"></div>
 </section>
 </div>
 <div id="saved-builds-view" data-view hidden>

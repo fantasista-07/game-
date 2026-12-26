@@ -10,7 +10,7 @@
     const view = target?.closest('[data-view]') ||
       document.getElementById(hash.startsWith('weapon-recipe-') ? 'compare-view' : 'search-view');
     views.forEach(item => { item.hidden = item !== view; });
-    document.getElementById('progress').hidden = ['owned-jewels', 'owned-charms', 'artia-view', 'saved-builds-view', 'skill-list-view', 'monster-list-view', 'upgrade-calc-view', 'account-view'].includes(view.id);
+    document.getElementById('progress').hidden = ['owned-jewels', 'owned-charms', 'artia-view', 'saved-builds-view', 'skill-list-view', 'monster-list-view', 'upgrade-calc-view', 'account-view', 'gather-view'].includes(view.id);
     links.forEach(link => {
       if (link.dataset.page === view.id) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
