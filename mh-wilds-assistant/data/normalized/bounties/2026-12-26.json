@@ -1897,6 +1897,68 @@
       "conditions": [],
       "rewards": null,
       "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n5jsuceh5k27",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n5jsuceh5k27",
+      "fetched_at": "2026-12-26T14:44:35.558001+09:00",
+      "published_at": "2026-12-26T00:06:09.644Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-26",
+      "valid_until": "2026-12-27T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/26の内容になります。(12/27の09:00まで)\nフィールドは竜都の跡形、モンスターはアルシュベルドと護竜セクレトが指定されています。\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀\n\n竜都の跡形のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位の護竜セクレトを\n4頭討伐する。\n\n上位のアルシュベルドを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと18日！",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "竜都の跡形",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "竜都の跡形のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "討伐",
+          "target_field": null,
+          "target_monster": "護竜セクレト",
+          "required_count": 4,
+          "quest_rank": "上位",
+          "condition_text": "上位の護竜セクレトを 4頭討伐する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "アルシュベルド",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のアルシュベルドを 1頭狩猟する"
+        }
+      ],
+      "rewards": [],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiajqephzcim4eckd6zqokj6mbqbbntejxqkww255w5s4jzkfxhevi@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieomd4hjqg533cjbftaxspxqj6p5enzunxx2rwcnxdptpeygcejce@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifz42rbcoxcamabsyyf6tutn4idbbqkxlenp53qgnp6hxq2bbqfuy@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidw4ijdosdsv6udlqzcm7zxccsbwakfzfjv6qxdxdimzt4hhapa5u@jpeg"
+      ]
     }
   ]
 }
