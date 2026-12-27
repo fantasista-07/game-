@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ワイルズ 装備シミュレーター [v131]</title>
+<title>ワイルズ 装備シミュレーター [v132]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font: 1rem/1.55 system-ui,sans-serif; color: #202b27; background: #edf1ec; }
@@ -88,6 +88,7 @@ thead { background: #e5eee7; }
 .charm-list-table th, .charm-list-table td { padding: .35rem .55rem; border-bottom: 1px solid #dbe4dd; text-align: left; }
 .charm-list-table thead { background: #e5eee7; }
 #build-weapon-listbox, #compare-weapon-picker-listbox { left: 0; min-width: 20rem; max-height: 280px; top: 100%; }
+.level-max-hint { color: #888; font-size: .82rem; white-space: nowrap; }
 </style>
 <script defer src="data/skills.js"></script>
 <script defer src="src/skill-details.js"></script>
@@ -113,7 +114,7 @@ thead { background: #e5eee7; }
 <script defer src="src/inventory-sync.js?v=6"></script>
 <script defer src="src/skill-categories.js?v=4"></script>
 <script defer src="src/skill-combo.js?v=2"></script>
-<script defer src="src/build-ui.js?v=62"></script>
+<script defer src="src/build-ui.js?v=63"></script>
 <script defer src="src/artia-weapons.js?v=3"></script>
 <script defer src="src/artia-simulator.js?v=3"></script>
 <script defer src="src/artia-box.js?v=9"></script>
@@ -183,11 +184,11 @@ thead { background: #e5eee7; }
 </label>
 <label>防具の範囲 <select id="armor-rank"><option value="hr">現在のHRの候補</option><option value="low">下位のみ</option><option value="all">下位・上位</option></select></label>
 <label>必須スキル（任意） <select id="skill-1"></select></label>
-<label>最低Lv <input id="level-1" type="number" min="1" max="7" value="1" required></label>
+<label>最低Lv <input id="level-1" type="number" min="1" max="7" value="1" required><span id="level-1-max" class="level-max-hint"></span></label>
 <label>追加スキル <select id="skill-2"></select></label>
-<label>最低Lv <input id="level-2" type="number" min="1" max="7" value="1" required></label>
+<label>最低Lv <input id="level-2" type="number" min="1" max="7" value="1" required><span id="level-2-max" class="level-max-hint"></span></label>
 <label>追加スキル2 <select id="skill-3"></select></label>
-<label>最低Lv <input id="level-3" type="number" min="1" max="7" value="1" required></label>
+<label>最低Lv <input id="level-3" type="number" min="1" max="7" value="1" required><span id="level-3-max" class="level-max-hint"></span></label>
 <div id="extra-skill-rows" style="display:contents"></div>
 <button id="add-skill-btn" type="button" style="font-size:.82rem;padding:.28rem .6rem;align-self:center;border:1px solid #aab;border-radius:.3rem;background:white;cursor:pointer">スキルを追加 ＋</button>
 </div>

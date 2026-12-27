@@ -194,9 +194,11 @@
       }
       select.append(group);
       const level = byId(id.replace('skill', 'level'));
+      const maxHint = byId(id.replace('skill', 'level') + '-max');
       select.addEventListener('change', () => {
         level.max = caps[select.value] || 7;
         if (level.valueAsNumber > Number(level.max)) level.value = level.max;
+        if (maxHint) maxHint.textContent = select.value ? ` 〜${level.max}` : '';
       });
     }
   }
@@ -237,10 +239,13 @@
     levelInput.max = '7';
     levelInput.value = '1';
     levelInput.required = true;
-    levelLabel.append('最低Lv ', levelInput);
+    const maxHintDyn = document.createElement('span');
+    maxHintDyn.className = 'level-max-hint';
+    levelLabel.append('最低Lv ', levelInput, maxHintDyn);
     skillSelect.addEventListener('change', () => {
       levelInput.max = caps[skillSelect.value] || 7;
       if (levelInput.valueAsNumber > Number(levelInput.max)) levelInput.value = levelInput.max;
+      maxHintDyn.textContent = skillSelect.value ? ` 〜${levelInput.max}` : '';
     });
     if (window.mountSkillCombo) skillCombos[skillId] = window.mountSkillCombo(skillSelect);
     const deleteBtn = document.createElement('button');
