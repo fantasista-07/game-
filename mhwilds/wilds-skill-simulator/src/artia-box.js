@@ -247,16 +247,54 @@
     });
   }
 
+  function preprocessForOCR(canvas) {
+    const ctx = canvas.getContext('2d');
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = imageData.data;
+
+    // グレースケール化
+    for (let i = 0; i < d.length; i += 4) {
+      const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+      d[i] = d[i + 1] = d[i + 2] = g;
+    }
+
+    // コントラスト伸張（最小〜最大を0〜255にマッピング）
+    let min = 255, max = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] < min) min = d[i];
+      if (d[i] > max) max = d[i];
+    }
+    const range = max - min || 1;
+    let totalBrightness = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = Math.round((d[i] - min) * 255 / range);
+      d[i] = d[i + 1] = d[i + 2] = v;
+      totalBrightness += v;
+    }
+
+    // 画像全体が暗い（明るいテキスト on 暗い背景）なら反転してTesseractに渡す
+    const avgBrightness = totalBrightness / (d.length / 4);
+    if (avgBrightness < 128) {
+      for (let i = 0; i < d.length; i += 4) {
+        const v = 255 - d[i];
+        d[i] = d[i + 1] = d[i + 2] = v;
+      }
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+  }
+
   async function ocrImage(file) {
     const img = new Image();
     const url = URL.createObjectURL(file);
     await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
     const canvas = document.createElement('canvas');
-    const scale  = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight, 1));
+    const scale  = Math.min(2, 3200 / Math.max(img.naturalWidth, img.naturalHeight, 1));
     canvas.width  = Math.max(1, Math.round(img.naturalWidth  * scale));
     canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
     URL.revokeObjectURL(url);
+    preprocessForOCR(canvas);
     const { data: { text } } = await ocrWorker.recognize(canvas);
     return text;
   }
