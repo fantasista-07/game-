@@ -38,6 +38,34 @@
     });
   }
 
+  function preprocessCanvasForOcr(canvas) {
+    const ctx = canvas.getContext('2d');
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = imageData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+      d[i] = d[i + 1] = d[i + 2] = g;
+    }
+    let min = 255, max = 0, total = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] < min) min = d[i];
+      if (d[i] > max) max = d[i];
+    }
+    const range = max - min || 1;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = Math.round((d[i] - min) * 255 / range);
+      d[i] = d[i + 1] = d[i + 2] = v;
+      total += v;
+    }
+    if (total / (d.length / 4) < 128) {
+      for (let i = 0; i < d.length; i += 4) {
+        const v = 255 - d[i];
+        d[i] = d[i + 1] = d[i + 2] = v;
+      }
+    }
+    ctx.putImageData(imageData, 0, 0);
+  }
+
   function mount({allSkills, validLevels, commit}) {
     const byId = id => document.getElementById(id);
     const photos = byId('charm-photos');
@@ -127,7 +155,7 @@
       } catch {
         status.textContent = 'OCRを準備できませんでした。写真を見ながら入力できます。';
       }
-      let failures = 0;
+      const failedNums = [];
       try {
         for (const [i, file] of files.entries()) {
           const url = URL.createObjectURL(file);
@@ -139,16 +167,17 @@
               image.src = url;
               await image.decode();
               const canvas = document.createElement('canvas');
-              const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
+              const scale = Math.min(2, 3200 / Math.max(image.naturalWidth, image.naturalHeight));
               canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
               canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
               canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+              preprocessCanvasForOcr(canvas);
               raw = (await worker.recognize(canvas)).data.text;
             }
           } catch {
             // Keep an editable draft for unsupported or unreadable images.
           }
-          if (!raw.trim()) failures++;
+          if (!raw.trim()) failedNums.push(i + 1);
           addDraft(file, url, parse(raw, allSkills, file.name.replace(/\.[^.]+$/, '').slice(0, 60)), raw);
         }
       } finally {
@@ -156,7 +185,8 @@
         save.hidden = !drafts.length;
         if (worker) await worker.terminate().catch(() => {});
       }
-      status.textContent = `${drafts.length}件の候補を作成。${failures ? ` ${failures}枚は文字を取得できませんでした。` : ''} 内容を確認して登録してください。`;
+      const failNote = failedNums.length ? ` 文字取得失敗: ${failedNums.join('・')}枚目。` : '';
+      status.textContent = `${drafts.length}件の候補を作成。${failNote} 内容を確認して登録してください。`;
     });
 
     save.addEventListener('click', () => {
