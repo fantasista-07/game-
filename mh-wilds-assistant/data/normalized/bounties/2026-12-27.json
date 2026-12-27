@@ -1980,6 +1980,73 @@
       "conditions": [],
       "rewards": null,
       "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n5mdeqc42k2p",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n5mdeqc42k2p",
+      "fetched_at": "2026-12-27T10:27:49.212095+09:00",
+      "published_at": "2026-12-27T00:06:52.945Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-27",
+      "valid_until": "2026-12-28T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/27の内容になります。(12/28の09:00まで)\nフィールドは隔ての砂原、モンスターはセルレギオスとバーラハーラが指定されています。\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀\n\n隔ての砂原のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のバーラハーラを\n1頭狩猟する。\n\n上位のセルレギオスを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと17日！",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "隔ての砂原",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "隔ての砂原のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "バーラハーラ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のバーラハーラを 1頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "セルレギオス",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のセルレギオスを 1頭狩猟する"
+        }
+      ],
+      "rewards": [
+        {
+          "item": "placeholder",
+          "count": 0
+        }
+      ],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiggkeb4kwt6abuxmqnpupedgtz6l44hwhcrrrflg3k4suwyjpvvwa@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiawd6ajt6ug44by3d25s3wnxtybgg3w5hjcr25azfc2lhjmbuyp5y@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreievashp6oroku45is34fopasdywtnng4kyz2ulbc2wch3w3yrb5qa@jpeg",
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidiguz6d4dxbpxispfbyue5ur6rbhck2bnl7qap6ep5j4x54wz3zy@jpeg"
+      ]
     }
   ]
 }
