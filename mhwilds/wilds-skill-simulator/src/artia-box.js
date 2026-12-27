@@ -312,14 +312,24 @@
       await ocrWorker.setParameters({ tessedit_pageseg_mode: Tesseract.PSM.SPARSE_TEXT });
 
       const allResults = [];
+      const errorImages = [];
+      const zeroImages = [];
       for (let i = 0; i < imageQueue.length; i++) {
         $('abox-progress').textContent = `画像 ${i + 1}/${imageQueue.length} を読み取り中…`;
-        const text = await ocrImage(imageQueue[i].file);
-        const rows = parseOcrText(text);
-        allResults.push(...rows);
+        try {
+          const text = await ocrImage(imageQueue[i].file);
+          const rows = parseOcrText(text);
+          if (!rows.length) zeroImages.push(i + 1);
+          allResults.push(...rows);
+        } catch {
+          errorImages.push(i + 1);
+        }
       }
 
-      $('abox-progress').textContent = `完了（${imageQueue.length}枚 / ${allResults.length}行認識）`;
+      const parts = [`完了（${imageQueue.length}枚 / ${allResults.length}行認識）`];
+      if (errorImages.length) parts.push(`エラー: ${errorImages.join('・')}枚目`);
+      if (zeroImages.length) parts.push(`0行: ${zeroImages.join('・')}枚目`);
+      $('abox-progress').textContent = parts.join(' ／ ');
       showCandidates(allResults, fallbackAttr);
     } catch (e) {
       $('abox-progress').textContent = '読み取りに失敗しました。ネット接続とJPEG/PNG形式を確認してください。';
