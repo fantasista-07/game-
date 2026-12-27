@@ -356,11 +356,6 @@
     }
 
     const attrEntries = Object.entries(attrGroups);
-    if (!attrEntries.length) {
-      wrap.innerHTML = `<p class="hint" style="color:#c03030">${rows.length}行を認識しましたが、性能タイプから属性を判別できませんでした。フォールバック属性を選択してから再度お試しください。</p>`;
-      return;
-    }
-
     let html = `<p class="hint">以下を認識しました。数量を確認して「在庫に追加」してください（既存の在庫に加算）。</p>`;
 
     for (const [attr, data] of attrEntries) {
@@ -391,10 +386,56 @@
     }
 
     if (unknownRows.length) {
-      html += `<p class="hint" style="color:#c03030">${unknownRows.length}行は性能タイプを認識できませんでした。フォールバック属性を選択して再スキャンするか、在庫テーブルで手動追加してください。</p>`;
+      const unkTotals = { r8atk: 0, r8aff: 0, r7atk: 0, r7aff: 0 };
+      for (const r of unknownRows) unkTotals[`r${r.rare}${r.bonusType}`] += r.qty;
+      const attrOpts = ATTRIBUTES.map(a => `<option value="${a.attr}">${a.label}</option>`).join('');
+      html += `<div id="abox-unknown-section" style="border:1px solid #e0a0a0;border-radius:.5rem;padding:.7rem;margin-bottom:.7rem">
+        <strong style="color:#c03030">属性を認識できなかった行（${unknownRows.length}行）</strong>
+        <p class="hint" style="margin:.3rem 0">ここで属性を選んで追加できます。再スキャン不要です。</p>
+        <div class="filters" style="margin:.4rem 0">
+          <label>属性を指定<select id="abox-unknown-attr" style="display:block;margin-top:.2rem;font:inherit;padding:.35rem"><option value="">（選択）</option>${attrOpts}</select></label>`;
+      for (const { key, label } of KEY_INFO) {
+        html += `<label>${label}<input type="number" min="0" value="${unkTotals[key]}"
+          id="abox-unk-${key}" style="width:4.5rem;font:inherit;padding:.2rem .4rem;border:1px solid #cbd8ce;border-radius:.3rem;display:block;margin-top:.2rem"></label>`;
+      }
+      html += `<button id="abox-unknown-apply" style="align-self:end">在庫に追加</button></div>
+        <details style="margin-top:.2rem"><summary class="hint">認識行（${unknownRows.length}行）</summary>
+        <div class="scroll" style="margin-top:.3rem"><table class="charm-list-table"><thead>
+        <tr><th>認識テキスト</th><th>RARE</th><th>ボーナス</th><th>数量</th></tr></thead><tbody>`;
+      for (const r of unknownRows) {
+        html += `<tr><td style="font-size:.78rem;max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.raw}">${r.raw}</td>
+          <td>${r.rare}</td><td>${r.bonusType === 'atk' ? '攻撃増強' : '会心増強'}</td><td>${r.qty}</td></tr>`;
+      }
+      html += `</tbody></table></div></details></div>`;
+    }
+
+    if (!attrEntries.length && !unknownRows.length) {
+      wrap.innerHTML = `<p class="hint" style="color:#c03030">${rows.length}行を認識しましたが、性能タイプを判別できませんでした。</p>`;
+      return;
     }
 
     wrap.innerHTML = html;
+
+    const unknownApplyBtn = wrap.querySelector('#abox-unknown-apply');
+    if (unknownApplyBtn) {
+      unknownApplyBtn.addEventListener('click', () => {
+        const attr = wrap.querySelector('#abox-unknown-attr')?.value;
+        if (!attr) { alert('属性を選択してください。'); return; }
+        const attrLabel = ATTR_LABEL[attr] || attr;
+        const d = getAttr(attr);
+        let added = 0;
+        for (const { key } of KEY_INFO) {
+          const v = parseInt(wrap.querySelector(`#abox-unk-${key}`)?.value) || 0;
+          if (v > 0) { setAttrKey(attr, key, d[key] + v); added++; }
+        }
+        if (added) {
+          saveInv(); renderInvTable(); renderSim();
+          $('abox-sim-kind').value = attr; renderSim();
+          wrap.querySelector('#abox-unknown-section').innerHTML =
+            `<p class="hint" style="color:#2a7a50">${attrLabel}属性として在庫に追加しました。</p>`;
+        }
+      });
+    }
 
     wrap.querySelectorAll('.abox-cand-apply').forEach(btn => {
       btn.addEventListener('click', () => {
