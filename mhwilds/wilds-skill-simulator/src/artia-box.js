@@ -17,6 +17,18 @@
   ];
   const ATTR_LABEL = Object.fromEntries(ATTRIBUTES.map(a => [a.attr, a.label]));
 
+  const ATTR_DETECT = [
+    { re: /火属性タイプ/, attr: 'fire' },
+    { re: /水属性タイプ/, attr: 'water' },
+    { re: /雷属性タイプ/, attr: 'thunder' },
+    { re: /氷属性タイプ/, attr: 'ice' },
+    { re: /龍属性タイプ/, attr: 'dragon' },
+    { re: /麻痺属性タイプ/, attr: 'paralysis' },
+    { re: /毒属性タイプ/, attr: 'poison' },
+    { re: /爆破属性タイプ/, attr: 'blast' },
+    { re: /無属性タイプ/, attr: 'none' },
+  ];
+
   // ── ユーティリティ ───────────────────────────────────────────
   const $ = id => document.getElementById(id);
   const norm = s => s
@@ -151,7 +163,7 @@
   }
 
   function updateScanButton() {
-    $('abox-scan').disabled = !imageQueue.length || !$('abox-scan-kind').value;
+    $('abox-scan').disabled = !imageQueue.length;
   }
 
   $('abox-scan-kind').addEventListener('change', updateScanButton);
@@ -251,8 +263,7 @@
 
   $('abox-scan').addEventListener('click', async () => {
     if (!imageQueue.length) return;
-    const attr = $('abox-scan-kind').value;
-    if (!attr) { alert('パーツ属性を選択してください。'); return; }
+    const fallbackAttr = $('abox-scan-kind').value || null;
 
     $('abox-scan').disabled = true;
     $('abox-progress').textContent = 'OCRを準備中…';
@@ -271,7 +282,7 @@
       }
 
       $('abox-progress').textContent = `完了（${imageQueue.length}枚 / ${allResults.length}行認識）`;
-      showCandidates(allResults, attr);
+      showCandidates(allResults, fallbackAttr);
     } catch (e) {
       $('abox-progress').textContent = '読み取りに失敗しました。ネット接続とJPEG/PNG形式を確認してください。';
     } finally {
@@ -297,6 +308,7 @@
 
       // コンテキスト: 同行 ± 3行
       const ctx = lines.slice(Math.max(0, i - 3), Math.min(lines.length, i + 4)).join(' ');
+      const ctxCompact = ctx.replace(/\s+/g, '');
       const ctxHalf = toHalf(ctx);
 
       // RARE: 7 か 8 の最初の出現
@@ -308,71 +320,101 @@
       // RARE値(7,8)を除いた最初の数字を所持数とする
       const qty = afterNums.find(n => n !== 7 && n !== 8 && n <= 99) ?? 1;
 
-      results.push({ rare, bonusType, qty, raw: line.slice(0, 40) });
+      // 性能タイプから属性を自動検出
+      const detectedAttr = ATTR_DETECT.find(({ re }) => re.test(ctxCompact))?.attr ?? null;
+
+      results.push({ rare, bonusType, qty, raw: line.slice(0, 40), detectedAttr });
     }
 
     return results;
   }
 
   // ── OCR候補表示 ─────────────────────────────────────────────
-  function showCandidates(rows, attr) {
+  function showCandidates(rows, fallbackAttr) {
     const wrap = $('abox-ocr-candidates');
     if (!rows.length) {
       wrap.innerHTML = '<p class="hint">パーツ情報を認識できませんでした。スクショにアーティアボーナスの列（基礎攻撃力増強／会心率増強）が写っているか確認してください。</p>';
       return;
     }
 
-    // 集計
-    const totals = { r8atk: 0, r8aff: 0, r7atk: 0, r7aff: 0 };
-    for (const r of rows) {
-      const key = `r${r.rare}${r.bonusType}`;
-      totals[key] = (totals[key] || 0) + r.qty;
-    }
     const KEY_INFO = [
       { key: 'r8atk', label: 'RARE8 攻撃増強' },
       { key: 'r8aff', label: 'RARE8 会心増強' },
       { key: 'r7atk', label: 'RARE7 攻撃増強' },
       { key: 'r7aff', label: 'RARE7 会心増強' },
     ];
-    const attrLabel = ATTR_LABEL[attr] || attr;
 
-    let html = `<p class="hint">以下を認識しました（${attrLabel}属性として登録）。数量を確認して「在庫に追加」してください。</p>
-      <div class="filters" style="margin-bottom:.5rem">`;
-    for (const { key, label } of KEY_INFO) {
-      html += `<label>${label}<input type="number" min="0" value="${totals[key]}"
-        id="abox-cand-${key}" style="width:4.5rem;font:inherit;padding:.2rem .4rem;border:1px solid #cbd8ce;border-radius:.3rem;display:block;margin-top:.2rem"></label>`;
-    }
-    html += `<button id="abox-cand-apply" style="align-self:end">在庫に追加</button>
-      <span class="hint" style="align-self:end">既存の在庫に加算されます</span></div>`;
-
-    // 認識行の詳細（折りたたみ）
-    html += `<details style="margin-top:.3rem"><summary class="hint">認識行の詳細（${rows.length}行）</summary>
-      <div class="scroll" style="margin-top:.4rem"><table class="charm-list-table"><thead>
-      <tr><th>認識テキスト</th><th>RARE</th><th>ボーナス</th><th>数量</th></tr></thead><tbody>`;
+    // 属性ごとに集計
+    const attrGroups = {}; // attr -> {r8atk, r8aff, r7atk, r7aff, rows[]}
+    const unknownRows = [];
     for (const r of rows) {
-      const bLabel = r.bonusType === 'atk' ? '攻撃増強' : '会心増強';
-      html += `<tr><td style="font-size:.78rem;max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.raw}">${r.raw}</td>
-        <td>${r.rare}</td><td>${bLabel}</td><td>${r.qty}</td></tr>`;
+      const attr = r.detectedAttr ?? fallbackAttr;
+      if (!attr) { unknownRows.push(r); continue; }
+      if (!attrGroups[attr]) attrGroups[attr] = { r8atk: 0, r8aff: 0, r7atk: 0, r7aff: 0, rows: [] };
+      attrGroups[attr][`r${r.rare}${r.bonusType}`] += r.qty;
+      attrGroups[attr].rows.push(r);
     }
-    html += '</tbody></table></div></details>';
+
+    const attrEntries = Object.entries(attrGroups);
+    if (!attrEntries.length) {
+      wrap.innerHTML = `<p class="hint" style="color:#c03030">${rows.length}行を認識しましたが、性能タイプから属性を判別できませんでした。フォールバック属性を選択してから再度お試しください。</p>`;
+      return;
+    }
+
+    let html = `<p class="hint">以下を認識しました。数量を確認して「在庫に追加」してください（既存の在庫に加算）。</p>`;
+
+    for (const [attr, data] of attrEntries) {
+      const attrLabel = ATTR_LABEL[attr] || attr;
+      const detectedCount = data.rows.filter(r => r.detectedAttr).length;
+      const fallbackCount = data.rows.length - detectedCount;
+      const note = detectedCount && fallbackCount
+        ? `${detectedCount}行自動検出＋${fallbackCount}行フォールバック`
+        : detectedCount ? `${detectedCount}行自動検出` : `${fallbackCount}行フォールバック`;
+      html += `<div style="border:1px solid #cbd8ce;border-radius:.5rem;padding:.7rem;margin-bottom:.7rem">
+        <strong>${attrLabel}属性</strong><span class="hint" style="margin-left:.6rem">${note}</span>
+        <div class="filters" style="margin:.4rem 0">`;
+      for (const { key, label } of KEY_INFO) {
+        html += `<label>${label}<input type="number" min="0" value="${data[key]}"
+          id="abox-cand-${attr}-${key}" style="width:4.5rem;font:inherit;padding:.2rem .4rem;border:1px solid #cbd8ce;border-radius:.3rem;display:block;margin-top:.2rem"></label>`;
+      }
+      html += `<button class="abox-cand-apply" data-attr="${attr}" style="align-self:end">在庫に追加</button></div>
+        <details style="margin-top:.2rem"><summary class="hint">認識行（${data.rows.length}行）</summary>
+        <div class="scroll" style="margin-top:.3rem"><table class="charm-list-table"><thead>
+        <tr><th>認識テキスト</th><th>RARE</th><th>ボーナス</th><th>数量</th><th>属性検出</th></tr></thead><tbody>`;
+      for (const r of data.rows) {
+        const bLabel = r.bonusType === 'atk' ? '攻撃増強' : '会心増強';
+        const detLabel = r.detectedAttr ? '自動' : 'FB';
+        html += `<tr><td style="font-size:.78rem;max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.raw}">${r.raw}</td>
+          <td>${r.rare}</td><td>${bLabel}</td><td>${r.qty}</td><td>${detLabel}</td></tr>`;
+      }
+      html += `</tbody></table></div></details></div>`;
+    }
+
+    if (unknownRows.length) {
+      html += `<p class="hint" style="color:#c03030">${unknownRows.length}行は性能タイプを認識できませんでした。フォールバック属性を選択して再スキャンするか、在庫テーブルで手動追加してください。</p>`;
+    }
+
     wrap.innerHTML = html;
 
-    $('abox-cand-apply').addEventListener('click', () => {
-      const d = getAttr(attr);
-      let added = 0;
-      for (const { key } of KEY_INFO) {
-        const v = parseInt(document.getElementById(`abox-cand-${key}`)?.value) || 0;
-        if (v > 0) { setAttrKey(attr, key, d[key] + v); added++; }
-      }
-      if (added) {
-        saveInv();
-        renderInvTable();
-        renderSim();
-        // シミュレーション属性を自動選択
-        $('abox-sim-kind').value = attr;
-        renderSim();
-        wrap.innerHTML = `<p class="hint" style="color:#2a7a50">${attrLabel}属性の在庫を更新しました。</p>`;
-      }
+    wrap.querySelectorAll('.abox-cand-apply').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const attr = btn.dataset.attr;
+        const attrLabel = ATTR_LABEL[attr] || attr;
+        const d = getAttr(attr);
+        let added = 0;
+        for (const { key } of KEY_INFO) {
+          const v = parseInt(document.getElementById(`abox-cand-${attr}-${key}`)?.value) || 0;
+          if (v > 0) { setAttrKey(attr, key, d[key] + v); added++; }
+        }
+        if (added) {
+          saveInv();
+          renderInvTable();
+          renderSim();
+          $('abox-sim-kind').value = attr;
+          renderSim();
+          btn.closest('div[style]').innerHTML = `<p class="hint" style="color:#2a7a50">${attrLabel}属性の在庫を更新しました。</p>`;
+        }
+      });
     });
   }
 

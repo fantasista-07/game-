@@ -22,6 +22,7 @@
   const attributeOptions = [
     ['', '無属性'], ['fire', '火'], ['water', '水'],
     ['thunder', '雷'], ['ice', '氷'], ['dragon', '龍'],
+    ['paralysis', '麻痺'], ['poison', '毒'], ['blast', '爆破'],
   ];
   const isBowgun = kind => kind === 'light-bowgun' || kind === 'heavy-bowgun';
   const isMelee = kind => !!kind && !isBowgun(kind) && kind !== 'bow';
