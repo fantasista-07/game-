@@ -493,7 +493,9 @@ window.wildsFieldEntries = [
     ],
     "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/7/70/Vigorwasp-endemic-mhw-wiki-guide-min.png/80px-Vigorwasp-endemic-mhw-wiki-guide-min.png",
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Vigorwasp",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "隔ての砂原・エリア8・10・13。緋の森・竜都の跡形にも広く出現。",
+    "locationSource": "https://game8.jp/mhwilds/668169"
   },
   {
     "name": "大回復ミツムシ",
@@ -508,7 +510,9 @@ window.wildsFieldEntries = [
     "method": "出現条件： 豊穣期。 蜜の採取で4個、捕獲用ネットでの捕獲でも4個。",
     "itemIds": [
       196
-    ]
+    ],
+    "locationDetail": "隔ての砂原・エリア10・13。緋の森・竜都の跡形にも出現（豊穣期）。",
+    "locationSource": "https://game8.jp/mhwilds/668397"
   },
   {
     "name": "浄化ミツムシ",
@@ -516,7 +520,9 @@ window.wildsFieldEntries = [
     "location": "油涌き谷、氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/676001",
     "image": "https://img.game8.jp/11082704/2b36361c9d68b3909f8b247f870f614e.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "油涌き谷・エリア8・11・14。氷霧の断崖・エリア2・3・5・12・13。竜都の跡形・エリア2・5・13。",
+    "locationSource": "https://game8.jp/mhwilds/676001"
   },
   {
     "name": "カイフクコロモムシ",
@@ -524,7 +530,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、緋の森、油涌き谷、竜都の跡形",
     "source": "https://game8.jp/mhwilds/668230",
     "image": "https://img.game8.jp/11082719/b5c4d1eb00136c3e8672b0d4c94d3786.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "隔ての砂原・エリア1・2・4・7・8・9・14・15・16。緋の森・油涌き谷・竜都の跡形にも出現。",
+    "locationSource": "https://game8.jp/mhwilds/668230"
   },
   {
     "name": "ヒンヤリコロモムシ",
@@ -548,7 +556,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/668264",
     "image": "https://img.game8.jp/11082722/383fb969d686c0c4780805b82dec20e8.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "隔ての砂原・エリア1・3・6・7・8・9・11・16・17。緋の森・エリア9・10・12・15・16。油涌き谷・エリア1・4・12・13。氷霧の断崖・エリア2・3・6・7・9・12・18。竜都の跡形・エリア1・2。",
+    "locationSource": "https://game8.jp/mhwilds/668264"
   },
   {
     "name": "シビレガスガエル",
@@ -556,7 +566,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、緋の森、竜都の跡形",
     "source": "https://game8.jp/mhwilds/675691",
     "image": "https://img.game8.jp/11082724/cddd01221c2d16440abdb6fd22a670fc.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "隔ての砂原・エリア8・10・13。緋の森・竜都の跡形にも出現。",
+    "locationSource": "https://game8.jp/mhwilds/675691"
   },
   {
     "name": "ニトロガスガエル",
@@ -564,7 +576,9 @@ window.wildsFieldEntries = [
     "location": "油涌き谷、竜都の跡形",
     "source": "https://game8.jp/mhwilds/675692",
     "image": "https://img.game8.jp/11082718/45b91dc7b68ff9872f6cbec1fbd883d6.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "油涌き谷・エリア2・9・15・16。竜都の跡形・エリア4・5。",
+    "locationSource": "https://game8.jp/mhwilds/675692"
   },
   {
     "name": "ネムリガスガエル",
@@ -572,7 +586,9 @@ window.wildsFieldEntries = [
     "location": "油涌き谷、氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/675693",
     "image": "https://img.game8.jp/11082761/fa84b712f9d48af9f97edb6369245835.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "油涌き谷・エリア8・14。氷霧の断崖・エリア5。竜都の跡形・エリア5。",
+    "locationSource": "https://game8.jp/mhwilds/675693"
   },
   {
     "name": "閃光羽虫",
@@ -580,7 +596,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、緋の森、油涌き谷、氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/668423",
     "image": "https://img.game8.jp/11082675/1fd3d837322d4fcbf044e4fbd3d2a6fd.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "隔ての砂原・エリア1・2・15。緋の森・エリア6・7・16。油涌き谷・エリア9・13・15。氷霧の断崖・エリア4・6・12。竜都の跡形・エリア3・10。",
+    "locationSource": "https://game8.jp/mhwilds/668423"
   },
   {
     "name": "フンコロガシ",
@@ -592,7 +610,9 @@ window.wildsFieldEntries = [
     "itemIds": [
       92
     ],
-    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Dung_Beetle"
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Dung_Beetle",
+    "locationDetail": "隔ての砂原・エリア12。",
+    "locationSource": "https://game8.jp/mhwilds/668402"
   },
   {
     "name": "バクダンイワコロガシ",
@@ -604,7 +624,9 @@ window.wildsFieldEntries = [
     "itemIds": [
       165
     ],
-    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Bomb_Beetle"
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Bomb_Beetle",
+    "locationDetail": "油涌き谷に生息。",
+    "locationSource": "https://game8.jp/mhwilds/675999"
   },
   {
     "name": "ユキダマコガネ",
@@ -616,7 +638,9 @@ window.wildsFieldEntries = [
     "itemIds": [
       256
     ],
-    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Rime_Beetle"
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Rime_Beetle",
+    "locationDetail": "氷霧の断崖に生息。",
+    "locationSource": "https://game8.jp/mhwilds/672463"
   },
   {
     "name": "雷光虫",
@@ -628,7 +652,9 @@ window.wildsFieldEntries = [
     "itemIds": [
       30
     ],
-    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Thunderbug"
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Thunderbug",
+    "locationDetail": "隔ての砂原・エリア1・2・3・4・6・7・8・10・11・14。竜都の跡形・エリア6。",
+    "locationSource": "https://game8.jp/mhwilds/668416"
   },
   {
     "name": "大雷光虫",
@@ -636,11 +662,13 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、竜都の跡形",
     "source": "https://game8.jp/mhwilds/668427",
     "image": "https://img.game8.jp/11107321/3e49c4e4282abef5e03f8a98d53b0e60.jpeg/show",
-    "method": "出現条件： 異常気象。 捕獲用ネットで捕獲。",
+    "method": "出現条件： 異常気象（砂嵐）のみ。 捕獲用ネットで捕獲。",
     "itemIds": [
       19
     ],
-    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Great_Thunderbugs"
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Great_Thunderbugs",
+    "locationDetail": "隔ての砂原・エリア1・3・8・11・13。竜都の跡形・エリア4・6・8・14。",
+    "locationSource": "https://game8.jp/mhwilds/668427"
   },
   {
     "name": "光蟲",
@@ -652,7 +680,9 @@ window.wildsFieldEntries = [
     "itemIds": [
       28
     ],
-    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Flashbug"
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Flashbug",
+    "locationDetail": "隔ての砂原・エリア6・7・8・11・17。緋の森・エリア2・11・12・14・15・17・18。油涌き谷・エリア9・13。氷霧の断崖・エリア2。竜都の跡形・エリア3・6。",
+    "locationSource": "https://game8.jp/mhwilds/668430"
   },
   {
     "name": "不死虫",
@@ -664,7 +694,9 @@ window.wildsFieldEntries = [
     "itemIds": [
       29
     ],
-    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Godbug"
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Godbug",
+    "locationDetail": "隔ての砂原・エリア2・4・5・7・9・14・16・17。全フィールドに生息。",
+    "locationSource": "https://game8.jp/mhwilds/668388"
   },
   {
     "name": "にが虫",
@@ -676,7 +708,9 @@ window.wildsFieldEntries = [
     "itemIds": [
       27
     ],
-    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Bitterbug"
+    "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Bitterbug",
+    "locationDetail": "隔ての砂原・エリア1・3・4・6・7・8・12・13・14。緋の森・エリア1・3・8・9・10・12・13・14・18。油涌き谷・エリア4・5・7・8。竜都の跡形・エリア1・2・4・6。",
+    "locationSource": "https://game8.jp/mhwilds/668419"
   },
   {
     "name": "ヤミテラシバチ",
@@ -684,7 +718,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、緋の森、竜都の跡形",
     "source": "https://game8.jp/mhwilds/668393",
     "image": "https://img.game8.jp/11082762/54525a32b3f20bdb7e0f3154c042cb12.png/show",
-    "method": "出現条件： 夜。"
+    "method": "出現条件： 夜。 ヤミテラシバチの巣にフックスリンガーを当てると一斉に飛び出す。モンスターに当てると毒状態にできる。",
+    "locationDetail": "隔ての砂原・エリア4・6・7。",
+    "locationSource": "https://game8.jp/mhwilds/668393"
   },
   {
     "name": "楔虫",
@@ -700,7 +736,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原",
     "source": "https://game8.jp/mhwilds/668331",
     "image": "https://img.game8.jp/11082672/849eea7ee5bdb8983f82b235e70f7bc0.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "隔ての砂原・エリア8・10。",
+    "locationSource": "https://game8.jp/mhwilds/668331"
   },
   {
     "name": "クロカゼカケリ",
@@ -718,7 +756,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原",
     "source": "https://game8.jp/mhwilds/668420",
     "image": "https://img.game8.jp/11107325/e6d88899df787be28d0ed884696f9088.png/show",
-    "method": "出現条件： 豊穣期。"
+    "method": "出現条件： 豊穣期。",
+    "locationDetail": "隔ての砂原に生息。砂丘の頂上付近を確認。",
+    "locationSource": "https://game8.jp/mhwilds/668420"
   },
   {
     "name": "オカホタルエビ",
@@ -726,7 +766,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原",
     "source": "https://game8.jp/mhwilds/668404",
     "image": "https://img.game8.jp/11107322/d829f42af86cfc99ff213a2fe286dbc1.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "隔ての砂原・エリア1。水辺付近を確認。",
+    "locationSource": "https://game8.jp/mhwilds/668404"
   },
   {
     "name": "アワウタイズク",
@@ -734,7 +776,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、緋の森",
     "source": "https://game8.jp/mhwilds/668332",
     "image": "https://img.game8.jp/11082670/c6426c36ab5df3a44b7d623f255d894e.png/show",
-    "method": "出現条件： 豊穣期。"
+    "method": "出現条件： 豊穣期。",
+    "locationDetail": "隔ての砂原・エリア8・10。緋の森にも出現。",
+    "locationSource": "https://game8.jp/mhwilds/668332"
   },
   {
     "name": "ビセイウタイズク",
@@ -752,7 +796,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原",
     "source": "https://game8.jp/mhwilds/668222",
     "image": "https://img.game8.jp/11082715/29425bcb6899ceaf6d4d8d566b72a000.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "隔ての砂原に生息。岩場の隙間を確認。",
+    "locationSource": "https://game8.jp/mhwilds/668222"
   },
   {
     "name": "アシアトノコシ",
@@ -778,7 +824,9 @@ window.wildsFieldEntries = [
     "location": "隔ての砂原、緋の森",
     "source": "https://game8.jp/mhwilds/668415",
     "image": "https://img.game8.jp/11082709/47290d6213335cada94059812025e2b2.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも（荒廃期・夜が見つけやすい）。 豊穣期は草と色が同化して発見しにくい。",
+    "locationDetail": "隔ての砂原・エリア8・10。",
+    "locationSource": "https://game8.jp/mhwilds/668415"
   },
   {
     "name": "ヨツバカゲロウ",
@@ -794,7 +842,9 @@ window.wildsFieldEntries = [
     "location": "竜都の跡形",
     "source": "https://game8.jp/mhwilds/676145",
     "image": "https://img.game8.jp/11082687/0b33d7aa1f7d310008eedc75262bc851.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。 皇帝バッタが相変異を起こした個体。",
+    "locationDetail": "竜都の跡形・エリア6。簡易キャンプ「跡形の木立」からファストトラベルが便利。",
+    "locationSource": "https://game8.jp/mhwilds/676145"
   },
   {
     "name": "スナノリュウセイ",
@@ -813,6 +863,8 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/676105",
     "image": "https://img.game8.jp/11082694/88a5f82f5f3baf7daa2b57cca8e73c91.png/show",
     "method": "出現条件： いつでも。 フックスリンガーで捕まえると、運んでいるアイテムを入手。",
+    "locationDetail": "緋の森・エリア1・6・7・9。",
+    "locationSource": "https://game8.jp/mhwilds/676105",
     "itemIds": [
       2,
       4
@@ -833,7 +885,9 @@ window.wildsFieldEntries = [
     "location": "緋の森",
     "source": "https://game8.jp/mhwilds/676249",
     "image": "https://img.game8.jp/11117129/b67d16987c1acf49933fe548196af08d.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "緋の森・エリア2・10。",
+    "locationSource": "https://game8.jp/mhwilds/676249"
   },
   {
     "name": "コットウサカズキガニ",
@@ -872,7 +926,9 @@ window.wildsFieldEntries = [
     "location": "緋の森",
     "source": "https://game8.jp/mhwilds/675339",
     "image": "https://img.game8.jp/11121265/fb657adb66d1b9a8d356c0014a2e591d.png/show",
-    "method": "出現条件： 豊穣期・昼。"
+    "method": "出現条件： 豊穣期・昼。",
+    "locationDetail": "緋の森・エリア3・6・11・12・14・15・18。エリア14が出現率高め。",
+    "locationSource": "https://game8.jp/mhwilds/675339"
   },
   {
     "name": "ハナショウジョウ",
@@ -880,7 +936,9 @@ window.wildsFieldEntries = [
     "location": "緋の森",
     "source": "https://game8.jp/mhwilds/676169",
     "image": "https://img.game8.jp/11082695/a75cd43196d5f7ab263f8ecec44e2f0e.png/show",
-    "method": "出現条件： 豊穣期。"
+    "method": "出現条件： 豊穣期。",
+    "locationDetail": "緋の森・エリア6。",
+    "locationSource": "https://game8.jp/mhwilds/676169"
   },
   {
     "name": "ヒミズキノボリウオ",
@@ -920,7 +978,9 @@ window.wildsFieldEntries = [
     "location": "緋の森",
     "source": "https://game8.jp/mhwilds/676193",
     "image": "https://img.game8.jp/11082703/0dbf82756c112fbb72d9ad5844f633a7.png/show",
-    "method": "出現条件： 豊穣期・荒廃期。"
+    "method": "出現条件： 豊穣期・荒廃期。",
+    "locationDetail": "緋の森・エリア1・6。",
+    "locationSource": "https://game8.jp/mhwilds/676193"
   },
   {
     "name": "ジュエルコガネ",
@@ -928,7 +988,9 @@ window.wildsFieldEntries = [
     "location": "緋の森",
     "source": "https://game8.jp/mhwilds/676106",
     "image": "https://img.game8.jp/11082699/3a2cecc4ecf83522ba54fd6c7a351b85.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "緋の森に広く生息。",
+    "locationSource": "https://game8.jp/mhwilds/676106"
   },
   {
     "name": "プレミアジュエルコガネ",
@@ -936,7 +998,9 @@ window.wildsFieldEntries = [
     "location": "緋の森",
     "source": "https://game8.jp/mhwilds/674906",
     "image": "https://img.game8.jp/11117376/5be372e2941224444cc0cef6ba5d35a8.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも（昼が出やすい）。 蜜の付着した木の周辺に出現。",
+    "locationDetail": "緋の森・エリア1・2。蜜の付着した木を確認。",
+    "locationSource": "https://game8.jp/mhwilds/674906"
   },
   {
     "name": "ドスヘラクレス",
@@ -944,7 +1008,9 @@ window.wildsFieldEntries = [
     "location": "緋の森",
     "source": "https://game8.jp/mhwilds/676093",
     "image": "https://img.game8.jp/11117375/6d0e61c6a2bad2ccabdfa492d5560800.png/show",
-    "method": "出現条件： 夜。"
+    "method": "出現条件： 豊穣期・夜。 蜜が付着した木の周辺に出現。",
+    "locationDetail": "緋の森・エリア1・2・3。蜜の付着した木を確認。",
+    "locationSource": "https://game8.jp/mhwilds/676093"
   },
   {
     "name": "ゴールデンヘラクレス",
@@ -980,7 +1046,9 @@ window.wildsFieldEntries = [
     "location": "油涌き谷",
     "source": "https://game8.jp/mhwilds/672155",
     "image": "https://img.game8.jp/11082700/bb63058ab6027749b831def308438cf0.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "油涌き谷・エリア2（東側）。",
+    "locationSource": "https://game8.jp/mhwilds/672155"
   },
   {
     "name": "リンエンエリトカゲ",
@@ -998,7 +1066,9 @@ window.wildsFieldEntries = [
     "location": "油涌き谷",
     "source": "https://game8.jp/mhwilds/676255",
     "image": "https://img.game8.jp/11121266/33f35d787444d3cf357b40195ff5189e.png/show",
-    "method": "出現条件： 豊穣期・荒廃期。"
+    "method": "出現条件： 豊穣期・荒廃期。",
+    "locationDetail": "油涌き谷・エリア14。",
+    "locationSource": "https://game8.jp/mhwilds/676255"
   },
   {
     "name": "ウロコウモリ",
@@ -1006,7 +1076,9 @@ window.wildsFieldEntries = [
     "location": "緋の森、油涌き谷",
     "source": "https://game8.jp/mhwilds/676197",
     "image": "https://img.game8.jp/11082669/57e9dd3c4a113fdaf477d9f5a407b988.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "油涌き谷・エリア7・12。緋の森にも出現。",
+    "locationSource": "https://game8.jp/mhwilds/676197"
   },
   {
     "name": "マタタキウオ",
@@ -1040,7 +1112,9 @@ window.wildsFieldEntries = [
     "location": "油涌き谷",
     "source": "https://game8.jp/mhwilds/672576",
     "image": "https://img.game8.jp/11121269/bbf96ff3e464bd8335fad72a4ad13a01.png/show",
-    "method": "出現条件： 豊穣期。"
+    "method": "出現条件： 豊穣期・ヌ・エグドラの産卵後（特殊条件）。 ヌ・エグドラが産卵した後に出現する希少個体。",
+    "locationDetail": "油涌き谷・エリア17。",
+    "locationSource": "https://game8.jp/mhwilds/672576"
   },
   {
     "name": "ジロジロ",
@@ -1048,7 +1122,9 @@ window.wildsFieldEntries = [
     "location": "氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/676159",
     "image": "https://img.game8.jp/11082680/3f84956fd57b5eb315d7681f62ff393c.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "氷霧の断崖・エリア15。竜都の跡形にも出現。",
+    "locationSource": "https://game8.jp/mhwilds/676159"
   },
   {
     "name": "ソラナリア",
@@ -1056,7 +1132,9 @@ window.wildsFieldEntries = [
     "location": "氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/676231",
     "image": "https://img.game8.jp/11082711/d6cd5dc1e8458ac018be4215ae9e951c.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "氷霧の断崖・エリア12。竜都の跡形にも出現。",
+    "locationSource": "https://game8.jp/mhwilds/676231"
   },
   {
     "name": "キョムトン",
@@ -1064,7 +1142,9 @@ window.wildsFieldEntries = [
     "location": "油涌き谷、氷霧の断崖、竜都の跡形",
     "source": "https://game8.jp/mhwilds/676113",
     "image": "https://img.game8.jp/11082685/d7e649d9439882571f55991be6bcdc02.png/show",
-    "method": "出現条件： いつでも。"
+    "method": "出現条件： いつでも。",
+    "locationDetail": "竜都の跡形・エリア1・7・8・9・14。油涌き谷・氷霧の断崖にも出現。",
+    "locationSource": "https://game8.jp/mhwilds/676113"
   },
   {
     "name": "ギョムドン",
@@ -1086,7 +1166,9 @@ window.wildsFieldEntries = [
     ],
     "image": "https://static0.fextralifeimages.com/file/monsterhunterwilds/thumb/c/c4/Downy-crake-endemic-life-monster-hunter-wilds-wiki-guide-200px.png/80px-Downy-crake-endemic-life-monster-hunter-wilds-wiki-guide-200px.png",
     "additionalSource": "https://monsterhunterwilds.wiki.fextralife.com/Downy_Crake",
-    "method": "出現条件： 荒廃期・昼・夜。"
+    "method": "出現条件： 荒廃期・昼・夜。 ラフマーの背中に乗っていることがある。ラフマーがいないエリアには出現しない。",
+    "locationDetail": "氷霧の断崖・エリア8・10・12・13・17。エリア10・13ではラフマーの背中を確認。",
+    "locationSource": "https://game8.jp/mhwilds/675348"
   },
   {
     "name": "ハナヒラムシ",
@@ -1102,7 +1184,9 @@ window.wildsFieldEntries = [
     "location": "竜都の跡形",
     "source": "https://game8.jp/mhwilds/675615",
     "image": "https://img.game8.jp/11109867/b0046c4f4ea9f7ede259f905973a9dce.png/show",
-    "method": "出現条件： 豊穣期・昼・夕方。"
+    "method": "出現条件： 豊穣期・昼〜夜。",
+    "locationDetail": "竜都の跡形・エリア12。",
+    "locationSource": "https://game8.jp/mhwilds/675615"
   },
   {
     "name": "サボテンダー",
