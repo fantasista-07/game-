@@ -200,6 +200,12 @@
         if (level.valueAsNumber > Number(level.max)) level.value = level.max;
         if (maxHint) maxHint.textContent = select.value ? ` 〜${level.max}` : '';
       });
+    } else {
+      const level = byId(id.replace('charm-skill', 'charm-level'));
+      select.addEventListener('change', () => {
+        level.max = caps[select.value] || 7;
+        if (level.valueAsNumber > Number(level.max)) level.value = level.max;
+      });
     }
   }
 
@@ -473,7 +479,11 @@
     select.value = selected;
     const manager = byId('charm-manage');
     manager.replaceChildren(new Option('選択してください', ''));
-    for (const charm of inventory.charms) manager.add(new Option(charm.name, charm.id));
+    for (const charm of inventory.charms) {
+      const skillSummary = charm.skills.map(([n, lv]) => `${n}Lv${lv}`).join(' / ');
+      const label = skillSummary ? `${charm.name}  [${skillSummary}]` : charm.name;
+      manager.add(new Option(label, charm.id));
+    }
     manager.value = selected === 'all' ? '' : selected;
     showCharmList();
   }
@@ -489,7 +499,7 @@
     });
   };
   const validLevels = levels => new Set(levels.map(([name]) => name)).size === levels.length &&
-    levels.every(([, level]) => Number.isInteger(level) && level >= 1 && level <= 7);
+    levels.every(([name, level]) => Number.isInteger(level) && level >= 1 && level <= (caps[name] || 7));
 
   let editingCharm = null;
   const slotInputs = [1, 2, 3].map(index => {
@@ -507,9 +517,12 @@
   function fillCharm(charm) {
     byId('charm-name').value = charm?.name || '';
     [1, 2, 3].forEach((index, i) => {
-      byId(`charm-skill-${index}`).value = charm?.skills[i]?.[0] || '';
+      const skillSel = byId(`charm-skill-${index}`);
+      skillSel.value = charm?.skills[i]?.[0] || '';
       skillCombos[`charm-skill-${index}`]?.refresh();
-      byId(`charm-level-${index}`).value = charm?.skills[i]?.[1] || 1;
+      const levelInput = byId(`charm-level-${index}`);
+      levelInput.max = caps[skillSel.value] || 7;
+      levelInput.value = charm?.skills[i]?.[1] || 1;
     });
     slotInputs.forEach((select, i) => {
       select.value = charm?.slots?.[i]?.join(':') || '';
