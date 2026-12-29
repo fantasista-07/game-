@@ -1925,6 +1925,134 @@
       "conditions": [],
       "rewards": null,
       "reward_image_urls": []
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n5rsys3pxk2d",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n5rsys3pxk2d",
+      "fetched_at": "2026-12-29T19:49:48.220272+09:00",
+      "published_at": "2026-12-29T04:29:50.040Z",
+      "bounty_type": "daily",
+      "valid_from": "2026-12-29",
+      "valid_until": "2026-12-30T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n12/29の内容になります。(12/30の09:00まで)\nフィールドは油涌き谷、モンスターはヌ・エグドラとププロポルが指定されています。\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀\n\n油涌き谷のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のププロポルを\n1頭狩猟する。\n\n上位のヌ·エグドラを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと15日！",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "油涌き谷",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "油涌き谷のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ププロポル",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のププロポルを 1頭狩猟する"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "ヌ·エグドラ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のヌ·エグドラを 1頭狩猟する"
+        }
+      ],
+      "rewards": [
+        {
+          "item": "油湧き谷のクエストを3回クリアする。",
+          "count": 3
+        },
+        {
+          "item": "イベントクエストを1回クリアする。",
+          "count": 1
+        },
+        {
+          "item": "上位のププロポルを1頭狩猟する。",
+          "count": 1
+        },
+        {
+          "item": "上位のヌ・エグドラを1頭狩猟する。",
+          "count": 1
+        },
+        {
+          "item": "★9ランク以上のクエストを1回クリアする。",
+          "count": 1
+        },
+        {
+          "item": "闘技大会：チャタカブラをAランク以上でクリアする。",
+          "count": 1
+        },
+        {
+          "item": "チャレンジクエストを1回クリアする。",
+          "count": 1
+        },
+        {
+          "item": "チャレンジクエストを2回クリアする。",
+          "count": 2
+        },
+        {
+          "item": "チャレンジクエストを3回クリアする。",
+          "count": 3
+        },
+        {
+          "item": "釣り竿で環境生物（魚）を3回釣る。",
+          "count": 3
+        },
+        {
+          "item": "ウェイト100以上の白金魚を1匹釣る。",
+          "count": 1
+        },
+        {
+          "item": "エスカナイトを1匹釣る。",
+          "count": 1
+        },
+        {
+          "item": "全ての「調査協力：釣り」を達成する。",
+          "count": 1
+        },
+        {
+          "item": "光る環境生物を1匹捕獲する。",
+          "count": 1
+        },
+        {
+          "item": "脚が6本以下の環境生物を1匹捕獲する。",
+          "count": 1
+        },
+        {
+          "item": "ケンランプテルスを1匹捕獲する。",
+          "count": 1
+        },
+        {
+          "item": "全ての「調査協力：環境生物」を達成する。",
+          "count": 1
+        }
+      ],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreighubpigrvy26uk3x5lwnaacvot5v3wqibauwqc6sfiqq7xv4pctu@jpeg"
+      ]
     }
   ]
 }
