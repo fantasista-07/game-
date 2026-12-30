@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-30T08:22:58.717771+09:00",
+  "fetched_at": "2026-12-30T14:54:05.714363+09:00",
   "source": "https://info.monsterhunter.com/wilds/event-quest/ja/schedule",
   "quests": [
     {
@@ -23,6 +23,17 @@
       "clear_condition": "タマミツネの討伐",
       "start_at": "2026-12-23T09:00:00+09:00",
       "end_at": "2027-01-06T08:59:00+09:00"
+    },
+    {
+      "level": "★5",
+      "name": "隠れ場所は油断の隙間",
+      "is_collab": false,
+      "description": "焚き火料理に使う追加食材「シルドニンニク」を集めやすいイベントクエストが登場！",
+      "field": "竜都の跡形",
+      "requirement": "HR 21 以上",
+      "clear_condition": "シーウーの狩猟",
+      "start_at": "2027-01-13T09:00:00+09:00",
+      "end_at": "2027-01-20T08:59:00+09:00"
     },
     {
       "level": "★10",
