@@ -16,6 +16,8 @@ jobs:
 
       - name: Fetch event quests
         run: python3 mh-wilds-assistant/scripts/fetch_event_quests.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
       - name: Commit data
         run: |

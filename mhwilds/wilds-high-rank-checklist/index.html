@@ -138,6 +138,15 @@ details.eq-group[open] > summary::before { content: '▾ '; }
 .eq-filter-input { width: 100%; box-sizing: border-box; padding: .32rem .6rem; font-size: .85rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface-2); color: var(--text); }
 mark.eq-reward-hl { background: rgba(192,57,43,.13); color: #b03a2a; border-radius: .2rem; padding: 0 .18rem; font-style: normal; }
 mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
+.info-card.is-cleared { opacity: .5; }
+.eq-clear-row { display:flex; align-items:center; gap:.4rem; margin-top:.4rem; }
+.eq-clear-label { display:flex; align-items:center; gap:.3rem; font-size:.82rem; color:var(--muted); cursor:pointer; user-select:none; }
+.eq-clear-label input[type="checkbox"] { accent-color:var(--accent); width:1rem; height:1rem; cursor:pointer; flex-shrink:0; margin:0; }
+.eq-clear-badge { font-size:.75rem; background:#2a7a50; color:#fff; border-radius:.3rem; padding:.05rem .4rem; display:none; }
+.info-card.is-cleared .eq-clear-badge { display:inline; }
+.eq-materials { margin-top:.3rem; display:flex; flex-wrap:wrap; gap:.2rem; }
+.eq-mat-item { font-size:.78rem; background:rgba(192,57,43,.12); color:#8a2a1a; border-radius:.25rem; padding:.05rem .4rem; }
+.eq-equip-item { font-size:.78rem; background:rgba(39,100,174,.12); color:#1a3a8a; border-radius:.25rem; padding:.05rem .4rem; }
 .checklist-sync-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .3rem 0 .2rem; font-size: .82rem; }
 .sync-ocr-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 1.1rem; padding: .6rem 1.1rem .5rem; margin-top: 1rem; }
 .checklist-sync-bar button { font-size: .78rem; padding: .2rem .55rem; }
@@ -949,6 +958,9 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     return `${mm}/${dd}まで`;
   }
 
+  const CLEAR_PFX = 'wilds-event-quest-clear:';
+  const isClear = name => localStorage.getItem(CLEAR_PFX + name) === '1';
+
   const REWARD_KEYWORDS = ['重鎧玉', '鎧玉', '歴戦錬磨の証', '光るお守り', '古びたお守り', '変異した兵装物', '限定のチャーム'];
 
   function highlightDesc(text) {
@@ -971,22 +983,35 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
   function renderCard(q) {
     const days = daysLeft(q.end_at);
     const urgent = days !== null && days <= 3;
+    const cleared = isClear(q.name);
     const endStr = formatEnd(q.end_at);
     const collab = q.is_collab ? '<span class="ctype" style="background:#c0392b;color:#fff;">コラボ</span>' : '';
     const descHtml = q.description ? `<div class="eq-desc">${highlightDesc(q.description)}</div>` : '';
     const target = extractTarget(q.clear_condition);
     const targetLabel = target || (q.clear_condition?.includes('全て') ? '複数ターゲット' : null);
     const targetHtml = targetLabel ? `<div class="eq-target">🎯 ${targetLabel.replace(/</g,'&lt;')}</div>` : '';
+    const mats = (q.materials || []).map(m => `<span class="eq-mat-item">${m.replace(/</g,'&lt;')}</span>`).join('');
+    const equips = (q.equipment || []).map(e => `<span class="eq-equip-item">⚔ ${e.replace(/</g,'&lt;')}</span>`).join('');
+    const materialsHtml = (mats || equips) ? `<div class="eq-materials">${mats}${equips}</div>` : '';
+    const nameEsc = q.name.replace(/"/g,'&quot;');
     const searchText = `${q.name} ${targetLabel||''} ${q.description||''} ${q.field||''}`.toLowerCase();
-    return `<div class="info-card${urgent?' is-expired':''}" data-eq-search="${searchText.replace(/"/g,'&quot;')}">
+    return `<div class="info-card${urgent?' is-expired':''}${cleared?' is-cleared':''}" data-eq-name="${nameEsc}" data-eq-search="${searchText.replace(/"/g,'&quot;')}">
       <div class="game-bounty-card-header">
         <span class="game-bounty-category">${q.name}</span>
         <span style="font-size:.8rem;color:${urgent?'#b05020':'var(--muted)'};">${endStr}</span>
         <span class="ctype">${q.level}</span>${collab}
+        <span class="eq-clear-badge">✓ クリア済</span>
       </div>
       ${targetHtml}
       ${q.field?`<div style="font-size:.8rem;color:var(--muted);margin-top:.15rem;">📍 ${q.field}</div>`:''}
       ${descHtml}
+      ${materialsHtml}
+      <div class="eq-clear-row">
+        <label class="eq-clear-label">
+          <input type="checkbox" class="eq-clear-cb" data-eq-name="${nameEsc}"${cleared?' checked':''}>
+          クリア済
+        </label>
+      </div>
     </div>`;
   }
 
@@ -1018,6 +1043,20 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       </details>`);
     }
     cardsEl.innerHTML = html.join('');
+
+    cardsEl.querySelectorAll('.eq-clear-cb').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const name = cb.dataset.eqName;
+        if (cb.checked) {
+          localStorage.setItem(CLEAR_PFX + name, '1');
+        } else {
+          localStorage.removeItem(CLEAR_PFX + name);
+        }
+        window._touchKey?.(CLEAR_PFX + name);
+        window._syncChanged?.();
+        cb.closest('.info-card').classList.toggle('is-cleared', cb.checked);
+      });
+    });
 
     if (permanent.length) {
       const filterInput = document.getElementById('eq-perm-filter');
@@ -1272,7 +1311,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <script src="../wilds-skill-simulator/data/sync-config.js"></script>
 <script>
 (function checklistSync() {
-  const SYNC_PREFIXES = ['wilds-high-rank:', 'wilds-game-bounty:', 'wilds-game-bounty-checks:', 'wilds-game-bounty-skips:', 'wilds-memo:items', 'wilds-sync-meta'];
+  const SYNC_PREFIXES = ['wilds-high-rank:', 'wilds-game-bounty:', 'wilds-game-bounty-checks:', 'wilds-game-bounty-skips:', 'wilds-memo:items', 'wilds-sync-meta', 'wilds-event-quest-clear:'];
   const TABLE = 'wilds_checklist';
 
   const statusEl = document.getElementById('checklist-sync-status');

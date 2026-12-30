@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """
 Fetches event quest schedule from info.monsterhunter.com and saves as JSON.
+Also enriches quests with materials/equipment info via Gemini search.
 No external dependencies — uses only stdlib.
 """
 import json
+import os
 import re
+import time
 import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -17,6 +20,15 @@ UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 )
+
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODELS = ["gemini-2.0-flash", "gemini-1.5-flash"]
+GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+
+# 1回のワークフロー実行で検索するクエスト数の上限
+MAX_SEARCHES_PER_RUN = 5
+# materials_found=false でも X日以内に検索済みならスキップ
+RETRY_DAYS = 7
 
 
 def fetch_html() -> str:
@@ -36,14 +48,12 @@ def parse_quests(html: str) -> list[dict]:
     for row_m in re.finditer(r"<tr\b[^>]*>(.*?)</tr>", html, re.DOTALL):
         row = row_m.group(1)
 
-        # Must have a difficulty cell
         if not re.search(r'<td[^>]*class="level"', row):
             continue
 
         level_m = re.search(r'<td[^>]*class="level"[^>]*><span>(.*?)</span>', row)
         level = level_m.group(1).strip() if level_m else ""
 
-        # Quest name — skip inner div, then first <span> after it
         name_m = re.search(
             r'<div[^>]*class="title"[^>]*>.*?</div>\s*<span[^>]*>(.*?)</span>',
             row, re.DOTALL
@@ -55,14 +65,11 @@ def parse_quests(html: str) -> list[dict]:
             continue
         seen.add(name)
 
-        # Collab badge
         is_collab = bool(re.search(r'class="[^"]*label_collab[^"]*"', row))
 
-        # Short description
         txt_m = re.search(r'<p[^>]*class="txt"[^>]*>(.*?)</p>', row, re.DOTALL)
         description = strip_tags(txt_m.group(1)).strip() if txt_m else ""
 
-        # Overview items — coron pattern: dt → coron span → actual value
         overview: dict[str, str] = {}
         for item_m in re.finditer(
             r'<span[^>]*class="overview_dt"[^>]*>(.*?)</span>.*?'
@@ -73,7 +80,6 @@ def parse_quests(html: str) -> list[dict]:
             val = strip_tags(item_m.group(2)).strip()
             overview[key] = val
 
-        # Dates from 配信開始日時 / 配信終了日時 (format: "2026.12.02 09:00")
         def to_iso(raw: str) -> str:
             m = re.match(r"(\d{4})\.(\d{2})\.(\d{2})\s+(\d{2}):(\d{2})", raw.strip())
             if not m:
@@ -95,11 +101,161 @@ def parse_quests(html: str) -> list[dict]:
     return quests
 
 
+def call_gemini(prompt: str) -> str | None:
+    """Call Gemini API with Google Search grounding. Returns response text or None."""
+    if not GEMINI_API_KEY:
+        return None
+
+    for model in GEMINI_MODELS:
+        # gemini-2.0-flash uses google_search, 1.5-flash uses google_search_retrieval
+        if "2.0" in model:
+            tools = [{"google_search": {}}]
+        else:
+            tools = [{"google_search_retrieval": {"dynamic_retrieval_config": {"mode": "MODE_DYNAMIC"}}}]
+
+        payload = json.dumps({
+            "contents": [{"parts": [{"text": prompt}]}],
+            "tools": tools,
+        }).encode("utf-8")
+
+        req = urllib.request.Request(
+            f"{GEMINI_BASE}/{model}:generateContent?key={GEMINI_API_KEY}",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            candidates = data.get("candidates", [])
+            if candidates:
+                return candidates[0]["content"]["parts"][0]["text"]
+        except urllib.error.HTTPError as e:
+            code = e.code
+            print(f"    Gemini {model} HTTP {code}")
+            if code in (404, 400):
+                continue  # try next model
+            break
+        except Exception as e:
+            print(f"    Gemini {model} error: {e}")
+            break
+
+    return None
+
+
+def search_quest_rewards(name: str, description: str) -> dict:
+    """Search Gemini for special materials/equipment for an event quest."""
+    prompt = (
+        f'モンスターハンターワイルズのイベントクエスト「{name}」について調べてください。\n'
+        f'クエスト説明: {description or "なし"}\n\n'
+        '以下の情報を検索してください:\n'
+        '1. このイベントクエストでしか入手できない限定素材・コラボ素材（通常の狩猟でも入手可能な素材は除く）\n'
+        '2. その素材で生産できる武器・防具・装備の名前\n\n'
+        '情報が見つからない場合や、特別な限定素材がない場合は空のリストにしてください。\n'
+        '必ず以下のJSON形式のみで回答してください（他のテキスト不要）:\n'
+        '{"materials": ["素材名1", "素材名2"], "equipment": ["装備名1"], "note": "補足情報"}'
+    )
+
+    text = call_gemini(prompt)
+    if not text:
+        return {"materials": [], "equipment": [], "note": ""}
+
+    # JSONブロックを探す
+    for pattern in [r'```json\s*(.*?)\s*```', r'(\{[^{}]*"materials"[^{}]*\})']:
+        m = re.search(pattern, text, re.DOTALL)
+        if m:
+            try:
+                result = json.loads(m.group(1))
+                return {
+                    "materials": result.get("materials", []),
+                    "equipment": result.get("equipment", []),
+                    "note": result.get("note", ""),
+                }
+            except json.JSONDecodeError:
+                pass
+
+    # フォールバック: テキスト全体をJSONとしてパース
+    try:
+        result = json.loads(text.strip())
+        return {
+            "materials": result.get("materials", []),
+            "equipment": result.get("equipment", []),
+            "note": result.get("note", ""),
+        }
+    except json.JSONDecodeError:
+        pass
+
+    return {"materials": [], "equipment": [], "note": ""}
+
+
+def needs_search(quest_data: dict) -> bool:
+    """Return True if this quest should be searched for materials."""
+    if quest_data.get("materials_found"):
+        return False  # 情報取得済み、再検索不要
+    searched_at = quest_data.get("materials_searched_at")
+    if not searched_at:
+        return True  # 未検索
+    # 最後の検索から RETRY_DAYS 日以上経過していれば再検索
+    try:
+        last = datetime.fromisoformat(searched_at)
+        return (datetime.now(JST) - last).days >= RETRY_DAYS
+    except Exception:
+        return True
+
+
+def enrich_quests(quests: list[dict], existing_map: dict[str, dict]) -> list[dict]:
+    """Merge cached materials info and search for new quests."""
+    if not GEMINI_API_KEY:
+        print("GEMINI_API_KEY not set — skipping materials search")
+        for q in quests:
+            if q["name"] in existing_map:
+                _copy_enrichment(q, existing_map[q["name"]])
+        return quests
+
+    searches_done = 0
+    for q in quests:
+        name = q["name"]
+        cached = existing_map.get(name, {})
+        _copy_enrichment(q, cached)
+
+        if searches_done < MAX_SEARCHES_PER_RUN and needs_search(q):
+            print(f"  [{searches_done+1}/{MAX_SEARCHES_PER_RUN}] 素材検索: {name}")
+            result = search_quest_rewards(name, q.get("description", ""))
+            q["materials"] = result["materials"]
+            q["equipment"] = result["equipment"]
+            q["note"] = result["note"]
+            q["materials_searched_at"] = datetime.now(JST).isoformat()
+            q["materials_found"] = bool(result["materials"] or result["equipment"])
+            searches_done += 1
+            time.sleep(1)
+
+    return quests
+
+
+def _copy_enrichment(dest: dict, src: dict) -> None:
+    """Copy cached enrichment fields from src to dest if not already set."""
+    for key in ("materials", "equipment", "note", "materials_searched_at", "materials_found"):
+        if key in src and key not in dest:
+            dest[key] = src[key]
+
+
 def main() -> None:
     print("Fetching event quest schedule...")
     html = fetch_html()
     quests = parse_quests(html)
     print(f"Found {len(quests)} quests")
+
+    # 既存データを読み込んでキャッシュとして使う
+    existing_map: dict[str, dict] = {}
+    if OUTPUT.exists():
+        try:
+            existing = json.loads(OUTPUT.read_text(encoding="utf-8"))
+            existing_map = {q["name"]: q for q in existing.get("quests", [])}
+            print(f"Loaded {len(existing_map)} existing quests for cache")
+        except Exception as e:
+            print(f"Could not load existing data: {e}")
+
+    quests = enrich_quests(quests, existing_map)
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     data = {
