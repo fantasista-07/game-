@@ -175,7 +175,76 @@
           "condition_text": "上位のヌ·エグドラを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "油湧き谷のクエスト",
+          "count": 3
+        },
+        {
+          "item": "イベントクエスト",
+          "count": 1
+        },
+        {
+          "item": "上位のププロポル",
+          "count": 1
+        },
+        {
+          "item": "上位のヌ・エグドラ",
+          "count": 1
+        },
+        {
+          "item": "9ランク以上のクエスト",
+          "count": 1
+        },
+        {
+          "item": "闘技大会: チャタカブラ",
+          "count": 1
+        },
+        {
+          "item": "チャレンジクエスト",
+          "count": 1
+        },
+        {
+          "item": "チャレンジクエスト",
+          "count": 2
+        },
+        {
+          "item": "チャレンジクエスト",
+          "count": 3
+        },
+        {
+          "item": "釣り竿で環境生物 (魚)",
+          "count": 3
+        },
+        {
+          "item": "ウェイト100以上の白金魚",
+          "count": 1
+        },
+        {
+          "item": "エスカナイト",
+          "count": 1
+        },
+        {
+          "item": "全ての「調査協力: 釣り」",
+          "count": 1
+        },
+        {
+          "item": "光る環境生物",
+          "count": 1
+        },
+        {
+          "item": "脚が6本以下の環境生物",
+          "count": 1
+        },
+        {
+          "item": "ケンランプテルス",
+          "count": 1
+        },
+        {
+          "item": "全ての「調査協力: 環境生物」",
+          "count": 1
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreighubpigrvy26uk3x5lwnaacvot5v3wqibauwqc6sfiqq7xv4pctu@jpeg"
       ]
@@ -363,7 +432,7 @@
           "condition_text": "上位のアルシュベルドを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiajqephzcim4eckd6zqokj6mbqbbntejxqkww255w5s4jzkfxhevi@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieomd4hjqg533cjbftaxspxqj6p5enzunxx2rwcnxdptpeygcejce@jpeg",
@@ -546,7 +615,7 @@
           "condition_text": "上位のタマミツネを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigixcya4sea77d6xh3gqlrpxj6bmzphosbthrs5qkiusj4drxqr5i@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreig25uhttawahckeiuykmxaxi4xm7qqwowhkjd5kbecztwpzixzqv4@jpeg",
@@ -687,7 +756,12 @@
           "condition_text": "上位のアルシュベルドを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [
+        {
+          "item": "竜都の跡形",
+          "count": 23
+        }
+      ],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreibjulgspx5vdndn44tbf33irjbtgnks6mcr5llflipi32g4rc3q6m@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigiez7punmdxgewp7joh4yipjy2n6jwlg4dgj2mr534pq7t5tgjdy@jpeg",
@@ -865,7 +939,7 @@
           "condition_text": "上位のウズ·トゥナを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreieevgwbzeitapveatzgkdzszsiyvcafyjfrlvervv7h4hz6hffaii@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreicj2fdmdgnfyrpu5kvmmypshqgfo66ucqilzdykl3mxvsm6kx4alq@jpeg",
@@ -1057,7 +1131,7 @@
           "condition_text": "上位のジン·ダハドを 1頭討伐する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihdjektblafg644zs3kt5ukhizntgkijrwfodtekxjkm33xuu6toe@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifz4kyeymioh3v5frguijjj7gugt5ip4hegc2c5zpckjdrpmmjbjm@jpeg",
@@ -1341,7 +1415,7 @@
           "condition_text": "上位のレ·ダウを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreig5sd3rn5yinj7vkc4ldu3wzysk37cca64zfitfiufe6f5p2s5h6i@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreifktdxlyim5pl4bojrnofxo4ygwoqz4ptw4iboaxhegxssv3ip63i@jpeg",
@@ -1999,7 +2073,7 @@
           "condition_text": "上位のレ·ダウを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidlvh4vv75hgas26vwe6idw7lmhftuelf6ppphqipj3w7jshfpu2m@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreichizd3fdf4sb77emqeks3dftu5v2zz7g2ma4ulp22revrfpy5dxm@jpeg",
