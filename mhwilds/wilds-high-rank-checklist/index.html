@@ -150,6 +150,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 .eq-materials { margin-top:.3rem; display:flex; flex-wrap:wrap; gap:.2rem; }
 .eq-mat-item { font-size:.78rem; background:rgba(192,57,43,.12); color:#8a2a1a; border-radius:.25rem; padding:.05rem .4rem; }
 .eq-equip-item { font-size:.78rem; background:rgba(39,100,174,.12); color:#1a3a8a; border-radius:.25rem; padding:.05rem .4rem; }
+.eq-counter-note { font-size:.78rem; color:#6a2a8a; margin:.15rem 0 .1rem; }
 .checklist-sync-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .3rem 0 .2rem; font-size: .82rem; }
 .sync-ocr-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 1.1rem; padding: .6rem 1.1rem .5rem; margin-top: 1rem; }
 .checklist-sync-bar button { font-size: .78rem; padding: .2rem .55rem; }
@@ -179,7 +180,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v86</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v87</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -1015,6 +1016,8 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     const cleared = isClear(q.name);
     const endStr = formatEnd(q.end_at);
     const collab = q.is_collab ? '<span class="ctype" style="background:#c0392b;color:#fff;">コラボ</span>' : '';
+    const challenge = q.is_challenge ? '<span class="ctype" style="background:#6a2a8a;color:#fff;">チャレンジ</span>' : '';
+    const counterHtml = q.is_challenge ? '<div class="eq-counter-note">🏆 闘技大会カウンターから受注</div>' : '';
     const descHtml = q.description ? `<div class="eq-desc">${highlightDesc(q.description)}</div>` : '';
     const target = extractTarget(q.clear_condition);
     const targetLabel = target || (q.clear_condition?.includes('全て') ? '複数ターゲット' : null);
@@ -1028,9 +1031,10 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       <div class="game-bounty-card-header">
         <span class="game-bounty-category">${q.name}</span>
         <span style="font-size:.8rem;color:${urgent?'#b05020':'var(--muted)'};">${endStr}</span>
-        <span class="ctype">${q.level}</span>${collab}
+        <span class="ctype">${q.level}</span>${collab}${challenge}
         <span class="eq-clear-badge">✓ クリア済</span>
       </div>
+      ${counterHtml}
       ${targetHtml}
       ${q.field?`<div style="font-size:.8rem;color:var(--muted);margin-top:.15rem;">📍 ${q.field}</div>`:''}
       ${descHtml}
