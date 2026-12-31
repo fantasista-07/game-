@@ -16,8 +16,6 @@ jobs:
 
       - name: Update creature info
         run: python3 mh-wilds-assistant/scripts/update_creature_info.py
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
       - name: Commit data
         run: |
