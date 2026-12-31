@@ -94,21 +94,34 @@ def parse_quests(html: str) -> list[dict]:
     seen: set[str] = set()
     quests = []
 
-    # tableTitle type2 = イベントクエスト、type3 = チャレンジクエスト（闘技大会カウンター）
-    table_sections: list[tuple[int, str]] = []
-    for m in re.finditer(r'class="tableTitle\s+(type\d+)"', html):
-        table_sections.append((m.start(), m.group(1)))
+    # <h3> テキストから常設/期間限定セクション境界を動的検出
+    # クラス名・IDに依存しないのでページ構成変更に強い
+    section_markers: list[tuple[int, str]] = []
+    for m in re.finditer(r'<h3[^>]*>(.*?)</h3>', html, re.DOTALL):
+        text = re.sub(r'<[^>]+>', '', m.group(1)).strip()
+        if '常設' in text:
+            section_markers.append((m.start(), 'permanent'))
+        elif '期間限定' in text:
+            section_markers.append((m.start(), 'limited'))
 
-    # 常設配信セクションの開始位置（これ以降は常設クエスト）
-    perm_m = re.search(r'id="Permanent"', html)
-    permanent_pos = perm_m.start() if perm_m else len(html)
+    # tableTitle テキストからクエスト種別を動的検出（チャレンジ/イベントクエスト）
+    table_type_markers: list[tuple[int, str]] = []
+    for m in re.finditer(r'class="tableTitle[^"]*"[^>]*>(.*?)</div>', html, re.DOTALL):
+        text = re.sub(r'<[^>]+>', '', m.group(1)).strip()
+        qtype = 'challenge' if 'チャレンジ' in text else 'event'
+        table_type_markers.append((m.start(), qtype))
 
-    def get_table_type(pos: int) -> str:
-        t = "type2"
-        for sec_pos, sec_type in table_sections:
-            if sec_pos < pos:
-                t = sec_type
-        return t
+    if not section_markers:
+        print("  WARNING: セクション見出し（<h3>常設配信/期間限定配信）が検出できませんでした。構造変更の可能性があります。")
+    if not table_type_markers:
+        print("  WARNING: tableTitle が検出できませんでした。構造変更の可能性があります。")
+
+    def get_last(markers: list[tuple[int, str]], pos: int, default: str) -> str:
+        result = default
+        for m_pos, m_val in markers:
+            if m_pos < pos:
+                result = m_val
+        return result
 
     for row_m in re.finditer(r"<tr\b[^>]*>(.*?)</tr>", html, re.DOTALL):
         row = row_m.group(1)
@@ -130,8 +143,8 @@ def parse_quests(html: str) -> list[dict]:
             continue
         seen.add(name)
 
-        is_challenge = get_table_type(row_m.start()) == "type3"
-        is_permanent = row_m.start() >= permanent_pos
+        is_challenge = get_last(table_type_markers, row_m.start(), 'event') == 'challenge'
+        is_permanent = get_last(section_markers, row_m.start(), 'limited') == 'permanent'
         is_collab = bool(re.search(r'class="[^"]*label_collab[^"]*"', row))
 
         txt_m = re.search(r'<p[^>]*class="txt"[^>]*>(.*?)</p>', row, re.DOTALL)
