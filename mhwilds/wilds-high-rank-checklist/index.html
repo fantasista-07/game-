@@ -89,6 +89,8 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 .bounty-check { flex-shrink: 0; width: 1.1rem; height: 1.1rem; margin-top: .1rem; accent-color: var(--accent); cursor: pointer; }
 .bounty-rewards-inline { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; flex: 1; padding-left: 1.6rem; }
 .bounty-creature-loc { font-size:.78rem; color:#2a6a8a; background:rgba(42,106,138,.09); border-radius:.3rem; padding:.15rem .45rem; margin:.25rem 0 0 1.6rem; flex-basis:100%; line-height:1.4; }
+.bounty-notebook-link { color:#2a7a50; text-decoration:none; white-space:nowrap; }
+.bounty-notebook-link:hover { text-decoration:underline; }
 .bounty-skip { flex-shrink: 0; align-self: flex-start; font-size: .75rem; background: transparent; border: 1px solid var(--muted); border-radius: .4rem; color: var(--muted); cursor: pointer; padding: .1rem .4rem; line-height: 1.4; margin-left: .4rem; font: inherit; }
 .bounty-skip:hover { border-color: #b05020; color: #b05020; }
 .bounty-condition.skipped { opacity: .4; }
@@ -177,7 +179,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v85</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v86</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -780,8 +782,11 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       // 環境生物の生息地情報
       const creatureName = extractCreatureName(c.text);
       const creatureInfo = creatureName ? getCreatureInfo(creatureName) : null;
-      const locHtml = creatureInfo?.locations?.length
-        ? `<div class="bounty-creature-loc">📍 ${creatureInfo.locations.join(' / ')}${creatureInfo.notes ? `　${creatureInfo.notes}` : ''}</div>`
+      const notebookLink = creatureName
+        ? `<a href="../wilds-material-notebook/guides/materials.html?q=${encodeURIComponent(creatureName)}" target="_blank" rel="noopener" class="bounty-notebook-link">攻略手帳 →</a>`
+        : '';
+      const locHtml = (creatureInfo?.locations?.length || creatureName)
+        ? `<div class="bounty-creature-loc">${creatureInfo?.locations?.length ? `📍 ${creatureInfo.locations.join(' / ')}${creatureInfo.notes ? `　${creatureInfo.notes}` : ''}　` : ''}${notebookLink}</div>`
         : '';
       return `<li class="bounty-condition" data-idx="${i}">
         <label class="bounty-label">

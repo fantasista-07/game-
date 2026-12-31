@@ -109,19 +109,22 @@ function renderAreaBadges(name, parent) {
     for (const { field, areas } of areaData) {
         const info = FIELD_INFO[field];
         if (!info) continue;
-        const a = document.createElement('a');
-        a.href = info.mapUrl;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.title = `${info.name} — mhwildsbuild.comで地図を開く`;
-        a.style.cssText = `display:inline-flex;align-items:center;gap:.15rem;padding:.18rem .45rem .18rem .4rem;border-radius:.35rem;background:${info.bg};color:#fff;text-decoration:none;font-size:.78em;line-height:1.5;white-space:nowrap`;
-        const lbl = node('span', info.name, a);
+        const urlBase = info.mapUrl.replace(/-\d+$/, '-');
+        const badge = document.createElement('span');
+        badge.style.cssText = `display:inline-flex;align-items:center;gap:.15rem;padding:.18rem .45rem .18rem .4rem;border-radius:.35rem;background:${info.bg};color:#fff;font-size:.78em;line-height:1.5;white-space:nowrap`;
+        const lbl = node('span', info.name, badge);
         lbl.style.cssText = 'font-weight:700;padding-right:.3rem;border-right:1px solid rgba(255,255,255,.4);margin-right:.1rem';
         for (const n of areas) {
-            const s = node('span', String(n), a);
-            s.style.cssText = 'background:rgba(255,255,255,.22);border-radius:.2rem;padding:.05rem .28rem';
+            const a = document.createElement('a');
+            a.href = urlBase + n;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.title = `${info.name} エリア${n} — mhwildsbuild.comで地図を開く`;
+            a.textContent = String(n);
+            a.style.cssText = 'background:rgba(255,255,255,.22);border-radius:.2rem;padding:.05rem .28rem;color:#fff;text-decoration:none';
+            badge.append(a);
         }
-        wrap.append(a);
+        wrap.append(badge);
     }
 }
 

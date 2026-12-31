@@ -34,24 +34,25 @@ if (!restCatalog) {
     for (const { field, areas } of areaData) {
       const info = FIELD_INFO[field];
       if (!info) continue;
-      const link = document.createElement('a');
-      link.href = info.mapUrl;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.className = 'area-field-badge';
-      link.style.cssText = `background:${info.bg};color:${info.text}`;
-      link.title = `${info.name} — mhwildsbuild.comで地図を開く`;
+      const urlBase = info.mapUrl.replace(/-\d+$/, '-');
+      const badge = document.createElement('span');
+      badge.className = 'area-field-badge';
+      badge.style.cssText = `background:${info.bg};color:${info.text}`;
       const fieldLabel = document.createElement('span');
       fieldLabel.className = 'field-label';
       fieldLabel.textContent = info.name;
-      link.append(fieldLabel);
+      badge.append(fieldLabel);
       for (const a of areas) {
-        const span = document.createElement('span');
-        span.className = 'area-num';
-        span.textContent = a;
-        link.append(span);
+        const link = document.createElement('a');
+        link.href = urlBase + a;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.className = 'area-num';
+        link.title = `${info.name} エリア${a} — mhwildsbuild.comで地図を開く`;
+        link.textContent = a;
+        badge.append(link);
       }
-      wrap.append(link);
+      wrap.append(badge);
     }
     return wrap.children.length ? wrap : null;
   }
