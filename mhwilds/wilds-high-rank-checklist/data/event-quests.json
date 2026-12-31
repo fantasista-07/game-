@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-31T13:48:11.936263+09:00",
+  "fetched_at": "2026-12-31T14:55:42.176940+09:00",
   "source": "https://info.monsterhunter.com/wilds/event-quest/ja/schedule",
   "quests": [
     {
@@ -12,7 +12,12 @@
       "requirement": "HR 31 以上",
       "clear_condition": "グラビモス（歴戦の個体）の狩猟",
       "start_at": "2026-12-02T09:00:00+09:00",
-      "end_at": "2027-01-13T08:59:00+09:00"
+      "end_at": "2027-01-13T08:59:00+09:00",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2026-12-31T14:55:36.564264+09:00",
+      "materials_found": false
     },
     {
       "level": "★5",
@@ -24,7 +29,12 @@
       "requirement": "HR 21 以上",
       "clear_condition": "タマミツネの討伐",
       "start_at": "2026-12-23T09:00:00+09:00",
-      "end_at": "2027-01-06T08:59:00+09:00"
+      "end_at": "2027-01-06T08:59:00+09:00",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2026-12-31T14:55:37.732079+09:00",
+      "materials_found": false
     },
     {
       "level": "★5",
@@ -36,7 +46,12 @@
       "requirement": "HR 21 以上",
       "clear_condition": "シーウーの狩猟",
       "start_at": "2027-01-13T09:00:00+09:00",
-      "end_at": "2027-01-20T08:59:00+09:00"
+      "end_at": "2027-01-20T08:59:00+09:00",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2026-12-31T14:55:38.879446+09:00",
+      "materials_found": false
     },
     {
       "level": "★10",
@@ -48,7 +63,12 @@
       "requirement": "HR 100 以上",
       "clear_condition": "ゴグマジオスの討伐",
       "start_at": "2026-03-12T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00"
+      "end_at": "2027-01-01T09:00:00+09:00",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2026-12-31T14:55:40.027510+09:00",
+      "materials_found": false
     },
     {
       "level": "★10",
@@ -60,7 +80,12 @@
       "requirement": "HR 100 以上",
       "clear_condition": "アルシュベルド（歴戦王）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00"
+      "end_at": "2027-01-01T09:00:00+09:00",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2026-12-31T14:55:41.176677+09:00",
+      "materials_found": false
     },
     {
       "level": "★10",
