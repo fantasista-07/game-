@@ -719,8 +719,8 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/668393",
     "image": "https://img.game8.jp/11082762/54525a32b3f20bdb7e0f3154c042cb12.png/show",
     "method": "出現条件： 夜。 ヤミテラシバチの巣にフックスリンガーを当てると一斉に飛び出す。モンスターに当てると毒状態にできる。",
-    "locationDetail": "隔ての砂原・エリア4・6・7。",
-    "locationSource": "https://game8.jp/mhwilds/668393"
+    "locationDetail": "隔ての砂原・エリア4・6・7の骨の近く。夜行性で4〜5体の群れで発光。近づくと毒針で攻撃するので注意。",
+    "locationSource": "https://gamewith.jp/mhwilds/471276"
   },
   {
     "name": "楔虫",
@@ -825,8 +825,8 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/668415",
     "image": "https://img.game8.jp/11082709/47290d6213335cada94059812025e2b2.png/show",
     "method": "出現条件： いつでも（荒廃期・夜が見つけやすい）。 豊穣期は草と色が同化して発見しにくい。",
-    "locationDetail": "隔ての砂原・エリア8・10。",
-    "locationSource": "https://game8.jp/mhwilds/668415"
+    "locationDetail": "隔ての砂原・エリア8・10の草むら付近。荒廃期・夜が見つけやすい。豊穣期は草に同化して見えにくい。",
+    "locationSource": "https://gamewith.jp/mhwilds/471226"
   },
   {
     "name": "ヨツバカゲロウ",
@@ -843,8 +843,8 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/676145",
     "image": "https://img.game8.jp/11082687/0b33d7aa1f7d310008eedc75262bc851.png/show",
     "method": "出現条件： いつでも。 皇帝バッタが相変異を起こした個体。",
-    "locationDetail": "竜都の跡形・エリア6。簡易キャンプ「跡形の木立」からファストトラベルが便利。",
-    "locationSource": "https://game8.jp/mhwilds/676145"
+    "locationDetail": "竜都の跡形・エリア6の草むら。非常に小さく隠れているため隠れ身の装衣推奨。簡易キャンプ「跡形の木立」からファストトラベルが便利。",
+    "locationSource": "https://gamewith.jp/mhwilds/488874"
   },
   {
     "name": "スナノリュウセイ",
@@ -853,7 +853,7 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/668417",
     "image": "https://img.game8.jp/11107323/bcf4604dd0c79d8eae0e21bd95c00a17.png/show",
     "method": "出現条件：豊穣期・荒廃期の夜〜深夜。青白く光るため高台から探すと見つけやすい。音に敏感なため音爆弾で気絶させてから捕獲用ネットで捕まえる。",
-    "locationDetail": "隔ての砂原・エリア11と16の間を移動。",
+    "locationDetail": "隔ての砂原・エリア11・16の岩場付近。豊穣期または荒廃期の夜のみ出現。青白く光るため高台から探すと見つけやすい。スリンガー音爆弾で怯ませて捕獲。",
     "locationSource": "https://gamewith.jp/mhwilds/471201"
   },
   {
@@ -918,7 +918,8 @@ window.wildsFieldEntries = [
     "image": "https://img.game8.jp/11082677/dc43c986d0aaf5bc6136fa459f767755.png/show",
     "method": "出現条件： いつでも。",
     "locationDetail": "緋の森・エリア12・15・17。エリア17の簡易キャンプ周辺が探しやすい。",
-    "locationSource": "https://gamewith.jp/mhwilds/486273"
+    "locationSource": "https://gamewith.jp/mhwilds/486273",
+    "locationMapImage": "https://img.gamewith.jp/img/5daeffe5466a35144ce7a9926ad5d0b0.png"
   },
   {
     "name": "ケンランプテルス",
@@ -927,8 +928,8 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/675339",
     "image": "https://img.game8.jp/11121265/fb657adb66d1b9a8d356c0014a2e591d.png/show",
     "method": "出現条件： 豊穣期・昼。",
-    "locationDetail": "緋の森・エリア3・6・11・12・14・15・18。エリア14が出現率高め。",
-    "locationSource": "https://game8.jp/mhwilds/675339"
+    "locationDetail": "緋の森・エリア3・6・11・12・14・15・18。エリア14が出現率高め。豊穣期が出やすく、木に止まっているときが捕獲チャンス。",
+    "locationSource": "https://gamewith.jp/mhwilds/488898"
   },
   {
     "name": "ハナショウジョウ",
@@ -937,8 +938,9 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/676169",
     "image": "https://img.game8.jp/11082695/a75cd43196d5f7ab263f8ecec44e2f0e.png/show",
     "method": "出現条件： 豊穣期。",
-    "locationDetail": "緋の森・エリア6。",
-    "locationSource": "https://game8.jp/mhwilds/676169"
+    "locationDetail": "緋の森・エリア6。豊穣期限定。花に擬態しているので花の周辺をよく探す。",
+    "locationSource": "https://gamewith.jp/mhwilds/489305",
+    "locationMapImage": "https://img.gamewith.jp/img/809bd7cbe05701ddc94c11e6ef3813b4.png"
   },
   {
     "name": "ヒミズキノボリウオ",
@@ -979,8 +981,9 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/676193",
     "image": "https://img.game8.jp/11082703/0dbf82756c112fbb72d9ad5844f633a7.png/show",
     "method": "出現条件： 豊穣期・荒廃期。",
-    "locationDetail": "緋の森・エリア1・6。",
-    "locationSource": "https://game8.jp/mhwilds/676193"
+    "locationDetail": "緋の森・エリア1・6。豊穣期に出やすい。",
+    "locationSource": "https://gamewith.jp/mhwilds/489326",
+    "locationMapImage": "https://img.gamewith.jp/img/46b222851ae3a90f494f073e91cbb6d9.png"
   },
   {
     "name": "ジュエルコガネ",
@@ -989,8 +992,9 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/676106",
     "image": "https://img.game8.jp/11082699/3a2cecc4ecf83522ba54fd6c7a351b85.png/show",
     "method": "出現条件： いつでも。",
-    "locationDetail": "緋の森に広く生息。",
-    "locationSource": "https://game8.jp/mhwilds/676106"
+    "locationDetail": "エリア1・2・6・10の樹液（蜜）のついた木の幹付近。昼が出やすい。",
+    "locationSource": "https://gamewith.jp/mhwilds/488876",
+    "locationMapImage": "https://img.gamewith.jp/img/9b5df19f4a8fcb3c0ace843dfcb98dec.png"
   },
   {
     "name": "プレミアジュエルコガネ",
@@ -1010,8 +1014,9 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/676093",
     "image": "https://img.game8.jp/11117375/6d0e61c6a2bad2ccabdfa492d5560800.png/show",
     "method": "出現条件： 豊穣期・夜。 蜜が付着した木の周辺に出現。",
-    "locationDetail": "緋の森・エリア1・2・3。蜜の付着した木を確認。",
-    "locationSource": "https://game8.jp/mhwilds/676093"
+    "locationDetail": "エリア1・2・3の樹液（蜜）のついた木の幹付近。豊穣期の夜に出現。",
+    "locationSource": "https://gamewith.jp/mhwilds/489498",
+    "locationMapImage": "https://img.gamewith.jp/img/a16e006162bd3fe24d1c41ae95d70119.png"
   },
   {
     "name": "ゴールデンヘラクレス",
@@ -1020,8 +1025,9 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/675084",
     "image": "https://img.game8.jp/11117374/c4760a8d4fab737a82e365d2f114df4e.png/show",
     "method": "出現条件： 豊穣期・荒廃期・夜。",
-    "locationDetail": "緋の森・エリア1・2。蜜が付着した木を確認。",
-    "locationSource": "https://gamewith.jp/mhwilds/485561"
+    "locationDetail": "エリア1・2の樹液（蜜）のついた木の幹付近。豊穣期の夜に出現。見つからない場合は休憩で豊穣期の夜に調整。",
+    "locationSource": "https://gamewith.jp/mhwilds/488810",
+    "locationMapImage": "https://img.gamewith.jp/img/953b7c083b523f9808f46ea80b6bc6e4.png"
   },
   {
     "name": "虹色ドスヘラクレス",
@@ -1030,8 +1036,9 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/675289",
     "image": "https://img.game8.jp/11131166/33068ed47d6bfd259f5a9e00b471a926.png/show",
     "method": "出現条件： 深夜。",
-    "locationDetail": "竜都の跡形・エリア5の木。",
-    "locationSource": "https://gamewith.jp/mhwilds/485561"
+    "locationDetail": "竜都の跡形・エリア5・6の木の幹付近。豊穣期の深夜（夜開始から約7分後）に出現。隠れ身の装衣推奨。",
+    "locationSource": "https://gamewith.jp/mhwilds/488855",
+    "locationMapImage": "https://img.gamewith.jp/img/46e90ff4ec69573d2a2bfa0502b2ebad.png"
   },
   {
     "name": "ウスベニホタルエビ",
@@ -1114,8 +1121,8 @@ window.wildsFieldEntries = [
     "source": "https://game8.jp/mhwilds/672576",
     "image": "https://img.game8.jp/11121269/bbf96ff3e464bd8335fad72a4ad13a01.png/show",
     "method": "出現条件： 豊穣期・ヌ・エグドラの産卵後（特殊条件）。 ヌ・エグドラが産卵した後に出現する希少個体。",
-    "locationDetail": "油涌き谷・エリア17。",
-    "locationSource": "https://game8.jp/mhwilds/672576"
+    "locationDetail": "油涌き谷・エリア17。異常気象でヌ・エグドラの産卵後、豊穣期に再訪すると孵化して出現。",
+    "locationSource": "https://gamewith.jp/mhwilds/488794"
   },
   {
     "name": "ジロジロ",
