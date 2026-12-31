@@ -177,7 +177,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v83</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v84</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -708,6 +708,17 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       return (ai<0?99:ai) - (bi<0?99:bi);
     });
     cardsEl.innerHTML = categories.map(cat => renderCardHtml(cat, loadData(cat))).join('');
+
+    // 既存データに未検索の環境生物がいれば非同期でlookup
+    const _geminiKey = localStorage.getItem('geminiApiKey');
+    if (_geminiKey) {
+      categories.forEach(cat => {
+        const d = loadData(cat);
+        if (d?.conditions?.some(c => extractCreatureName(c.text) && !localStorage.getItem(CREATURE_INFO_PFX + extractCreatureName(c.text)))) {
+          enrichCreatureInfo(d, _geminiKey).catch(() => {});
+        }
+      });
+    }
 
     cardsEl.querySelectorAll('.game-bounty-card').forEach(card => {
       const cat = card.dataset.category;
