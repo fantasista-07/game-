@@ -93,6 +93,38 @@ for (const recipe of recipes) {
     for (const id of new Set(recipe.inputs)) append(usedIn, id, recipe);
 }
 
+const FIELD_INFO = {
+    sand:   { name: '隔ての砂原', bg: '#8b6118', mapUrl: 'https://www.mhwildsbuild.com/map?area=windward-plains-1' },
+    forest: { name: '緋の森',     bg: '#5c3023', mapUrl: 'https://www.mhwildsbuild.com/map?area=scarlet-forest-1' },
+    valley: { name: '油涌き谷',   bg: '#7a5218', mapUrl: 'https://www.mhwildsbuild.com/map?area=oilwell-basin-1' },
+    cliff:  { name: '氷霧の断崖', bg: '#2a5f80', mapUrl: 'https://www.mhwildsbuild.com/map?area=iceshard-cliffs-1' },
+    ruins:  { name: '竜都の跡形', bg: '#4a3568', mapUrl: 'https://www.mhwildsbuild.com/map?area=ruins-of-wyveria-1' },
+};
+
+function renderAreaBadges(name, parent) {
+    const areaData = window.wildsCreatureAreas?.[name];
+    if (!areaData?.length) return;
+    const wrap = node('div', '', parent);
+    wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0 .15rem';
+    for (const { field, areas } of areaData) {
+        const info = FIELD_INFO[field];
+        if (!info) continue;
+        const a = document.createElement('a');
+        a.href = info.mapUrl;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.title = `${info.name} — mhwildsbuild.comで地図を開く`;
+        a.style.cssText = `display:inline-flex;align-items:center;gap:.15rem;padding:.18rem .45rem .18rem .4rem;border-radius:.35rem;background:${info.bg};color:#fff;text-decoration:none;font-size:.78em;line-height:1.5;white-space:nowrap`;
+        const lbl = node('span', info.name, a);
+        lbl.style.cssText = 'font-weight:700;padding-right:.3rem;border-right:1px solid rgba(255,255,255,.4);margin-right:.1rem';
+        for (const n of areas) {
+            const s = node('span', String(n), a);
+            s.style.cssText = 'background:rgba(255,255,255,.22);border-radius:.2rem;padding:.05rem .28rem';
+        }
+        wrap.append(a);
+    }
+}
+
 const kinds = {
     'target-reward': 'ターゲット報酬', carve: '剥ぎ取り', 'broken-part': '部位破壊',
     'carve-rotten': '腐敗した死体の剥ぎ取り', 'wound-destroyed': '傷口破壊',
@@ -398,6 +430,7 @@ function renderFieldEntry(entry, card) {
     renderThumbnail(card, entry.image, entry.name, 80);
     node('small', entry.category, card);
     if (entry.location) node('p', `場所：${entry.location}`, card);
+    renderAreaBadges(entry.name, card);
     if (entry.locationDetail) {
         const route = node('p', `エリア・目印：${entry.locationDetail} `, card);
         node('a', '場所の出典', route).href = entry.locationSource;
