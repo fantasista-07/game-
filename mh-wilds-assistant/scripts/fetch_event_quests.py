@@ -13,6 +13,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 URL = "https://info.monsterhunter.com/wilds/event-quest/ja/schedule"
+GAME8_URL = "https://game8.jp/mhwilds/674407"
 OUTPUT = Path(__file__).parent.parent.parent / "mhwilds/wilds-high-rank-checklist/data/event-quests.json"
 JST = timezone(timedelta(hours=9))
 
@@ -39,6 +40,54 @@ def fetch_html() -> str:
 
 def strip_tags(s: str) -> str:
     return re.sub(r"<[^>]+>", "", s).strip()
+
+
+def _normalize_name(name: str) -> str:
+    """'イベント：' / '特殊任務：' プレフィックスを除いて正規化。"""
+    return re.sub(r"^(イベント[：:]|特殊任務[：:])", "", name).strip()
+
+
+def fetch_game8_targets() -> dict[str, list[str]]:
+    """game8.jp からクエスト名→ターゲットモンスターのマップを取得する。"""
+    headers = {
+        "User-Agent": UA,
+        "Accept-Language": "ja,en;q=0.9",
+        "Accept": "text/html,application/xhtml+xml",
+        "Referer": "https://game8.jp/",
+    }
+    req = urllib.request.Request(GAME8_URL, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            html = r.read().decode("utf-8", errors="replace")
+    except Exception as e:
+        print(f"  game8 fetch failed: {e}")
+        return {}
+
+    results: dict[str, list[str]] = {}
+    for tr_m in re.finditer(r"<tr[^>]*>(.*?)</tr>", html, re.DOTALL):
+        block = tr_m.group(1)
+        name_m = re.search(r'<b[^>]*class="a-bold"[^>]*>([^<]+)</b>', block)
+        if not name_m:
+            continue
+        name = name_m.group(1).strip()
+        if not name or name.startswith("【") or name in ("クエスト名", "ターゲット/条件", ""):
+            continue
+        tgt_m = re.search(
+            r"【ターゲット】</b><br>(.*?)(?:<hr|</td>)",
+            block, re.DOTALL
+        )
+        if not tgt_m:
+            continue
+        targets = [
+            strip_tags(a).strip()
+            for a in re.findall(r"<a[^>]*>([^<]+)</a>", tgt_m.group(1))
+            if strip_tags(a).strip()
+        ]
+        if targets:
+            results[_normalize_name(name)] = targets
+
+    print(f"  game8: {len(results)}件のターゲット情報を取得")
+    return results
 
 
 def parse_quests(html: str) -> list[dict]:
@@ -272,7 +321,7 @@ def enrich_quests(quests: list[dict], existing_map: dict[str, dict]) -> list[dic
 
 def _copy_enrichment(dest: dict, src: dict) -> None:
     """Copy cached enrichment fields from src to dest if not already set."""
-    for key in ("materials", "equipment", "note", "materials_searched_at", "materials_found"):
+    for key in ("materials", "equipment", "note", "materials_searched_at", "materials_found", "targets"):
         if key in src and key not in dest:
             dest[key] = src[key]
 
@@ -294,6 +343,17 @@ def main() -> None:
             print(f"Could not load existing data: {e}")
 
     quests = enrich_quests(quests, existing_map)
+
+    # game8 からターゲットモンスター情報を取得してマージ
+    print("Fetching target monster data from game8...")
+    game8_targets = fetch_game8_targets()
+    for q in quests:
+        norm = _normalize_name(q["name"])
+        fresh = game8_targets.get(norm)
+        if fresh:
+            q["targets"] = fresh
+        elif "targets" not in q:
+            q["targets"] = []
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     data = {

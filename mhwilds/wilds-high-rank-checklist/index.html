@@ -151,6 +151,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 .eq-mat-item { font-size:.78rem; background:rgba(192,57,43,.12); color:#8a2a1a; border-radius:.25rem; padding:.05rem .4rem; }
 .eq-equip-item { font-size:.78rem; background:rgba(39,100,174,.12); color:#1a3a8a; border-radius:.25rem; padding:.05rem .4rem; }
 .eq-counter-note { font-size:.78rem; color:#6a2a8a; margin:.15rem 0 .1rem; }
+.eq-target-item { display:inline-block; font-size:.8rem; background:rgba(39,100,174,.12); color:#1a3a8a; border-radius:.25rem; padding:.05rem .4rem; margin:.05rem .1rem 0 0; }
 .checklist-sync-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .3rem 0 .2rem; font-size: .82rem; }
 .sync-ocr-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 1.1rem; padding: .6rem 1.1rem .5rem; margin-top: 1rem; }
 .checklist-sync-bar button { font-size: .78rem; padding: .2rem .55rem; }
@@ -180,7 +181,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v87</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v88</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -1020,13 +1021,23 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     const counterHtml = q.is_challenge ? '<div class="eq-counter-note">🏆 闘技大会カウンターから受注</div>' : '';
     const descHtml = q.description ? `<div class="eq-desc">${highlightDesc(q.description)}</div>` : '';
     const target = extractTarget(q.clear_condition);
-    const targetLabel = target || (q.clear_condition?.includes('全て') ? '複数ターゲット' : null);
-    const targetHtml = targetLabel ? `<div class="eq-target">🎯 ${targetLabel.replace(/</g,'&lt;')}</div>` : '';
+    const targetsArr = q.targets || [];
+    let targetHtml = '';
+    if (target) {
+      targetHtml = `<div class="eq-target">🎯 ${target.replace(/</g,'&lt;')}</div>`;
+    } else if (q.clear_condition?.includes('全て')) {
+      if (targetsArr.length) {
+        const tags = targetsArr.map(t => `<span class="eq-target-item">${t.replace(/</g,'&lt;')}</span>`).join('');
+        targetHtml = `<div class="eq-target">🎯 ${tags}</div>`;
+      } else {
+        targetHtml = `<div class="eq-target">🎯 複数ターゲット</div>`;
+      }
+    }
     const mats = (q.materials || []).map(m => `<span class="eq-mat-item">${m.replace(/</g,'&lt;')}</span>`).join('');
     const equips = (q.equipment || []).map(e => `<span class="eq-equip-item">⚔ ${e.replace(/</g,'&lt;')}</span>`).join('');
     const materialsHtml = (mats || equips) ? `<div class="eq-materials">${mats}${equips}</div>` : '';
     const nameEsc = q.name.replace(/"/g,'&quot;');
-    const searchText = `${q.name} ${targetLabel||''} ${q.description||''} ${q.field||''}`.toLowerCase();
+    const searchText = `${q.name} ${targetsArr.join(' ')} ${target||''} ${q.description||''} ${q.field||''}`.toLowerCase();
     return `<div class="info-card${urgent?' is-expired':''}${cleared?' is-cleared':''}" data-eq-name="${nameEsc}" data-eq-search="${searchText.replace(/"/g,'&quot;')}">
       <div class="game-bounty-card-header">
         <span class="game-bounty-category">${q.name}</span>
