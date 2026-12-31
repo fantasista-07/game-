@@ -45,6 +45,18 @@ def parse_quests(html: str) -> list[dict]:
     seen: set[str] = set()
     quests = []
 
+    # tableTitle type2 = イベントクエスト、type3 = チャレンジクエスト（闘技大会カウンター）
+    table_sections: list[tuple[int, str]] = []
+    for m in re.finditer(r'class="tableTitle\s+(type\d+)"', html):
+        table_sections.append((m.start(), m.group(1)))
+
+    def get_table_type(pos: int) -> str:
+        t = "type2"
+        for sec_pos, sec_type in table_sections:
+            if sec_pos < pos:
+                t = sec_type
+        return t
+
     for row_m in re.finditer(r"<tr\b[^>]*>(.*?)</tr>", html, re.DOTALL):
         row = row_m.group(1)
 
@@ -65,6 +77,7 @@ def parse_quests(html: str) -> list[dict]:
             continue
         seen.add(name)
 
+        is_challenge = get_table_type(row_m.start()) == "type3"
         is_collab = bool(re.search(r'class="[^"]*label_collab[^"]*"', row))
 
         txt_m = re.search(r'<p[^>]*class="txt"[^>]*>(.*?)</p>', row, re.DOTALL)
@@ -113,6 +126,7 @@ def parse_quests(html: str) -> list[dict]:
         quests.append({
             "level": level,
             "name": name,
+            "is_challenge": is_challenge,
             "is_collab": is_collab,
             "description": description,
             "field": overview.get("フィールド", ""),
