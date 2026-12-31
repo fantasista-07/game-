@@ -86,6 +86,30 @@ def parse_quests(html: str) -> list[dict]:
                 return raw.strip()
             return f"{m.group(1)}-{m.group(2)}-{m.group(3)}T{m.group(4)}:{m.group(5)}:00+09:00"
 
+        start_at = to_iso(overview.get("配信開始日時", ""))
+        end_at = to_iso(overview.get("配信終了日時", ""))
+
+        # 配信終了日時がない場合、termsブロックの開催期間から終了日を推定
+        if not end_at:
+            terms_m = re.search(r'<p[^>]*class="terms"[^>]*>(.*?)</p>', row, re.DOTALL)
+            if terms_m:
+                terms_text = re.sub(r'<[^>]+>', ' ', terms_m.group(1))
+                # "MM-DD HH:MM 〜 MM-DD HH:MM" 形式
+                rng = re.search(
+                    r'(\d{2})-(\d{2})\s+(\d{2}):(\d{2})\s*〜\s*(\d{2})-(\d{2})\s+(\d{2}):(\d{2})',
+                    terms_text
+                )
+                if rng and start_at:
+                    s_month = int(rng.group(1))
+                    e_month, e_day = int(rng.group(5)), int(rng.group(6))
+                    e_hour, e_min = int(rng.group(7)), int(rng.group(8))
+                    start_year_m = re.match(r'(\d{4})-(\d{2})', start_at)
+                    if start_year_m:
+                        y = int(start_year_m.group(1))
+                        if e_month < s_month:
+                            y += 1
+                        end_at = f"{y}-{e_month:02d}-{e_day:02d}T{e_hour:02d}:{e_min:02d}:00+09:00"
+
         quests.append({
             "level": level,
             "name": name,
@@ -94,8 +118,8 @@ def parse_quests(html: str) -> list[dict]:
             "field": overview.get("フィールド", ""),
             "requirement": overview.get("受注・参加条件", ""),
             "clear_condition": overview.get("クリア条件", ""),
-            "start_at": to_iso(overview.get("配信開始日時", "")),
-            "end_at": to_iso(overview.get("配信終了日時", "")),
+            "start_at": start_at,
+            "end_at": end_at,
         })
 
     return quests
