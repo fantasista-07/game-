@@ -439,11 +439,18 @@ function renderFieldEntry(entry, card) {
         node('a', '場所の出典', route).href = entry.locationSource;
     }
     if (entry.locationMapImage) {
+        const a = document.createElement('a');
+        a.href = entry.locationMapImage;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.title = 'クリックで拡大';
+        a.style.cssText = 'display:block;margin:.35rem 0 0';
         const img = document.createElement('img');
         img.src = entry.locationMapImage;
         img.alt = `${entry.name}の出現場所マップ`;
-        img.style.cssText = 'max-width:100%;max-height:220px;object-fit:contain;border-radius:.4rem;margin:.35rem 0 0;display:block;border:1px solid rgba(0,0,0,.12)';
-        card.append(img);
+        img.style.cssText = 'max-width:100%;max-height:220px;object-fit:contain;border-radius:.4rem;display:block;border:1px solid rgba(0,0,0,.12);cursor:zoom-in';
+        a.append(img);
+        card.append(a);
     }
     if (entry.shelteredFishingSpot) {
         const {description, source} = entry.shelteredFishingSpot;

@@ -170,11 +170,19 @@ if (!restCatalog) {
         details.append(route);
       }
       if (location?.locationMapImage) {
+        const a = document.createElement('a');
+        a.href = location.locationMapImage;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.title = 'クリックで拡大';
+        a.style.cssText = 'display:block;margin-top:.35rem';
         const img = document.createElement('img');
         img.src = location.locationMapImage;
         img.alt = `${name}の出現場所マップ`;
         img.className = 'location-map-img';
-        details.append(img);
+        img.style.cssText = 'cursor:zoom-in';
+        a.append(img);
+        details.append(a);
       }
       if (entry.shelteredFishingSpot) {
         const {description, source} = entry.shelteredFishingSpot;
