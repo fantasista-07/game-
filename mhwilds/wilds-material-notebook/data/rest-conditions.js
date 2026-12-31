@@ -1000,7 +1000,8 @@ window.wildsFieldEntries = [
     "image": "https://img.game8.jp/11117376/5be372e2941224444cc0cef6ba5d35a8.png/show",
     "method": "出現条件： いつでも（昼が出やすい）。 蜜の付着した木の周辺に出現。",
     "locationDetail": "エリア1・2の樹液（蜜）のついた木の幹付近。昼が出やすい。見つからない場合は休憩で昼にリセット。",
-    "locationSource": "https://gamewith.jp/mhwilds/488875"
+    "locationSource": "https://gamewith.jp/mhwilds/488875",
+    "locationMapImage": "https://img.gamewith.jp/img/124235c47f8b502620acb27a4c9e47c5.png"
   },
   {
     "name": "ドスヘラクレス",

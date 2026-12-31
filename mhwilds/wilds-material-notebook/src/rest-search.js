@@ -169,6 +169,13 @@ if (!restCatalog) {
         route.append(source);
         details.append(route);
       }
+      if (location?.locationMapImage) {
+        const img = document.createElement('img');
+        img.src = location.locationMapImage;
+        img.alt = `${name}の出現場所マップ`;
+        img.className = 'location-map-img';
+        details.append(img);
+      }
       if (entry.shelteredFishingSpot) {
         const {description, source} = entry.shelteredFishingSpot;
         const route = document.createElement("div");
