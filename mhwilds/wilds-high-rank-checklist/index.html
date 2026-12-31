@@ -88,6 +88,7 @@ section .sub-checks li:has(input:checked) { background: #edf5f1; border-color: v
 .bounty-ctext { overflow-wrap: anywhere; min-width: 0; flex: 1; }
 .bounty-check { flex-shrink: 0; width: 1.1rem; height: 1.1rem; margin-top: .1rem; accent-color: var(--accent); cursor: pointer; }
 .bounty-rewards-inline { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; flex: 1; padding-left: 1.6rem; }
+.bounty-creature-loc { font-size:.78rem; color:#2a6a8a; background:rgba(42,106,138,.09); border-radius:.3rem; padding:.15rem .45rem; margin:.25rem 0 0 1.6rem; flex-basis:100%; line-height:1.4; }
 .bounty-skip { flex-shrink: 0; align-self: flex-start; font-size: .75rem; background: transparent; border: 1px solid var(--muted); border-radius: .4rem; color: var(--muted); cursor: pointer; padding: .1rem .4rem; line-height: 1.4; margin-left: .4rem; font: inherit; }
 .bounty-skip:hover { border-color: #b05020; color: #b05020; }
 .bounty-condition.skipped { opacity: .4; }
@@ -519,6 +520,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
   const DATA_PFX = 'wilds-game-bounty:';
   const CHECKS_PFX = 'wilds-game-bounty-checks:';
   const SKIPS_PFX = 'wilds-game-bounty-skips:';
+  const CREATURE_INFO_PFX = 'wilds-creature-info:';
   const cardsEl = document.getElementById('game-bounty-cards');
   const fileInput = document.getElementById('game-bounty-file-input');
   const statusEl = document.getElementById('game-bounty-ocr-status');
@@ -746,6 +748,53 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     });
   }
 
+  // ── 環境生物 生息地ルックアップ ──────────────────────────────
+  function extractCreatureName(text) {
+    const m = (text || '').match(/^(.+?)を\d+匹捕獲する/);
+    return m ? m[1] : null;
+  }
+
+  function getCreatureInfo(name) {
+    try { return JSON.parse(localStorage.getItem(CREATURE_INFO_PFX + name) || 'null'); } catch { return null; }
+  }
+
+  async function lookupCreatureLocation(name, geminiKey) {
+    const models = ['gemini-2.0-flash', 'gemini-1.5-flash'];
+    const prompt = `モンスターハンターワイルズの環境生物「${name}」について教えてください。生息するフィールド名と具体的なエリア番号、出現しやすい時間帯・天候などを含めてください。JSON形式のみで回答（他のテキスト不要）: {"locations":["フィールド名 エリア番号"],"notes":"出現条件・補足"}`;
+    for (const model of models) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`, {
+          method: 'POST', signal: AbortSignal.timeout(20000),
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+        });
+        if (!r.ok) { if (r.status === 404 || r.status === 400) continue; break; }
+        const d = await r.json();
+        const text = d.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        // JSON抽出
+        const jm = text.match(/\{[\s\S]*"locations"[\s\S]*\}/);
+        if (jm) return JSON.parse(jm[0]);
+      } catch {}
+    }
+    return null;
+  }
+
+  async function enrichCreatureInfo(result, geminiKey) {
+    let updated = false;
+    for (const cond of result.conditions || []) {
+      const name = extractCreatureName(cond.text);
+      if (!name || localStorage.getItem(CREATURE_INFO_PFX + name)) continue;
+      try {
+        const info = await lookupCreatureLocation(name, geminiKey);
+        if (info) {
+          localStorage.setItem(CREATURE_INFO_PFX + name, JSON.stringify(info));
+          updated = true;
+        }
+      } catch (e) { console.warn('[creature lookup]', name, e); }
+    }
+    if (updated) renderCards();
+  }
+
   function renderCardHtml(cat, data) {
     if (!data) return '';
     const expiry = data.valid_until ? formatExpiry(data.valid_until) : null;
@@ -760,11 +809,18 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
       const rewardsHtml = rewardList.map(r =>
         `<span class="game-bounty-reward">${r.name || KIND_JA[r.icon_kind] || r.icon_kind || '?'}${(r.count||1)>1?` ×${r.count}`:''}</span>`
       ).join('');
+      // 環境生物の生息地情報
+      const creatureName = extractCreatureName(c.text);
+      const creatureInfo = creatureName ? getCreatureInfo(creatureName) : null;
+      const locHtml = creatureInfo?.locations?.length
+        ? `<div class="bounty-creature-loc">📍 ${creatureInfo.locations.join(' / ')}${creatureInfo.notes ? `　${creatureInfo.notes}` : ''}</div>`
+        : '';
       return `<li class="bounty-condition" data-idx="${i}">
         <label class="bounty-label">
           <input type="checkbox" class="bounty-check">
           <span class="bounty-ctext">${c.text}</span>
         </label>
+        ${locHtml}
         <div class="bounty-rewards-inline">${rewardsHtml}</div>
         <button class="bounty-skip" title="スキップ">－</button>
       </li>`;
@@ -818,6 +874,8 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
           try { localStorage.removeItem(CHECKS_PFX + result.category); } catch {}
           try { localStorage.removeItem(SKIPS_PFX + result.category); } catch {}
           try { localStorage.setItem(DATA_PFX + result.category, JSON.stringify(result)); } catch {}
+          // 環境生物バウンティの生息地をGeminiで非同期検索
+          enrichCreatureInfo(result, geminiKey).catch(() => {});
           done++;
           ocrLog(`✅ 成功: category=${result.category}`);
           statusEl.textContent = `✅ ${idx} / ${files.length}：${result.category} 取得`;
@@ -1311,7 +1369,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <script src="../wilds-skill-simulator/data/sync-config.js"></script>
 <script>
 (function checklistSync() {
-  const SYNC_PREFIXES = ['wilds-high-rank:', 'wilds-game-bounty:', 'wilds-game-bounty-checks:', 'wilds-game-bounty-skips:', 'wilds-memo:items', 'wilds-sync-meta', 'wilds-event-quest-clear:'];
+  const SYNC_PREFIXES = ['wilds-high-rank:', 'wilds-game-bounty:', 'wilds-game-bounty-checks:', 'wilds-game-bounty-skips:', 'wilds-memo:items', 'wilds-sync-meta', 'wilds-event-quest-clear:', 'wilds-creature-info:'];
   const TABLE = 'wilds_checklist';
 
   const statusEl = document.getElementById('checklist-sync-status');
