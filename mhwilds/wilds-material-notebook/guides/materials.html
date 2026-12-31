@@ -20,6 +20,12 @@ input { width: min(100%, 28rem); padding: .55rem; font: inherit; }
 #rest-results li { margin-block: .5rem; }
 .related-pages { display: flex; flex-wrap: wrap; gap: .45rem .75rem; }
 .related-pages a { color: inherit; }
+.area-badges { display: flex; flex-wrap: wrap; gap: .35rem; margin: .45rem 0 .2rem; }
+.area-field-badge { display: inline-flex; align-items: center; gap: .15rem; padding: .18rem .45rem .18rem .4rem; border-radius: .35rem; text-decoration: none; font-size: .78em; line-height: 1.5; white-space: nowrap; transition: opacity .15s; }
+.area-field-badge:hover { opacity: .82; }
+.field-label { font-weight: 700; padding-right: .3rem; border-right: 1px solid rgba(255,255,255,.4); margin-right: .15rem; }
+.area-num { background: rgba(255,255,255,.22); border-radius: .2rem; padding: .05rem .28rem; font-variant-numeric: tabular-nums; }
+.location-detail { font-size: .88em; color: #445; margin-top: .2rem; }
 </style>
 </head>
 <body>
@@ -82,7 +88,8 @@ input { width: min(100%, 28rem); padding: .55rem; font: inherit; }
 </main>
 <script src="../data/catalog.js"></script>
 <script src="../data/rest-conditions.js?v=21"></script>
-<script src="../src/rest-search.js?v=8"></script>
+<script src="../data/creature-areas.js?v=1"></script>
+<script src="../src/rest-search.js?v=9"></script>
 <script src="../../../analytics.js"></script>
 </body>
 </html>

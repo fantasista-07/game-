@@ -18,6 +18,44 @@ if (!restCatalog) {
   };
   const RANK_LABELS = { 'low': '下位', 'high': '上位' };
 
+  const FIELD_INFO = {
+    sand:   { name: '隔ての砂原', bg: '#8b6118', text: '#fff', mapUrl: 'https://www.mhwildsbuild.com/map?area=windward-plains-1' },
+    forest: { name: '緋の森',     bg: '#5c3023', text: '#fff', mapUrl: 'https://www.mhwildsbuild.com/map?area=scarlet-forest-1' },
+    valley: { name: '油涌き谷',   bg: '#7a5218', text: '#fff', mapUrl: 'https://www.mhwildsbuild.com/map?area=oilwell-basin-1' },
+    cliff:  { name: '氷霧の断崖', bg: '#2a5f80', text: '#fff', mapUrl: 'https://www.mhwildsbuild.com/map?area=iceshard-cliffs-1' },
+    ruins:  { name: '竜都の跡形', bg: '#4a3568', text: '#fff', mapUrl: 'https://www.mhwildsbuild.com/map?area=ruins-of-wyveria-1' },
+  };
+
+  function renderAreaBadges(name) {
+    const areaData = window.wildsCreatureAreas?.[name];
+    if (!areaData?.length) return null;
+    const wrap = document.createElement('div');
+    wrap.className = 'area-badges';
+    for (const { field, areas } of areaData) {
+      const info = FIELD_INFO[field];
+      if (!info) continue;
+      const link = document.createElement('a');
+      link.href = info.mapUrl;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.className = 'area-field-badge';
+      link.style.cssText = `background:${info.bg};color:${info.text}`;
+      link.title = `${info.name} — mhwildsbuild.comで地図を開く`;
+      const fieldLabel = document.createElement('span');
+      fieldLabel.className = 'field-label';
+      fieldLabel.textContent = info.name;
+      link.append(fieldLabel);
+      for (const a of areas) {
+        const span = document.createElement('span');
+        span.className = 'area-num';
+        span.textContent = a;
+        link.append(span);
+      }
+      wrap.append(link);
+    }
+    return wrap.children.length ? wrap : null;
+  }
+
   const monsterDropMap = new Map();
   for (const monster of restCatalog.monsters) {
     const [, monsterName, , , rewards] = monster;
@@ -114,10 +152,16 @@ if (!restCatalog) {
       } else {
         details.textContent = "休憩条件は未登録です。";
       }
+
+      // エリアバッジ（wildsCreatureAreasデータがある場合）
+      const badges = renderAreaBadges(name);
+      if (badges) details.append(badges);
+
       const location = entry.category ? entry : acquisition;
       if (location?.locationDetail) {
         const route = document.createElement("div");
-        route.textContent = `エリア・目印：${location.locationDetail} `;
+        route.className = 'location-detail';
+        route.textContent = `目印：${location.locationDetail} `;
         const source = document.createElement("a");
         source.href = location.locationSource;
         source.textContent = "場所の出典";
