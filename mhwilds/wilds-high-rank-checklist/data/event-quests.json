@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-31T22:05:26.658579+09:00",
+  "fetched_at": "2026-12-31T23:16:31.800839+09:00",
   "source": "https://info.monsterhunter.com/wilds/event-quest/ja/schedule",
   "quests": [
     {
@@ -121,7 +121,12 @@
       "end_at": "",
       "targets": [
         "歴戦ププロポル"
-      ]
+      ],
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2026-12-31T23:16:25.436364+09:00",
+      "materials_found": false
     },
     {
       "level": "★10",
@@ -137,7 +142,12 @@
       "end_at": "",
       "targets": [
         "歴戦王レダウ"
-      ]
+      ],
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2026-12-31T23:16:26.623818+09:00",
+      "materials_found": false
     },
     {
       "level": "★10",
@@ -153,7 +163,12 @@
       "end_at": "",
       "targets": [
         "歴戦王ウズトゥナ"
-      ]
+      ],
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2026-12-31T23:16:27.823594+09:00",
+      "materials_found": false
     },
     {
       "level": "★10",
@@ -169,7 +184,12 @@
       "end_at": "",
       "targets": [
         "歴戦王ヌエグドラ"
-      ]
+      ],
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2026-12-31T23:16:29.053046+09:00",
+      "materials_found": false
     },
     {
       "level": "★10",
@@ -185,7 +205,12 @@
       "end_at": "",
       "targets": [
         "歴戦王ジンダハド"
-      ]
+      ],
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2026-12-31T23:16:30.256811+09:00",
+      "materials_found": false
     },
     {
       "level": "★10",
