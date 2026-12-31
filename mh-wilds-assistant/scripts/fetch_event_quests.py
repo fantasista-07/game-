@@ -99,6 +99,10 @@ def parse_quests(html: str) -> list[dict]:
     for m in re.finditer(r'class="tableTitle\s+(type\d+)"', html):
         table_sections.append((m.start(), m.group(1)))
 
+    # 常設配信セクションの開始位置（これ以降は常設クエスト）
+    perm_m = re.search(r'id="Permanent"', html)
+    permanent_pos = perm_m.start() if perm_m else len(html)
+
     def get_table_type(pos: int) -> str:
         t = "type2"
         for sec_pos, sec_type in table_sections:
@@ -127,6 +131,7 @@ def parse_quests(html: str) -> list[dict]:
         seen.add(name)
 
         is_challenge = get_table_type(row_m.start()) == "type3"
+        is_permanent = row_m.start() >= permanent_pos
         is_collab = bool(re.search(r'class="[^"]*label_collab[^"]*"', row))
 
         txt_m = re.search(r'<p[^>]*class="txt"[^>]*>(.*?)</p>', row, re.DOTALL)
@@ -151,8 +156,8 @@ def parse_quests(html: str) -> list[dict]:
         start_at = to_iso(overview.get("配信開始日時", ""))
         end_at = to_iso(overview.get("配信終了日時", ""))
 
-        # 配信終了日時がない場合、termsブロックの開催期間から終了日を推定
-        if not end_at:
+        # 期間限定クエストのみtermsブロックから終了日を推定（常設は設定しない）
+        if not end_at and not is_permanent:
             terms_m = re.search(r'<p[^>]*class="terms"[^>]*>(.*?)</p>', row, re.DOTALL)
             if terms_m:
                 terms_text = re.sub(r'<[^>]+>', ' ', terms_m.group(1))
@@ -175,6 +180,7 @@ def parse_quests(html: str) -> list[dict]:
         quests.append({
             "level": level,
             "name": name,
+            "is_permanent": is_permanent,
             "is_challenge": is_challenge,
             "is_collab": is_collab,
             "description": description,

@@ -1,10 +1,11 @@
 {
-  "fetched_at": "2026-12-31T17:39:30.659231+09:00",
+  "fetched_at": "2026-12-31T22:01:15.591253+09:00",
   "source": "https://info.monsterhunter.com/wilds/event-quest/ja/schedule",
   "quests": [
     {
       "level": "★6",
       "name": "極熱重鎧グラビモス",
+      "is_permanent": false,
       "is_challenge": false,
       "is_collab": false,
       "description": "焚き火料理に使うさまざまな地の追加食材を集めやすいイベントクエストが登場！",
@@ -25,6 +26,7 @@
     {
       "level": "★5",
       "name": "あわき朱華のうつろひ心",
+      "is_permanent": false,
       "is_challenge": true,
       "is_collab": false,
       "description": "指定された装備で記録に挑むチャレンジクエストが登場！参加することで限定のチャームを入手できます。※限定のチャームは後日配布されます。",
@@ -45,6 +47,7 @@
     {
       "level": "★5",
       "name": "隠れ場所は油断の隙間",
+      "is_permanent": false,
       "is_challenge": false,
       "is_collab": false,
       "description": "焚き火料理に使う追加食材「シルドニンニク」を集めやすいイベントクエストが登場！",
@@ -65,6 +68,7 @@
     {
       "level": "★10",
       "name": "特殊任務・ゴグマジオスの討伐",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "★10の強力な個体の『ゴグマジオス』が登場！苛烈な攻撃に気をつけて挑もう！※高台上のサポートハンターが参加しない特殊なクエストになります。",
@@ -72,7 +76,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "ゴグマジオスの討伐",
       "start_at": "2026-03-12T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "materials": [],
       "equipment": [],
       "note": "",
@@ -85,6 +89,7 @@
     {
       "level": "★10",
       "name": "孤独から出でし君という自由",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "竜都の跡形にて『アルシュベルド』が強大な力を持つ“歴戦王”となって登場！特別な報酬で防具「【シュバルカγ】シリーズ」が生産可能。",
@@ -92,7 +97,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "アルシュベルド（歴戦王）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "materials": [],
       "equipment": [],
       "note": "",
@@ -105,6 +110,7 @@
     {
       "level": "★10",
       "name": "ププロポルは泣いてない",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "モンスターハンターワイルズで最も狩られなかったモンスター『ププロポル』が★10の強力な個体になって登場！特別な素材を集めて、頭防具「【ププロフェイクα】」を入手しよう！更にクエストクリア時に特別なチャームが入手出来ます。（全6種）",
@@ -112,7 +118,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "ププロポル（歴戦の個体）の狩猟",
       "start_at": "2026-02-28T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦ププロポル"
       ]
@@ -120,6 +126,7 @@
     {
       "level": "★10",
       "name": "楼蘭の睥睨者",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "★10の強力な歴戦王になった『レ・ダウ』が登場！巨戟アーティア武器の復元強化などに使用できる『歴戦錬磨の証』を確率で入手でき、『古びたお守り』を確定で入手できます。",
@@ -127,7 +134,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "レ・ダウ（歴戦王）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦王レダウ"
       ]
@@ -135,6 +142,7 @@
     {
       "level": "★10",
       "name": "トゥオネラの番人より告ぐ",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "★10の強力な歴戦王になった『ウズ・トゥナ』が登場！巨戟アーティア武器の復元強化などに使用できる『歴戦錬磨の証』を確率で入手でき、『古びたお守り』を確定で入手できます。",
@@ -142,7 +150,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "ウズ・トゥナ（歴戦王）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦王ウズトゥナ"
       ]
@@ -150,6 +158,7 @@
     {
       "level": "★10",
       "name": "黒き揺り篭の吾子",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "★10の強力な歴戦王になった『ヌ・エグドラ』が登場！巨戟アーティア武器の復元強化などに使用できる『歴戦錬磨の証』を確率で入手でき、『古びたお守り』を確定で入手できます。",
@@ -157,7 +166,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "ヌ・エグドラ（歴戦王）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦王ヌエグドラ"
       ]
@@ -165,6 +174,7 @@
     {
       "level": "★10",
       "name": "東方の鐘冴ゆ道は凍えけり",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "★10の強力な歴戦王になった『ジン・ダハド』が登場！巨戟アーティア武器の復元強化などに使用できる『歴戦錬磨の証』を確定で入手でき、『古びたお守り』を確率で入手できます。",
@@ -172,7 +182,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "ジン・ダハド（歴戦王）の討伐",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦王ジンダハド"
       ]
@@ -180,6 +190,7 @@
     {
       "level": "★10",
       "name": "天人達のエルピス",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "★10の強力な個体の『ゾ・シア』が登場！巨戟アーティア武器の復元強化などに使用できる『歴戦錬磨の証』を確率で入手でき、『古びたお守り』を確定で入手できます。",
@@ -187,7 +198,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "ゾ・シアの討伐",
       "start_at": "2026-03-04T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ゾシア"
       ]
@@ -195,6 +206,7 @@
     {
       "level": "★9",
       "name": "闇き漁火よ、呪われてあれ",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "油涌き谷の支配者が強大な力を持つ“歴戦王”となって登場！特別な報酬で防具「【エグゾルスγ】シリーズ」が生産可能。",
@@ -202,7 +214,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "ヌ・エグドラ（歴戦王）の狩猟",
       "start_at": "2025-10-22T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦王ヌエグドラ"
       ]
@@ -210,6 +222,7 @@
     {
       "level": "★9",
       "name": "零式オメガ・プラネテス検証戦",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "更に手強くなった『オメガ・プラネテス』に立ち向かえ！特別な素材を集めて、防具「【オメガコスチュームα】シリーズ」などを入手しよう！※マルチプレイ推奨のクエスト難易度です。",
@@ -217,12 +230,13 @@
       "requirement": "HR 100 以上",
       "clear_condition": "オメガ・プラネテスの討伐",
       "start_at": "2025-09-29T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": []
     },
     {
       "level": "★9",
       "name": "暴れん坊、ここに極まれり",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "★9相当の強力な個体の『護竜アンジャナフ亜種』が登場！クリアすると『光るお守り』も入手できます。",
@@ -230,7 +244,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "護竜アンジャナフ亜種（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦護竜アンジャナフ亜種"
       ]
@@ -238,6 +252,7 @@
     {
       "level": "★9",
       "name": "白髭妍哉",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "★9相当の強力な個体の『ドドブランゴ』が登場！クリアすると『光るお守り』も入手できます。",
@@ -245,7 +260,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "ドドブランゴ（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦ドドブランゴ"
       ]
@@ -253,6 +268,7 @@
     {
       "level": "★9",
       "name": "調伏の獣",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "★9相当の強力な個体の『アジャラカン』が登場！クリアすると『光るお守り』も入手できます。",
@@ -260,7 +276,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "アジャラカン（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦アジャラカン"
       ]
@@ -268,6 +284,7 @@
     {
       "level": "★9",
       "name": "ジュデッカの心臓",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "氷鎖の凍峰の支配者が強大な力を持つ“歴戦王”となって登場！特別な報酬で防具「【ダハディラγ】シリーズ」が生産可能。",
@@ -275,7 +292,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "ジン・ダハド（歴戦王）の討伐",
       "start_at": "2025-12-24T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦王ジンダハド"
       ]
@@ -283,6 +300,7 @@
     {
       "level": "★9",
       "name": "咎は戦禍に睡臥する",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "『ゴグマジオス』を討伐するクエストが登場！クリアすることで「巨戟アーティア武器」の生産に必要な『変異した兵装物』が入手できます。",
@@ -290,7 +308,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "ゴグマジオスの討伐",
       "start_at": "2025-12-16T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ゴグマジオス"
       ]
@@ -298,6 +316,7 @@
     {
       "level": "★9",
       "name": "快気怪鳥の快進撃",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "★9相当の強力な個体の『イャンクック』が登場！クリアすると『光るお守り』も入手できます。",
@@ -305,7 +324,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "イャンクック（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦イャンクック"
       ]
@@ -313,6 +332,7 @@
     {
       "level": "★9",
       "name": "狼藉なるものの武弁",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "★9相当の強力な個体の『ドシャグマ』が登場！クリアすると『光るお守り』も入手できます。",
@@ -320,7 +340,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "ドシャグマ（歴戦の個体）の狩猟",
       "start_at": "2026-02-11T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦ドシャグマ"
       ]
@@ -328,6 +348,7 @@
     {
       "level": "★8",
       "name": "無言の閃耀",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "隔ての砂原の支配者が強大な力を持つ”歴戦王”となって登場！特別な報酬で防具「【レダゼルトγ】シリーズ」が生産可能。",
@@ -335,7 +356,7 @@
       "requirement": "HR 50 以上",
       "clear_condition": "レ・ダウ（歴戦王）の狩猟",
       "start_at": "2025-07-23T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦王レダウ"
       ]
@@ -343,6 +364,7 @@
     {
       "level": "★8",
       "name": "漣の古き都に眠れば愛し",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "緋の森の支配者が強大な力を持つ“歴戦王”となって登場！特別な報酬で防具「【トゥナムルγ】シリーズ」が生産可能。",
@@ -350,7 +372,7 @@
       "requirement": "HR 50 以上",
       "clear_condition": "ウズ・トゥナ（歴戦王）の狩猟",
       "start_at": "2025-07-23T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦王ウズトゥナ"
       ]
@@ -358,6 +380,7 @@
     {
       "level": "★8",
       "name": "大好物は鉱石です！！",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、『ピッケル』モチーフの武器「【鋼鉄ピッケル】」や、「【マイニングピッケル】」を入手しよう！",
@@ -365,7 +388,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "グラビモス（歴戦の個体）2頭の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦グラビモス"
       ]
@@ -373,6 +396,7 @@
     {
       "level": "★8",
       "name": "狂威の食うか食われるか",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、頭防具「【スカルフェイスα】」を入手しよう！",
@@ -380,7 +404,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "狂竜化ゲリョス",
         "狂竜化ネルスキュラ"
@@ -389,6 +413,7 @@
     {
       "level": "★8",
       "name": "竜都の中心で肉を焦がした者",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、『こんがり肉』と『剥ぎ取りナイフ』モチーフの武器「【双剣テイスティ】」を入手しよう！※初回クリアで「【こんがり肉ストラップ】」が入手できます。",
@@ -396,7 +421,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦ケマトリス",
         "歴戦リオレウス"
@@ -405,6 +430,7 @@
     {
       "level": "★8",
       "name": "ぬるい光は私に不要",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、『ゼレドロン』モチーフの防具「【ゼレドロα】シリーズ」や、アルマの着せ替え装備を入手しよう！※アルマの衣装変更は特定のサイドミッションクリア後に開放されます。",
@@ -412,7 +438,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "ゲリョス（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦ゲリョス"
       ]
@@ -420,6 +446,7 @@
     {
       "level": "★8",
       "name": "主亡き爪",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "アーティア武器の生産に必要な『古びた武器片』が入手できるイベントクエストが登場！",
@@ -427,7 +454,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "護竜オドガロン亜種（歴戦の個体）の狩猟",
       "start_at": "2025-10-22T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦護竜オドガロン亜種"
       ]
@@ -435,6 +462,7 @@
     {
       "level": "★8",
       "name": "霜烈のホワイトアウト",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、防具「【オリオンα】シリーズ」や、オトモ装備「【スノーネコα】シリーズ」を入手しよう！",
@@ -442,7 +470,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "ドドブランゴ（歴戦の個体）3頭の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦ドドブランゴ"
       ]
@@ -450,6 +478,7 @@
     {
       "level": "★8",
       "name": "長いものには巻かれてござれ",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、モリバーを肩車できる頭装備「【はりきりモリバーα】」を入手しよう！",
@@ -457,7 +486,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦タマミツネ",
         "歴戦バーラハーラ"
@@ -466,6 +495,7 @@
     {
       "level": "★8",
       "name": "痺れる森の野獣",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、イタズラ好きな獣人族愛用の片手剣「【ねこ？ぱんち】」や、オトモ装備「【ぬすっと装束ネコα】シリーズ」を入手しよう！",
@@ -473,7 +503,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦ドシャグマ",
         "歴戦ラバラバリナ"
@@ -482,6 +512,7 @@
     {
       "level": "★8",
       "name": "王と私は眩闇を知る",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、頭防具「【アナライズアイα】」などの装備や、アルマの着せ替え装備を入手しよう！※アルマの衣装変更は特定のサイドミッションクリア後に開放されます。",
@@ -489,7 +520,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦リオレウス",
         "歴戦護竜リオレウス"
@@ -498,6 +529,7 @@
     {
       "level": "★8",
       "name": "光彩陸離の輝きよ！",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、防具「【フルドレスα】シリーズ」やオトモ装備「【スターネコα】シリーズ」を入手しよう！",
@@ -505,7 +537,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-28T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦レダウ",
         "歴戦ゲリョス"
@@ -514,6 +546,7 @@
     {
       "level": "★8",
       "name": "閃電猛りて、その粋やよし！",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、太刀「【蒼星ノ太刀】」や防具「【蒼世ノ侍α】シリーズ」、オトモ装備「【蒼世ネコα】シリーズ」などを入手しよう！",
@@ -521,7 +554,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-03-04T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "レダウ",
         "ラギアクルス"
@@ -530,6 +563,7 @@
     {
       "level": "★8",
       "name": "ハンター達の永い夢",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、武器デザインコンテスト最優秀賞の大剣「【砕ケシ封鏡ノ剣】」を入手しよう！初回クリアでチャームデザインコンテスト最優秀賞のチャーム「【ＳＯＳなお肉運び！】」が入手できます。",
@@ -537,7 +571,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦タマミツネ",
         "歴戦ケマトリス"
@@ -546,6 +580,7 @@
     {
       "level": "★7",
       "name": "天滄無窮",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "防具の強化に必要な、「重鎧玉」を集めやすいイベントクエストが登場！",
@@ -553,7 +588,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2025-12-16T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦リオレウス",
         "ラギアクルス"
@@ -562,6 +597,7 @@
     {
       "level": "★6",
       "name": "その閃光は私に効かない",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、「【封印の眼帯α】」などの頭装備や、アルマの着せ替え装備を入手しよう！※アルマの衣装変更は特定のサイドミッションクリア後に開放されます。",
@@ -569,7 +605,7 @@
       "requirement": "HR 31 以上",
       "clear_condition": "シーウー（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦シーウー"
       ]
@@ -577,6 +613,7 @@
     {
       "level": "★6",
       "name": "異国の空と王",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "アーティア武器の生産に必要なアーティアパーツが入手できるイベントクエストが登場！",
@@ -584,7 +621,7 @@
       "requirement": "HR 31 以上",
       "clear_condition": "護竜リオレウス（歴戦の個体）の狩猟",
       "start_at": "2025-10-22T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦護竜リオレウス"
       ]
@@ -592,6 +629,7 @@
     {
       "level": "★6",
       "name": "燃えろ、ネイキッドボディ",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、胴防具「【一枚羽根の首飾りα】」や、オトモ胴装備「【ネコ鈴の首輪α】」を入手しよう！",
@@ -599,7 +637,7 @@
       "requirement": "HR 31 以上",
       "clear_condition": "ヌ・エグドラの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ヌエグドラ"
       ]
@@ -607,6 +645,7 @@
     {
       "level": "★6",
       "name": "白い暴れん坊、手に負えない",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "防具の強化に必要な、「堅鎧玉」を集めやすいイベントクエストが登場！",
@@ -614,7 +653,7 @@
       "requirement": "HR 31 以上",
       "clear_condition": "護竜アンジャナフ亜種（歴戦の個体）の狩猟",
       "start_at": "2025-09-29T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦護竜アンジャナフ亜種"
       ]
@@ -622,6 +661,7 @@
     {
       "level": "★6",
       "name": "千の光はすべて刃",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "武器用の装飾品が多く入手出来るイベントクエストが登場！装飾品を大量入手するチャンス！",
@@ -629,7 +669,7 @@
       "requirement": "HR 31 以上",
       "clear_condition": "セルレギオスの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "セルレギオス"
       ]
@@ -637,6 +677,7 @@
     {
       "level": "★6",
       "name": "白き王子の豪勇魂",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "防具用の装飾品が多く入手出来るイベントクエストが登場！装飾品を大量入手するチャンス！",
@@ -644,7 +685,7 @@
       "requirement": "HR 31 以上",
       "clear_condition": "ドドブランゴ（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦ドドブランゴ"
       ]
@@ -652,6 +693,7 @@
     {
       "level": "★6",
       "name": "収棘のエニグマ",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "通常よりもハンターランクポイントをより多く獲得できるイベントクエストが登場！ハンターランクを上げるチャンス！",
@@ -659,7 +701,7 @@
       "requirement": "HR 31 以上",
       "clear_condition": "シーウー（歴戦の個体）の狩猟",
       "start_at": "2026-02-11T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦シーウー"
       ]
@@ -667,6 +709,7 @@
     {
       "level": "★6",
       "name": "解き放たれた兇爪",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、もふもふな腕装備「【にくきゅうミトンα】」を入手しよう！",
@@ -674,7 +717,7 @@
       "requirement": "HR 31 以上",
       "clear_condition": "護竜オドガロン亜種（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦護竜オドガロン亜種"
       ]
@@ -682,6 +725,7 @@
     {
       "level": "★5",
       "name": "その舌はとても強情",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "防具の強化に必要な、「堅鎧玉」と「尖鎧玉」を集めやすいイベントクエストが登場！",
@@ -689,7 +733,7 @@
       "requirement": "HR 21 以上",
       "clear_condition": "チャタカブラ（歴戦の個体）の狩猟",
       "start_at": "2025-09-29T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦チャタカブラ"
       ]
@@ -697,6 +741,7 @@
     {
       "level": "★5",
       "name": "バヨネットが踊る雨",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "「光る珠・剣」を集めやすいイベントクエストが登場！装飾品で武器スキルをカスタマイズしよう！",
@@ -704,7 +749,7 @@
       "requirement": "HR 21 以上",
       "clear_condition": "ラバラ・バリナ（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦ラバラバリナ"
       ]
@@ -712,6 +757,7 @@
     {
       "level": "★5",
       "name": "砂傷だらけの荒者魂",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "「光る珠・鎧」を集めやすいイベントクエストが登場！装飾品で防具スキルをカスタマイズしよう！",
@@ -719,7 +765,7 @@
       "requirement": "HR 9 以上",
       "clear_condition": "ドシャグマの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ドシャグマ"
       ]
@@ -727,6 +773,7 @@
     {
       "level": "★5",
       "name": "封印を解いた暴れん坊",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、頭装備「【封印の龍骸布α】」を入手しよう！",
@@ -734,7 +781,7 @@
       "requirement": "HR 21 以上",
       "clear_condition": "護竜アンジャナフ亜種の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "護竜アンジャナフ亜種"
       ]
@@ -742,6 +789,7 @@
     {
       "level": "★5",
       "name": "哀愁と暴虐の白き獣",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "通常よりもハンターランクポイントを多く獲得できるイベントクエストが登場！ハンターランクを上げるチャンス！",
@@ -749,7 +797,7 @@
       "requirement": "HR 21 以上",
       "clear_condition": "護竜ドシャグマの狩猟",
       "start_at": "2026-02-11T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "護竜ドシャグマ"
       ]
@@ -757,6 +805,7 @@
     {
       "level": "★5",
       "name": "森の覇者、それはイャンクック",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、モリバーになりきれるオトモ装備「【なりきりモリバーα】シリーズ」などを入手しよう！",
@@ -764,7 +813,7 @@
       "requirement": "HR 21 以上",
       "clear_condition": "イャンクック（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦イャンクック"
       ]
@@ -772,6 +821,7 @@
     {
       "level": "★5",
       "name": "蛮行容貌",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、『ドシャグマ』の頭部を精巧に再現した頭防具「【ドシャグマフェイクα】」を入手しよう！",
@@ -779,7 +829,7 @@
       "requirement": "HR 9 以上",
       "clear_condition": "ドシャグマ（ボス個体）の捕獲",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ドシャグマ"
       ]
@@ -787,6 +837,7 @@
     {
       "level": "★5",
       "name": "桃色気分が私を焦がす",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、『トウモロコシ』モチーフの武器「【砲モロコシ】」や、アルマの着せ替え装備を入手しよう！※アルマの衣装変更は特定のサイドミッションクリア後に開放されます。",
@@ -794,7 +845,7 @@
       "requirement": "HR 21 以上",
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "リオレイア",
         "ババコンガ"
@@ -803,6 +854,7 @@
     {
       "level": "★5",
       "name": "碧落に咆を奏でたり",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "クエストをクリアして、ギターを演奏出来るカッコいいジェスチャーを入手しよう！※ジェスチャーは初回クリアで入手できます。",
@@ -810,7 +862,7 @@
       "requirement": "HR 16 以上",
       "clear_condition": "リオレウスの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "リオレウス"
       ]
@@ -818,6 +870,7 @@
     {
       "level": "★5",
       "name": "桃毛達も歌う恋歌",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、『ビセイウタイズク』のぬいぐるみ風オトモ装備「【ビセイウタネコα】シリーズ」を入手しよう！",
@@ -825,7 +878,7 @@
       "requirement": "HR 21 以上",
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ババコンガ"
       ]
@@ -833,6 +886,7 @@
     {
       "level": "★4",
       "name": "豊穣清浄、怪鳥上々",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、キュートな頭装備「【ハナショウジョウα】」を入手しよう！",
@@ -840,7 +894,7 @@
       "requirement": "HR 9 以上",
       "clear_condition": "イャンクックの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "イャンクック"
       ]
@@ -848,6 +902,7 @@
     {
       "level": "★4",
       "name": "砂がくれにし夜半の火影",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、調査隊の紋章を基にした頭装備「【調査隊の耳飾りα】」を入手しよう！",
@@ -855,7 +910,7 @@
       "requirement": "HR 9 以上",
       "clear_condition": "リオレイアの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "リオレイア"
       ]
@@ -863,6 +918,7 @@
     {
       "level": "★4",
       "name": "炎尾竜はいつ歌う？",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、カワイイ頭装備「【アワウタイズクα】」を入手しよう！",
@@ -870,7 +926,7 @@
       "requirement": "HR 9 以上",
       "clear_condition": "ケマトリスの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ケマトリス"
       ]
@@ -878,6 +934,7 @@
     {
       "level": "★4",
       "name": "カラボスの娘達",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、防具「【ブロッサムα】シリーズ」や、オトモ装備「【パピネコα】シリーズ」を入手しよう！",
@@ -885,7 +942,7 @@
       "requirement": "HR 16 以上",
       "clear_condition": "ラバラ・バリナ2匹の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ラバラバリナ"
       ]
@@ -893,6 +950,7 @@
     {
       "level": "★4",
       "name": "三人寄ればケマトリス！",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、アイルーの顔を模した頭装備「【アイルーフェイクα】」を入手しよう！",
@@ -900,7 +958,7 @@
       "requirement": "HR 16 以上",
       "clear_condition": "ケマトリス3頭の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ケマトリス"
       ]
@@ -908,6 +966,7 @@
     {
       "level": "★4",
       "name": "毒をもって毒が二倍",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、防具「【ダイバーα】シリーズ」や、オトモ装備「【アロハネコα】シリーズ」を入手しよう！",
@@ -915,7 +974,7 @@
       "requirement": "HR 9 以上",
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ププロポル",
         "ゲリョス"
@@ -924,6 +983,7 @@
     {
       "level": "★4",
       "name": "ヒラバミ達の収穫祭",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "特別な素材を集めて、防具「【ハーベストα】シリーズ」や、オトモ装備「【ゴーストネコα】シリーズ」を入手しよう！",
@@ -931,7 +991,7 @@
       "requirement": "HR 9 以上",
       "clear_condition": "ヒラバミ3頭の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ヒラバミ"
       ]
@@ -939,6 +999,7 @@
     {
       "level": "★4",
       "name": "七色のかばね",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "クエストをクリアして、特別なチャームを入手しよう！※チャームはクエストクリア毎に1種入手できます。（全7種）",
@@ -946,12 +1007,13 @@
       "requirement": "HR 16 以上",
       "clear_condition": "？？？？？15匹の討伐",
       "start_at": "2026-02-25T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": []
     },
     {
       "level": "★2",
       "name": "暗闇からケミーコス",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "「紅蓮石」などの採取素材を集めやすいイベントクエストが登場！集めた素材を活用して装備を生産しよう！",
@@ -959,7 +1021,7 @@
       "requirement": "HR 3 以上",
       "clear_condition": "ププロポルの狩猟",
       "start_at": "2025-09-29T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ププロポル"
       ]
@@ -967,6 +1029,7 @@
     {
       "level": "★1",
       "name": "螺旋とうねりの試運転",
+      "is_permanent": true,
       "is_challenge": false,
       "is_collab": false,
       "description": "防具の強化に必要な、「上鎧玉」と「鎧玉」を集めやすいイベントクエストが登場！",
@@ -974,7 +1037,7 @@
       "requirement": "HR 2 以上",
       "clear_condition": "バーラハーラの狩猟",
       "start_at": "2025-09-29T09:00:00+09:00",
-      "end_at": "2026-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "バーラハーラ"
       ]
@@ -982,6 +1045,7 @@
     {
       "level": "★10",
       "name": "イベント：解鎖のアルシュベルド",
+      "is_permanent": true,
       "is_challenge": true,
       "is_collab": false,
       "description": "モンスターハンターワイルズ 狩王決定戦 グローバルエキシビション上記の第２クエストです。",
@@ -989,7 +1053,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "アルシュベルド（歴戦王）の討伐",
       "start_at": "2026-08-04T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "歴戦王アルシュベルド"
       ]
@@ -997,6 +1061,7 @@
     {
       "level": "★9",
       "name": "イベント：その鳥達が見る夢は",
+      "is_permanent": true,
       "is_challenge": true,
       "is_collab": false,
       "description": "モンスターハンターワイルズ 狩王決定戦 グローバルエキシビション上記の第１クエストです。",
@@ -1004,7 +1069,7 @@
       "requirement": "HR 100 以上",
       "clear_condition": "全てのターゲットの討伐",
       "start_at": "2026-08-04T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "シーウー",
         "ラギアクルス",
@@ -1014,6 +1079,7 @@
     {
       "level": "★7",
       "name": "イベント：夢に生きた者の階段",
+      "is_permanent": true,
       "is_challenge": true,
       "is_collab": false,
       "description": "モンスターハンターワイルズ 狩王決定戦 2026上記の決勝クエストです。",
@@ -1021,7 +1087,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "全てのターゲットの討伐",
       "start_at": "2026-04-01T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "アルシュベルド",
         "ドシャグマ",
@@ -1031,6 +1097,7 @@
     {
       "level": "★6",
       "name": "イベント：八種の黒詛",
+      "is_permanent": true,
       "is_challenge": true,
       "is_collab": false,
       "description": "モンスターハンターワイルズ 狩王決定戦 2026上記の予選クエストです。",
@@ -1038,7 +1105,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "ヌ・エグドラの討伐",
       "start_at": "2026-04-01T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ヌエグドラ"
       ]
@@ -1046,6 +1113,7 @@
     {
       "level": "★6",
       "name": "イベント：ひらけ昏の門",
+      "is_permanent": true,
       "is_challenge": true,
       "is_collab": false,
       "description": "Monster Hunter Wilds Taiwan Championship 2026上記の決勝クエストです。",
@@ -1053,7 +1121,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "ゴア・マガラの討伐",
       "start_at": "2026-04-01T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ゴアマガラ"
       ]
@@ -1061,6 +1129,7 @@
     {
       "level": "★6",
       "name": "イベント：凍てつく威信",
+      "is_permanent": true,
       "is_challenge": true,
       "is_collab": false,
       "description": "モンスターハンターワイルズ 狩王決定戦 2026上記の準決勝クエストです。",
@@ -1068,7 +1137,7 @@
       "requirement": "HR 41 以上",
       "clear_condition": "ジン・ダハドの討伐",
       "start_at": "2026-04-01T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ジンダハド"
       ]
@@ -1076,6 +1145,7 @@
     {
       "level": "★5",
       "name": "イベント：真の王たる者とは",
+      "is_permanent": true,
       "is_challenge": true,
       "is_collab": false,
       "description": "Monster Hunter Wilds USA Championship 2025上記の決勝クエストです。",
@@ -1083,7 +1153,7 @@
       "requirement": "HR 16 以上",
       "clear_condition": "リオレウスの討伐",
       "start_at": "2026-04-01T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "リオレウス"
       ]
@@ -1091,6 +1161,7 @@
     {
       "level": "★5",
       "name": "イベント：固い鎧と君の意志",
+      "is_permanent": true,
       "is_challenge": true,
       "is_collab": false,
       "description": "Monster Hunter Wilds France Championship 2025上記の決勝クエストです。",
@@ -1098,7 +1169,7 @@
       "requirement": "HR 16 以上",
       "clear_condition": "グラビモスの討伐",
       "start_at": "2026-04-01T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "グラビモス"
       ]
@@ -1106,6 +1177,7 @@
     {
       "level": "★4",
       "name": "イベント：頂への導火線",
+      "is_permanent": true,
       "is_challenge": true,
       "is_collab": false,
       "description": "Monster Hunter Wilds USA Championship 2025Monster Hunter Wilds France Championship 2025上記の予選クエストです。",
@@ -1113,7 +1185,7 @@
       "requirement": "HR 16 以上",
       "clear_condition": "ケマトリスの討伐",
       "start_at": "2026-04-01T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "ケマトリス"
       ]
@@ -1121,6 +1193,7 @@
     {
       "level": "★4",
       "name": "イベント：金の果実を欲す鳥",
+      "is_permanent": true,
       "is_challenge": true,
       "is_collab": false,
       "description": "Monster Hunter Wilds Taiwan Championship 2026上記の予選クエストです。",
@@ -1128,7 +1201,7 @@
       "requirement": "HR 16 以上",
       "clear_condition": "全てのターゲットの討伐",
       "start_at": "2026-04-01T09:00:00+09:00",
-      "end_at": "2027-01-01T09:00:00+09:00",
+      "end_at": "",
       "targets": [
         "イャンクック",
         "ラバラバリナ"
