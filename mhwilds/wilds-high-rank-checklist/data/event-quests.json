@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-31T23:16:31.800839+09:00",
+  "fetched_at": "2027-01-01T08:23:22.051539+09:00",
   "source": "https://info.monsterhunter.com/wilds/event-quest/ja/schedule",
   "quests": [
     {
@@ -119,14 +119,14 @@
       "clear_condition": "ププロポル（歴戦の個体）の狩猟",
       "start_at": "2026-02-28T09:00:00+09:00",
       "end_at": "",
-      "targets": [
-        "歴戦ププロポル"
-      ],
       "materials": [],
       "equipment": [],
       "note": "",
       "materials_searched_at": "2026-12-31T23:16:25.436364+09:00",
-      "materials_found": false
+      "materials_found": false,
+      "targets": [
+        "歴戦ププロポル"
+      ]
     },
     {
       "level": "★10",
@@ -140,14 +140,14 @@
       "clear_condition": "レ・ダウ（歴戦王）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
-      "targets": [
-        "歴戦王レダウ"
-      ],
       "materials": [],
       "equipment": [],
       "note": "",
       "materials_searched_at": "2026-12-31T23:16:26.623818+09:00",
-      "materials_found": false
+      "materials_found": false,
+      "targets": [
+        "歴戦王レダウ"
+      ]
     },
     {
       "level": "★10",
@@ -161,14 +161,14 @@
       "clear_condition": "ウズ・トゥナ（歴戦王）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
-      "targets": [
-        "歴戦王ウズトゥナ"
-      ],
       "materials": [],
       "equipment": [],
       "note": "",
       "materials_searched_at": "2026-12-31T23:16:27.823594+09:00",
-      "materials_found": false
+      "materials_found": false,
+      "targets": [
+        "歴戦王ウズトゥナ"
+      ]
     },
     {
       "level": "★10",
@@ -182,14 +182,14 @@
       "clear_condition": "ヌ・エグドラ（歴戦王）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
-      "targets": [
-        "歴戦王ヌエグドラ"
-      ],
       "materials": [],
       "equipment": [],
       "note": "",
       "materials_searched_at": "2026-12-31T23:16:29.053046+09:00",
-      "materials_found": false
+      "materials_found": false,
+      "targets": [
+        "歴戦王ヌエグドラ"
+      ]
     },
     {
       "level": "★10",
@@ -203,14 +203,14 @@
       "clear_condition": "ジン・ダハド（歴戦王）の討伐",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
-      "targets": [
-        "歴戦王ジンダハド"
-      ],
       "materials": [],
       "equipment": [],
       "note": "",
       "materials_searched_at": "2026-12-31T23:16:30.256811+09:00",
-      "materials_found": false
+      "materials_found": false,
+      "targets": [
+        "歴戦王ジンダハド"
+      ]
     },
     {
       "level": "★10",
@@ -226,7 +226,12 @@
       "end_at": "",
       "targets": [
         "ゾシア"
-      ]
+      ],
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T08:23:15.735416+09:00",
+      "materials_found": false
     },
     {
       "level": "★9",
@@ -242,7 +247,12 @@
       "end_at": "",
       "targets": [
         "歴戦王ヌエグドラ"
-      ]
+      ],
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T08:23:16.893624+09:00",
+      "materials_found": false
     },
     {
       "level": "★9",
@@ -256,7 +266,12 @@
       "clear_condition": "オメガ・プラネテスの討伐",
       "start_at": "2025-09-29T09:00:00+09:00",
       "end_at": "",
-      "targets": []
+      "targets": [],
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T08:23:18.114091+09:00",
+      "materials_found": false
     },
     {
       "level": "★9",
@@ -272,7 +287,12 @@
       "end_at": "",
       "targets": [
         "歴戦護竜アンジャナフ亜種"
-      ]
+      ],
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T08:23:19.290746+09:00",
+      "materials_found": false
     },
     {
       "level": "★9",
@@ -288,7 +308,12 @@
       "end_at": "",
       "targets": [
         "歴戦ドドブランゴ"
-      ]
+      ],
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T08:23:20.458021+09:00",
+      "materials_found": false
     },
     {
       "level": "★9",
