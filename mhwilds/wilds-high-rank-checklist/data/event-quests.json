@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2027-01-01T15:25:45.291425+09:00",
+  "fetched_at": "2027-01-01T15:49:12.827088+09:00",
   "source": "https://info.monsterhunter.com/wilds/event-quest/ja/schedule",
   "quests": [
     {
@@ -495,17 +495,17 @@
       "clear_condition": "レ・ダウ（歴戦王）の狩猟",
       "start_at": "2025-07-23T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T15:25:39.653560+09:00",
+      "materials_found": false,
       "targets": [
         "歴戦王レダウ"
       ],
       "ticket_searched_at": "2027-01-01T15:22:26.591886+09:00",
       "ticket_found": false,
-      "ticket_search_version": 2,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-01T15:25:39.653560+09:00",
-      "materials_found": false
+      "ticket_search_version": 2
     },
     {
       "level": "★8",
@@ -519,17 +519,17 @@
       "clear_condition": "ウズ・トゥナ（歴戦王）の狩猟",
       "start_at": "2025-07-23T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T15:25:40.774348+09:00",
+      "materials_found": false,
       "targets": [
         "歴戦王ウズトゥナ"
       ],
       "ticket_searched_at": "2027-01-01T15:22:26.591889+09:00",
       "ticket_found": false,
-      "ticket_search_version": 2,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-01T15:25:40.774348+09:00",
-      "materials_found": false
+      "ticket_search_version": 2
     },
     {
       "level": "★8",
@@ -543,17 +543,17 @@
       "clear_condition": "グラビモス（歴戦の個体）2頭の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T15:25:41.876211+09:00",
+      "materials_found": false,
       "targets": [
         "歴戦グラビモス"
       ],
       "ticket_searched_at": "2027-01-01T15:22:26.591894+09:00",
       "ticket_found": false,
-      "ticket_search_version": 2,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-01T15:25:41.876211+09:00",
-      "materials_found": false
+      "ticket_search_version": 2
     },
     {
       "level": "★8",
@@ -567,6 +567,11 @@
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T15:25:43.000347+09:00",
+      "materials_found": false,
       "targets": [
         "狂竜化ゲリョス",
         "狂竜化ネルスキュラ"
@@ -575,12 +580,7 @@
       "ticket_count": 3,
       "ticket_confidence": "unverified",
       "ticket_searched_at": "2027-01-01T12:19:35.526932+09:00",
-      "ticket_found": true,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-01T15:25:43.000347+09:00",
-      "materials_found": false
+      "ticket_found": true
     },
     {
       "level": "★8",
@@ -594,18 +594,18 @@
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T15:25:44.115443+09:00",
+      "materials_found": false,
       "targets": [
         "歴戦ケマトリス",
         "歴戦リオレウス"
       ],
       "ticket_searched_at": "2027-01-01T15:22:26.591901+09:00",
       "ticket_found": false,
-      "ticket_search_version": 2,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-01T15:25:44.115443+09:00",
-      "materials_found": false
+      "ticket_search_version": 2
     },
     {
       "level": "★8",
@@ -627,7 +627,12 @@
       "ticket_confidence": "low",
       "ticket_searched_at": "2027-01-01T15:22:26.591916+09:00",
       "ticket_found": true,
-      "ticket_search_version": 2
+      "ticket_search_version": 2,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T15:49:06.714982+09:00",
+      "materials_found": false
     },
     {
       "level": "★8",
@@ -646,7 +651,12 @@
       ],
       "ticket_searched_at": "2027-01-01T15:22:30.168214+09:00",
       "ticket_found": false,
-      "ticket_search_version": 2
+      "ticket_search_version": 2,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T15:49:07.903391+09:00",
+      "materials_found": false
     },
     {
       "level": "★8",
@@ -667,7 +677,12 @@
       "ticket_count": 5,
       "ticket_confidence": "unverified",
       "ticket_searched_at": "2027-01-01T12:44:13.549088+09:00",
-      "ticket_found": true
+      "ticket_found": true,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T15:49:09.115890+09:00",
+      "materials_found": false
     },
     {
       "level": "★8",
@@ -687,7 +702,12 @@
       ],
       "ticket_searched_at": "2027-01-01T15:22:30.168263+09:00",
       "ticket_found": false,
-      "ticket_search_version": 2
+      "ticket_search_version": 2,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T15:49:10.293696+09:00",
+      "materials_found": false
     },
     {
       "level": "★8",
@@ -707,7 +727,12 @@
       ],
       "ticket_searched_at": "2027-01-01T15:22:32.627060+09:00",
       "ticket_found": false,
-      "ticket_search_version": 2
+      "ticket_search_version": 2,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T15:49:11.477766+09:00",
+      "materials_found": false
     },
     {
       "level": "★8",
