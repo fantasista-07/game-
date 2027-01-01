@@ -35,9 +35,19 @@ MAX_TICKET_SEARCHES_PER_RUN = 30  # αβ装備クエストは約25件なので�
 # materials_found=false でも X日以内に検索済みならスキップ
 RETRY_DAYS = 7
 TICKET_RETRY_DAYS = 14
+# チケット検索アルゴリズムのバージョン（旧バージョンの結果は再検索対象）
+# 1: 防具ページ→チケットキーワード方式（チケット以外の素材名を取りこぼす）
+# 2: クエストページ→製作テーブル方式（夢灯のカタログ等にも対応）
+TICKET_SEARCH_VERSION = 2
 
 # ページキャッシュ（同一ランでのフェッチ重複防止）
 _page_cache: dict[str, str] = {}
+
+# チケット・特殊素材として認識するキーワード
+_EVENT_MATERIAL_KEYWORDS = (
+    'チケット', 'カタログ', 'スケッチ', '証書', '招待状', 'コイン', 'メダル',
+    'バッジ', 'パス', '紋章', '印章', '記念品',
+)
 
 
 def fetch_html() -> str:
@@ -389,6 +399,117 @@ def extract_equipment_names_from_desc(description: str) -> list[str]:
     return re.findall(r'【([^】]+)】', description or "")
 
 
+def _is_event_material(name: str) -> bool:
+    return any(kw in name for kw in _EVENT_MATERIAL_KEYWORDS)
+
+
+def _fetch_quest_page_map() -> dict[str, str]:
+    """game8のイベクエ一覧からクエスト名→クエストページURL辞書を返す（キャッシュ）。"""
+    html = fetch_page_safe(GAME8_URL, "https://game8.jp/", cache=True)
+    if not html:
+        return {}
+    quest_map: dict[str, str] = {}
+    for m in re.finditer(r'href="(https://game8\.jp/mhwilds/\d+)"[^>]*><img[^>]+alt="([^"]+)"', html):
+        quest_map[m.group(2)] = m.group(1)
+    return quest_map
+
+
+def _count_from_material_page(material_id: str) -> int | None:
+    """素材ページから合計必要枚数を取得（「全部でN枚必要」またはαβ使い道リスト合算）。"""
+    html = fetch_page_safe("https://game8.jp/mhwilds/" + material_id, "https://game8.jp/")
+    if not html:
+        return None
+    m = re.search(r'(?:全部で|合計)(\d+)枚必要', html)
+    if m:
+        return int(m.group(1))
+    uses = re.findall(r'<a[^>]*>[^<]+[αβγ][^<]*</a>\s*\((\d+)(?:個|枚)\)', html)
+    if uses:
+        return sum(int(n) for n in uses)
+    return None
+
+
+def get_ticket_via_quest_page(quest_name: str, equip_names: list[str]) -> dict | None:
+    """
+    game8のクエスト個別ページから特殊素材(チケット等)の種類と必要数を取得。
+
+    取得戦略（優先順）:
+    1. 素材ページの「全部でN枚必要」またはαβ使い道リスト合算
+       → パピネコα等オトモ装備も含む正確な合計（ブロッサムチケット8枚等）
+    2. クエストページの製作テーブルから装備ファミリでフィルタして合算
+       → 素材ページに枚数情報がない場合（夢灯のカタログ2枚等）
+    """
+    quest_url = _fetch_quest_page_map().get(quest_name)
+    if not quest_url:
+        return None
+
+    quest_html = fetch_page_safe(quest_url, "https://game8.jp/", cache=True)
+    if not quest_html:
+        return None
+
+    # クエストページから特殊素材のリンクを探す（×N なしでも可）
+    _url_id_pat = r'href="(?:https://game8\.jp)?/mhwilds/(\d+)"'
+    event_material_id = None
+    event_material_name = None
+    for m in re.finditer(r'<a[^>]*' + _url_id_pat + r'[^>]*>(.*?)</a>', quest_html, re.DOTALL):
+        name = strip_tags(m.group(2))
+        if _is_event_material(name):
+            event_material_id = m.group(1)
+            event_material_name = name
+            break
+
+    if not event_material_id:
+        return None
+
+    # 戦略1: 素材ページから合計枚数を取得（ブロッサムチケット8枚、スカルチケット3枚等）
+    count = _count_from_material_page(event_material_id)
+    if count:
+        return {"ticket_name": event_material_name, "count": count}
+
+    # 戦略2: クエストページの製作テーブルから装備ファミリでフィルタして合算
+    # （素材ページに枚数情報がない場合: 夢灯のカタログ等）
+    equip_families = [
+        re.sub(r'シリーズ$|α$|β$|γ$|\s', '', n).strip()
+        for n in equip_names
+    ]
+    equip_families = [f for f in equip_families if f]
+    if not equip_families:
+        return None
+
+    armor_positions: list[tuple[int, str]] = []
+    for m in re.finditer(
+        r'<a[^>]*href="[^"]*/mhwilds/\d+"[^>]*>([^<]*[αβ][^<]*)</a>',
+        quest_html
+    ):
+        armor_positions.append((m.start(), m.group(1).strip()))
+
+    if not armor_positions:
+        return None
+
+    total_count = 0
+    material_pat = re.compile(
+        r'<a[^>]*href="(?:https://game8\.jp)?/mhwilds/' + re.escape(event_material_id) + r'"[^>]*>'
+        r'(.*?)</a>\s*×(\d+)',
+        re.DOTALL
+    )
+    for m in material_pat.finditer(quest_html):
+        pos = m.start()
+        count_n = int(m.group(2))
+        preceding_armor = None
+        for piece_pos, piece_name in reversed(armor_positions):
+            if piece_pos < pos:
+                preceding_armor = piece_name
+                break
+        if preceding_armor is None:
+            continue
+        if any(family in preceding_armor for family in equip_families):
+            total_count += count_n
+
+    if total_count == 0:
+        return None
+
+    return {"ticket_name": event_material_name, "count": total_count}
+
+
 def get_game8_ticket_info(equipment_name: str) -> dict | None:
     """game8の防具一覧→個別装備ページ→チケットページ の3ステップでチケット情報を取得。"""
     norm = re.sub(r'シリーズ$|α$|β$|\s', '', equipment_name).strip()
@@ -467,6 +588,9 @@ def needs_ticket_search(quest_data: dict) -> bool:
     """チケット情報を検索すべきか判定。"""
     if quest_data.get("ticket_found"):
         return False
+    # 旧バージョンの検索結果（チケット名未含む素材を取りこぼす）は再検索
+    if quest_data.get("ticket_search_version", 0) < TICKET_SEARCH_VERSION:
+        return True
     searched_at = quest_data.get("ticket_searched_at")
     if not searched_at:
         return True
@@ -478,11 +602,12 @@ def needs_ticket_search(quest_data: dict) -> bool:
 
 
 def enrich_ticket_counts(quests: list[dict], existing_map: dict[str, dict]) -> list[dict]:
-    """game8 + DuckDuckGo クロスバリデーションでチケット必要枚数を取得・マージ。"""
+    """game8 クエストページ方式（主）+ 防具ページ方式（副）でチケット必要枚数を取得・マージ。"""
     searches_done = 0
     for q in quests:
         cached = existing_map.get(q["name"], {})
-        for key in ("ticket_name", "ticket_count", "ticket_confidence", "ticket_searched_at", "ticket_found"):
+        for key in ("ticket_name", "ticket_count", "ticket_confidence", "ticket_searched_at",
+                    "ticket_found", "ticket_search_version"):
             if key in cached and key not in q:
                 q[key] = cached[key]
 
@@ -494,19 +619,25 @@ def enrich_ticket_counts(quests: list[dict], existing_map: dict[str, dict]) -> l
         # αまたはβ末尾の装備のみ対象（γはボス素材、武器名はチケット不要）
         equip_names = [n for n in equip_names if re.search(r'[αβ]$', n)]
         if not equip_names:
-            q.setdefault("ticket_found", False)
-            q.setdefault("ticket_searched_at", datetime.now(JST).isoformat())
+            q["ticket_found"] = False
+            q["ticket_searched_at"] = datetime.now(JST).isoformat()
+            q["ticket_search_version"] = TICKET_SEARCH_VERSION
             continue
 
         print(f"  [{searches_done + 1}/{MAX_TICKET_SEARCHES_PER_RUN}] チケット検索: {q['name']}")
         q["ticket_searched_at"] = datetime.now(JST).isoformat()
 
-        ticket_info = None
-        for equip in equip_names:
-            ticket_info = get_game8_ticket_info(equip)
-            if ticket_info:
-                break
+        # 主: クエストページ方式（夢灯のカタログ等チケット以外の素材名にも対応）
+        ticket_info = get_ticket_via_quest_page(q["name"], equip_names)
 
+        # 副: 防具ページ→チケットキーワード方式（フォールバック）
+        if not ticket_info:
+            for equip in equip_names:
+                ticket_info = get_game8_ticket_info(equip)
+                if ticket_info:
+                    break
+
+        q["ticket_search_version"] = TICKET_SEARCH_VERSION
         if ticket_info:
             confidence = cross_validate_ticket(ticket_info["ticket_name"], ticket_info["count"])
             q["ticket_name"] = ticket_info["ticket_name"]
@@ -526,7 +657,8 @@ def enrich_ticket_counts(quests: list[dict], existing_map: dict[str, dict]) -> l
 def _copy_enrichment(dest: dict, src: dict) -> None:
     """Copy cached enrichment fields from src to dest if not already set."""
     for key in ("materials", "equipment", "note", "materials_searched_at", "materials_found", "targets",
-                "ticket_name", "ticket_count", "ticket_confidence", "ticket_searched_at", "ticket_found"):
+                "ticket_name", "ticket_count", "ticket_confidence", "ticket_searched_at", "ticket_found",
+                "ticket_search_version"):
         if key in src and key not in dest:
             dest[key] = src[key]
 
