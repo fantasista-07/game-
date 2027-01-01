@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2027-01-01T16:16:35.296134+09:00",
+  "fetched_at": "2027-01-02T04:42:39.127193+09:00",
   "source": "https://info.monsterhunter.com/wilds/event-quest/ja/schedule",
   "quests": [
     {
@@ -118,13 +118,13 @@
       "targets": [
         "歴戦王アルシュベルド"
       ],
+      "ticket_name": "鎖刃竜の狩猟証γ",
+      "ticket_count": 5,
+      "ticket_confidence": "low",
       "ticket_searched_at": "2027-01-01T16:15:57.664816+09:00",
       "ticket_found": true,
       "ticket_search_version": 3,
-      "ticket_name": "鎖刃竜の狩猟証γ",
-      "ticket_count": 5,
-      "ticket_type": "hunt_proof",
-      "ticket_confidence": "low"
+      "ticket_type": "hunt_proof"
     },
     {
       "level": "★10",
@@ -293,13 +293,13 @@
       "targets": [
         "歴戦王ヌエグドラ"
       ],
+      "ticket_name": "獄焔蛸の狩猟証γ",
+      "ticket_count": 5,
+      "ticket_confidence": "low",
       "ticket_searched_at": "2027-01-01T16:16:04.985349+09:00",
       "ticket_found": true,
       "ticket_search_version": 3,
-      "ticket_name": "獄焔蛸の狩猟証γ",
-      "ticket_count": 5,
-      "ticket_type": "hunt_proof",
-      "ticket_confidence": "low"
+      "ticket_type": "hunt_proof"
     },
     {
       "level": "★9",
@@ -415,13 +415,13 @@
       "targets": [
         "歴戦王ジンダハド"
       ],
+      "ticket_name": "凍峰竜の狩猟証γ",
+      "ticket_count": 5,
+      "ticket_confidence": "low",
       "ticket_searched_at": "2027-01-01T16:16:10.658255+09:00",
       "ticket_found": true,
       "ticket_search_version": 3,
-      "ticket_name": "凍峰竜の狩猟証γ",
-      "ticket_count": 5,
-      "ticket_type": "hunt_proof",
-      "ticket_confidence": "low"
+      "ticket_type": "hunt_proof"
     },
     {
       "level": "★9",
@@ -515,13 +515,13 @@
       "targets": [
         "歴戦王レダウ"
       ],
+      "ticket_name": "煌雷竜の狩猟証γ",
+      "ticket_count": 5,
+      "ticket_confidence": "low",
       "ticket_searched_at": "2027-01-01T16:16:13.869171+09:00",
       "ticket_found": true,
       "ticket_search_version": 3,
-      "ticket_name": "煌雷竜の狩猟証γ",
-      "ticket_count": 5,
-      "ticket_type": "hunt_proof",
-      "ticket_confidence": "low"
+      "ticket_type": "hunt_proof"
     },
     {
       "level": "★8",
@@ -543,13 +543,13 @@
       "targets": [
         "歴戦王ウズトゥナ"
       ],
+      "ticket_name": "波衣竜の狩猟証γ",
+      "ticket_count": 5,
+      "ticket_confidence": "low",
       "ticket_searched_at": "2027-01-01T16:16:17.484835+09:00",
       "ticket_found": true,
       "ticket_search_version": 3,
-      "ticket_name": "波衣竜の狩猟証γ",
-      "ticket_count": 5,
-      "ticket_type": "hunt_proof",
-      "ticket_confidence": "low"
+      "ticket_type": "hunt_proof"
     },
     {
       "level": "★8",
@@ -766,6 +766,11 @@
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T16:15:52.052322+09:00",
+      "materials_found": false,
       "targets": [
         "歴戦リオレウス",
         "歴戦護竜リオレウス"
@@ -775,12 +780,7 @@
       "ticket_confidence": "low",
       "ticket_searched_at": "2027-01-01T15:22:35.117308+09:00",
       "ticket_found": true,
-      "ticket_search_version": 2,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-01T16:15:52.052322+09:00",
-      "materials_found": false
+      "ticket_search_version": 2
     },
     {
       "level": "★8",
@@ -794,6 +794,11 @@
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-28T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T16:15:53.212852+09:00",
+      "materials_found": false,
       "targets": [
         "歴戦レダウ",
         "歴戦ゲリョス"
@@ -802,12 +807,7 @@
       "ticket_count": 5,
       "ticket_confidence": "unverified",
       "ticket_searched_at": "2027-01-01T12:44:28.130545+09:00",
-      "ticket_found": true,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-01T16:15:53.212852+09:00",
-      "materials_found": false
+      "ticket_found": true
     },
     {
       "level": "★8",
@@ -821,18 +821,18 @@
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-03-04T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T16:15:54.374129+09:00",
+      "materials_found": false,
       "targets": [
         "レダウ",
         "ラギアクルス"
       ],
       "ticket_searched_at": "2027-01-01T16:16:25.151538+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-01T16:15:54.374129+09:00",
-      "materials_found": false
+      "ticket_search_version": 3
     },
     {
       "level": "★8",
@@ -846,18 +846,18 @@
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T16:15:55.508505+09:00",
+      "materials_found": false,
       "targets": [
         "歴戦タマミツネ",
         "歴戦ケマトリス"
       ],
       "ticket_searched_at": "2027-01-01T16:16:27.971815+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-01T16:15:55.508505+09:00",
-      "materials_found": false
+      "ticket_search_version": 3
     },
     {
       "level": "★7",
@@ -871,18 +871,18 @@
       "clear_condition": "全てのターゲットの狩猟",
       "start_at": "2025-12-16T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-01T16:15:56.664364+09:00",
+      "materials_found": false,
       "targets": [
         "歴戦リオレウス",
         "ラギアクルス"
       ],
       "ticket_searched_at": "2027-01-01T16:16:27.971873+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-01T16:15:56.664364+09:00",
-      "materials_found": false
+      "ticket_search_version": 3
     },
     {
       "level": "★6",
@@ -904,7 +904,12 @@
       "ticket_confidence": "low",
       "ticket_searched_at": "2027-01-01T15:22:41.623588+09:00",
       "ticket_found": true,
-      "ticket_search_version": 2
+      "ticket_search_version": 2,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T04:42:32.806377+09:00",
+      "materials_found": false
     },
     {
       "level": "★6",
@@ -923,7 +928,12 @@
       ],
       "ticket_searched_at": "2027-01-01T16:16:27.971879+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3
+      "ticket_search_version": 3,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T04:42:34.012687+09:00",
+      "materials_found": false
     },
     {
       "level": "★6",
@@ -944,7 +954,12 @@
       "ticket_count": 3,
       "ticket_confidence": "unverified",
       "ticket_searched_at": "2027-01-01T12:44:46.454998+09:00",
-      "ticket_found": true
+      "ticket_found": true,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T04:42:35.232916+09:00",
+      "materials_found": false
     },
     {
       "level": "★6",
@@ -963,7 +978,12 @@
       ],
       "ticket_searched_at": "2027-01-01T16:16:27.971883+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3
+      "ticket_search_version": 3,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T04:42:36.448110+09:00",
+      "materials_found": false
     },
     {
       "level": "★6",
@@ -982,7 +1002,12 @@
       ],
       "ticket_searched_at": "2027-01-01T16:16:27.971886+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3
+      "ticket_search_version": 3,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T04:42:37.658884+09:00",
+      "materials_found": false
     },
     {
       "level": "★6",
