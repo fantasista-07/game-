@@ -31,10 +31,13 @@ GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 # 1回のワークフロー実行で検索するクエスト数の上限
 MAX_SEARCHES_PER_RUN = 5
-MAX_TICKET_SEARCHES_PER_RUN = 3
+MAX_TICKET_SEARCHES_PER_RUN = 30  # αβ装備クエストは約25件なので全件処理
 # materials_found=false でも X日以内に検索済みならスキップ
 RETRY_DAYS = 7
 TICKET_RETRY_DAYS = 14
+
+# ページキャッシュ（同一ランでのフェッチ重複防止）
+_page_cache: dict[str, str] = {}
 
 
 def fetch_html() -> str:
@@ -343,8 +346,10 @@ def enrich_quests(quests: list[dict], existing_map: dict[str, dict]) -> list[dic
     return quests
 
 
-def fetch_page_safe(url: str, referer: str = "https://www.google.co.jp/") -> str | None:
-    """安全にHTMLを取得（エラー時はNone）。"""
+def fetch_page_safe(url: str, referer: str = "https://www.google.co.jp/", cache: bool = False) -> str | None:
+    """安全にHTMLを取得（エラー時はNone）。cache=Trueで同一ランでのフェッチを省略。"""
+    if cache and url in _page_cache:
+        return _page_cache[url]
     headers = {
         "User-Agent": UA,
         "Accept-Language": "ja,en;q=0.9",
@@ -354,9 +359,12 @@ def fetch_page_safe(url: str, referer: str = "https://www.google.co.jp/") -> str
     req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
-            return r.read().decode("utf-8", errors="replace")
+            html = r.read().decode("utf-8", errors="replace")
     except Exception:
         return None
+    if cache:
+        _page_cache[url] = html
+    return html
 
 
 def fetch_ddg_urls(query: str, max_results: int = 8) -> list[str]:
@@ -388,7 +396,7 @@ def get_game8_ticket_info(equipment_name: str) -> dict | None:
     _url_pat = r'href="(?:https://game8\.jp)?(/mhwilds/\d+)"'
 
     for list_url in (GAME8_ARMOR_LIST_URL, GAME8_PALICO_LIST_URL):
-        html = fetch_page_safe(list_url, "https://game8.jp/")
+        html = fetch_page_safe(list_url, "https://game8.jp/", cache=True)
         if not html:
             continue
 
@@ -410,7 +418,8 @@ def get_game8_ticket_info(equipment_name: str) -> dict | None:
         ticket_name = None
         for am in re.finditer(r'<a[^>]*' + _url_pat + r'[^>]*>(.*?)</a>', armor_html, re.DOTALL):
             inner_text = re.sub(r'<[^>]+>', '', am.group(2)).strip()
-            if 'チケット' in inner_text:
+            # 「集め」「まとめ」を含むのは攻略ガイドページなのでスキップ
+            if 'チケット' in inner_text and '集め' not in inner_text and 'まとめ' not in inner_text:
                 ticket_path = am.group(1)
                 ticket_name = inner_text
                 break

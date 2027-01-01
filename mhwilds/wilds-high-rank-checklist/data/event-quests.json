@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2027-01-01T12:19:47.297982+09:00",
+  "fetched_at": "2027-01-01T12:47:09.339498+09:00",
   "source": "https://info.monsterhunter.com/wilds/event-quest/ja/schedule",
   "quests": [
     {
@@ -505,10 +505,10 @@
         "狂竜化ゲリョス",
         "狂竜化ネルスキュラ"
       ],
-      "ticket_searched_at": "2027-01-01T12:19:35.526932+09:00",
       "ticket_name": "スカルチケット",
       "ticket_count": 3,
       "ticket_confidence": "unverified",
+      "ticket_searched_at": "2027-01-01T12:19:35.526932+09:00",
       "ticket_found": true
     },
     {
@@ -526,7 +526,9 @@
       "targets": [
         "歴戦ケマトリス",
         "歴戦リオレウス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:06.227890+09:00",
+      "ticket_found": false
     },
     {
       "level": "★8",
@@ -542,7 +544,9 @@
       "end_at": "",
       "targets": [
         "歴戦ゲリョス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:06.227898+09:00",
+      "ticket_found": false
     },
     {
       "level": "★8",
@@ -558,7 +562,9 @@
       "end_at": "",
       "targets": [
         "歴戦護竜オドガロン亜種"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:13.549065+09:00",
+      "ticket_found": false
     },
     {
       "level": "★8",
@@ -574,7 +580,12 @@
       "end_at": "",
       "targets": [
         "歴戦ドドブランゴ"
-      ]
+      ],
+      "ticket_name": "オリオンチケット",
+      "ticket_count": 5,
+      "ticket_confidence": "unverified",
+      "ticket_searched_at": "2027-01-01T12:44:13.549088+09:00",
+      "ticket_found": true
     },
     {
       "level": "★8",
@@ -591,7 +602,9 @@
       "targets": [
         "歴戦タマミツネ",
         "歴戦バーラハーラ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:19.235396+09:00",
+      "ticket_found": false
     },
     {
       "level": "★8",
@@ -608,7 +621,9 @@
       "targets": [
         "歴戦ドシャグマ",
         "歴戦ラバラバリナ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:22.230628+09:00",
+      "ticket_found": false
     },
     {
       "level": "★8",
@@ -625,7 +640,9 @@
       "targets": [
         "歴戦リオレウス",
         "歴戦護竜リオレウス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:25.101264+09:00",
+      "ticket_found": false
     },
     {
       "level": "★8",
@@ -642,7 +659,12 @@
       "targets": [
         "歴戦レダウ",
         "歴戦ゲリョス"
-      ]
+      ],
+      "ticket_name": "フルドレスチケット",
+      "ticket_count": 5,
+      "ticket_confidence": "unverified",
+      "ticket_searched_at": "2027-01-01T12:44:28.130545+09:00",
+      "ticket_found": true
     },
     {
       "level": "★8",
@@ -659,7 +681,9 @@
       "targets": [
         "レダウ",
         "ラギアクルス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:38.684597+09:00",
+      "ticket_found": false
     },
     {
       "level": "★8",
@@ -676,7 +700,9 @@
       "targets": [
         "歴戦タマミツネ",
         "歴戦ケマトリス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:43.472892+09:00",
+      "ticket_found": false
     },
     {
       "level": "★7",
@@ -693,7 +719,9 @@
       "targets": [
         "歴戦リオレウス",
         "ラギアクルス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:43.472911+09:00",
+      "ticket_found": false
     },
     {
       "level": "★6",
@@ -709,7 +737,9 @@
       "end_at": "",
       "targets": [
         "歴戦シーウー"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:43.472932+09:00",
+      "ticket_found": false
     },
     {
       "level": "★6",
@@ -725,7 +755,9 @@
       "end_at": "",
       "targets": [
         "歴戦護竜リオレウス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:46.454916+09:00",
+      "ticket_found": false
     },
     {
       "level": "★6",
@@ -741,7 +773,12 @@
       "end_at": "",
       "targets": [
         "ヌエグドラ"
-      ]
+      ],
+      "ticket_name": "首飾りチケット",
+      "ticket_count": 3,
+      "ticket_confidence": "unverified",
+      "ticket_searched_at": "2027-01-01T12:44:46.454998+09:00",
+      "ticket_found": true
     },
     {
       "level": "★6",
@@ -757,7 +794,9 @@
       "end_at": "",
       "targets": [
         "歴戦護竜アンジャナフ亜種"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:51.904671+09:00",
+      "ticket_found": false
     },
     {
       "level": "★6",
@@ -773,7 +812,9 @@
       "end_at": "",
       "targets": [
         "セルレギオス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:51.904708+09:00",
+      "ticket_found": false
     },
     {
       "level": "★6",
@@ -789,7 +830,9 @@
       "end_at": "",
       "targets": [
         "歴戦ドドブランゴ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:51.904716+09:00",
+      "ticket_found": false
     },
     {
       "level": "★6",
@@ -805,7 +848,9 @@
       "end_at": "",
       "targets": [
         "歴戦シーウー"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:51.904723+09:00",
+      "ticket_found": false
     },
     {
       "level": "★6",
@@ -821,7 +866,12 @@
       "end_at": "",
       "targets": [
         "歴戦護竜オドガロン亜種"
-      ]
+      ],
+      "ticket_name": "にくきゅうチケット",
+      "ticket_count": 3,
+      "ticket_confidence": "unverified",
+      "ticket_searched_at": "2027-01-01T12:44:51.904756+09:00",
+      "ticket_found": true
     },
     {
       "level": "★5",
@@ -837,7 +887,9 @@
       "end_at": "",
       "targets": [
         "歴戦チャタカブラ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:57.254175+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -853,7 +905,9 @@
       "end_at": "",
       "targets": [
         "歴戦ラバラバリナ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:57.254197+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -869,7 +923,9 @@
       "end_at": "",
       "targets": [
         "ドシャグマ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:57.254204+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -885,7 +941,9 @@
       "end_at": "",
       "targets": [
         "護竜アンジャナフ亜種"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:44:57.254226+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -901,7 +959,9 @@
       "end_at": "",
       "targets": [
         "護竜ドシャグマ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:45:00.343157+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -917,7 +977,9 @@
       "end_at": "",
       "targets": [
         "歴戦イャンクック"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:45:00.343201+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -933,7 +995,9 @@
       "end_at": "",
       "targets": [
         "ドシャグマ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:45:03.270598+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -950,7 +1014,9 @@
       "targets": [
         "リオレイア",
         "ババコンガ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:45:07.262099+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -966,7 +1032,9 @@
       "end_at": "",
       "targets": [
         "リオレウス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:45:07.262119+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -982,7 +1050,9 @@
       "end_at": "",
       "targets": [
         "ババコンガ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:45:07.262136+09:00",
+      "ticket_found": false
     },
     {
       "level": "★4",
@@ -998,7 +1068,12 @@
       "end_at": "",
       "targets": [
         "イャンクック"
-      ]
+      ],
+      "ticket_name": "ハナショウチケット",
+      "ticket_count": 2,
+      "ticket_confidence": "unverified",
+      "ticket_searched_at": "2027-01-01T12:45:10.249600+09:00",
+      "ticket_found": true
     },
     {
       "level": "★4",
@@ -1014,7 +1089,12 @@
       "end_at": "",
       "targets": [
         "リオレイア"
-      ]
+      ],
+      "ticket_name": "調査隊耳飾りチケット",
+      "ticket_count": 3,
+      "ticket_confidence": "unverified",
+      "ticket_searched_at": "2027-01-01T12:45:19.445760+09:00",
+      "ticket_found": true
     },
     {
       "level": "★4",
@@ -1030,7 +1110,12 @@
       "end_at": "",
       "targets": [
         "ケマトリス"
-      ]
+      ],
+      "ticket_name": "アワウタチケット",
+      "ticket_count": 3,
+      "ticket_confidence": "unverified",
+      "ticket_searched_at": "2027-01-01T12:45:30.896486+09:00",
+      "ticket_found": true
     },
     {
       "level": "★4",
@@ -1046,7 +1131,12 @@
       "end_at": "",
       "targets": [
         "ラバラバリナ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:47:00.891404+09:00",
+      "ticket_name": "ブロッサムチケット",
+      "ticket_count": 8,
+      "ticket_confidence": "unverified",
+      "ticket_found": true
     },
     {
       "level": "★4",
@@ -1062,7 +1152,12 @@
       "end_at": "",
       "targets": [
         "ケマトリス"
-      ]
+      ],
+      "ticket_name": "アイルーチケット",
+      "ticket_count": 3,
+      "ticket_confidence": "unverified",
+      "ticket_searched_at": "2027-01-01T12:45:48.167218+09:00",
+      "ticket_found": true
     },
     {
       "level": "★4",
@@ -1079,7 +1174,9 @@
       "targets": [
         "ププロポル",
         "ゲリョス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:45:55.756439+09:00",
+      "ticket_found": false
     },
     {
       "level": "★4",
@@ -1095,7 +1192,12 @@
       "end_at": "",
       "targets": [
         "ヒラバミ"
-      ]
+      ],
+      "ticket_name": "ハーベストチケット",
+      "ticket_count": 8,
+      "ticket_confidence": "unverified",
+      "ticket_searched_at": "2027-01-01T12:46:04.682123+09:00",
+      "ticket_found": true
     },
     {
       "level": "★4",
@@ -1109,7 +1211,9 @@
       "clear_condition": "？？？？？15匹の討伐",
       "start_at": "2026-02-25T09:00:00+09:00",
       "end_at": "",
-      "targets": []
+      "targets": [],
+      "ticket_searched_at": "2027-01-01T12:46:13.782366+09:00",
+      "ticket_found": false
     },
     {
       "level": "★2",
@@ -1125,7 +1229,9 @@
       "end_at": "",
       "targets": [
         "ププロポル"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:46:13.782378+09:00",
+      "ticket_found": false
     },
     {
       "level": "★1",
@@ -1141,7 +1247,9 @@
       "end_at": "",
       "targets": [
         "バーラハーラ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:46:13.782380+09:00",
+      "ticket_found": false
     },
     {
       "level": "★10",
@@ -1157,7 +1265,9 @@
       "end_at": "",
       "targets": [
         "歴戦王アルシュベルド"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:46:13.782382+09:00",
+      "ticket_found": false
     },
     {
       "level": "★9",
@@ -1175,7 +1285,9 @@
         "シーウー",
         "ラギアクルス",
         "歴戦王ヌエグドラ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:46:13.782384+09:00",
+      "ticket_found": false
     },
     {
       "level": "★7",
@@ -1193,7 +1305,9 @@
         "アルシュベルド",
         "ドシャグマ",
         "レダウ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:46:13.782386+09:00",
+      "ticket_found": false
     },
     {
       "level": "★6",
@@ -1209,7 +1323,9 @@
       "end_at": "",
       "targets": [
         "ヌエグドラ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:46:13.782387+09:00",
+      "ticket_found": false
     },
     {
       "level": "★6",
@@ -1225,7 +1341,9 @@
       "end_at": "",
       "targets": [
         "ゴアマガラ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:46:13.782389+09:00",
+      "ticket_found": false
     },
     {
       "level": "★6",
@@ -1241,7 +1359,9 @@
       "end_at": "",
       "targets": [
         "ジンダハド"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:46:13.782390+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -1257,7 +1377,9 @@
       "end_at": "",
       "targets": [
         "リオレウス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:46:13.782392+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -1273,7 +1395,9 @@
       "end_at": "",
       "targets": [
         "グラビモス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:46:13.782393+09:00",
+      "ticket_found": false
     },
     {
       "level": "★4",
@@ -1289,7 +1413,9 @@
       "end_at": "",
       "targets": [
         "ケマトリス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:46:13.782396+09:00",
+      "ticket_found": false
     },
     {
       "level": "★4",
@@ -1306,7 +1432,9 @@
       "targets": [
         "イャンクック",
         "ラバラバリナ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:46:13.782397+09:00",
+      "ticket_found": false
     }
   ]
 }
