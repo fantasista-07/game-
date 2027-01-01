@@ -8,12 +8,15 @@ import json
 import os
 import re
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 URL = "https://info.monsterhunter.com/wilds/event-quest/ja/schedule"
 GAME8_URL = "https://game8.jp/mhwilds/674407"
+GAME8_ARMOR_LIST_URL = "https://game8.jp/mhwilds/668266"
+GAME8_PALICO_LIST_URL = "https://game8.jp/mhwilds/674309"
 OUTPUT = Path(__file__).parent.parent.parent / "mhwilds/wilds-high-rank-checklist/data/event-quests.json"
 JST = timezone(timedelta(hours=9))
 
@@ -28,8 +31,10 @@ GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 # 1回のワークフロー実行で検索するクエスト数の上限
 MAX_SEARCHES_PER_RUN = 5
+MAX_TICKET_SEARCHES_PER_RUN = 3
 # materials_found=false でも X日以内に検索済みならスキップ
 RETRY_DAYS = 7
+TICKET_RETRY_DAYS = 14
 
 
 def fetch_html() -> str:
@@ -338,9 +343,181 @@ def enrich_quests(quests: list[dict], existing_map: dict[str, dict]) -> list[dic
     return quests
 
 
+def fetch_page_safe(url: str, referer: str = "https://www.google.co.jp/") -> str | None:
+    """安全にHTMLを取得（エラー時はNone）。"""
+    headers = {
+        "User-Agent": UA,
+        "Accept-Language": "ja,en;q=0.9",
+        "Accept": "text/html,application/xhtml+xml",
+        "Referer": referer,
+    }
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return r.read().decode("utf-8", errors="replace")
+    except Exception:
+        return None
+
+
+def fetch_ddg_urls(query: str, max_results: int = 8) -> list[str]:
+    """DuckDuckGo HTML版で検索し上位URLを返す。"""
+    q = urllib.parse.quote(query)
+    html = fetch_page_safe(f"https://html.duckduckgo.com/html/?q={q}", "https://duckduckgo.com/")
+    if not html:
+        return []
+    results = []
+    for raw in re.findall(r'uddg=([^&"]+)', html):
+        try:
+            decoded = urllib.parse.unquote(raw)
+            if decoded.startswith("http") and "duckduckgo.com" not in decoded:
+                results.append(decoded)
+        except Exception:
+            pass
+    return results[:max_results]
+
+
+def extract_equipment_names_from_desc(description: str) -> list[str]:
+    """説明文から【装備名】を抽出する。"""
+    return re.findall(r'【([^】]+)】', description or "")
+
+
+def get_game8_ticket_info(equipment_name: str) -> dict | None:
+    """game8の防具一覧→個別装備ページ→チケットページ の3ステップでチケット情報を取得。"""
+    norm = re.sub(r'シリーズ$|α$|β$|\s', '', equipment_name).strip()
+    # game8 は絶対URL(https://game8.jp/mhwilds/...) と相対URL(/mhwilds/...) が混在
+    _url_pat = r'href="(?:https://game8\.jp)?(/mhwilds/\d+)"'
+
+    for list_url in (GAME8_ARMOR_LIST_URL, GAME8_PALICO_LIST_URL):
+        html = fetch_page_safe(list_url, "https://game8.jp/")
+        if not html:
+            continue
+
+        # 装備一覧から個別装備ページURL (α/β)を探す
+        armor_url = None
+        for m in re.finditer(_url_pat + r'[^>]*>([^<]+)</a>', html):
+            link_norm = re.sub(r'シリーズ$|α$|β$|\s', '', m.group(2)).strip()
+            if norm in link_norm or link_norm in norm:
+                armor_url = "https://game8.jp" + m.group(1)
+                break
+        if not armor_url:
+            continue
+
+        # 個別装備ページからチケットリンクを取得（アンカー内に<img>が含まれることがある）
+        armor_html = fetch_page_safe(armor_url, "https://game8.jp/")
+        if not armor_html:
+            continue
+        ticket_path = None
+        ticket_name = None
+        for am in re.finditer(r'<a[^>]*' + _url_pat + r'[^>]*>(.*?)</a>', armor_html, re.DOTALL):
+            inner_text = re.sub(r'<[^>]+>', '', am.group(2)).strip()
+            if 'チケット' in inner_text:
+                ticket_path = am.group(1)
+                ticket_name = inner_text
+                break
+        if not ticket_path:
+            continue
+
+        ticket_html = fetch_page_safe("https://game8.jp" + ticket_path, "https://game8.jp/")
+        if not ticket_html:
+            continue
+
+        count_m = re.search(r'全部で(\d+)枚必要', ticket_html)
+        if count_m:
+            return {"ticket_name": ticket_name, "count": int(count_m.group(1))}
+
+        # fallback: 使い道リストの合算
+        uses = re.findall(r'<a[^>]*>[^<]+[αβγ][^<]*</a>\s*\((\d+)(?:個|枚)\)', ticket_html)
+        if uses:
+            return {"ticket_name": ticket_name, "count": sum(int(n) for n in uses)}
+
+    return None
+
+
+def cross_validate_ticket(ticket_name: str, game8_count: int) -> str:
+    """DuckDuckGo検索で複数サイトの枚数を確認し confidence を返す。"""
+    urls = fetch_ddg_urls(f"{ticket_name} 必要枚数 モンハンワイルズ", max_results=8)
+    for url in urls:
+        if "game8.jp" in url:
+            continue
+        html = fetch_page_safe(url)
+        if not html:
+            continue
+        for pattern in [
+            r'全部で(\d+)枚必要',
+            r'合計(\d+)枚',
+            re.escape(ticket_name) + r'[^\d]*(\d+)枚',
+        ]:
+            m = re.search(pattern, html)
+            if m:
+                n = int(m.group(1))
+                return "high" if n == game8_count else "low"
+    return "unverified"
+
+
+def needs_ticket_search(quest_data: dict) -> bool:
+    """チケット情報を検索すべきか判定。"""
+    if quest_data.get("ticket_found"):
+        return False
+    searched_at = quest_data.get("ticket_searched_at")
+    if not searched_at:
+        return True
+    try:
+        last = datetime.fromisoformat(searched_at)
+        return (datetime.now(JST) - last).days >= TICKET_RETRY_DAYS
+    except Exception:
+        return True
+
+
+def enrich_ticket_counts(quests: list[dict], existing_map: dict[str, dict]) -> list[dict]:
+    """game8 + DuckDuckGo クロスバリデーションでチケット必要枚数を取得・マージ。"""
+    searches_done = 0
+    for q in quests:
+        cached = existing_map.get(q["name"], {})
+        for key in ("ticket_name", "ticket_count", "ticket_confidence", "ticket_searched_at", "ticket_found"):
+            if key in cached and key not in q:
+                q[key] = cached[key]
+
+        if searches_done >= MAX_TICKET_SEARCHES_PER_RUN or not needs_ticket_search(q):
+            continue
+
+        # 装備名を収集（equipment フィールド優先、なければ説明文パース）
+        equip_names = list(q.get("equipment") or []) + extract_equipment_names_from_desc(q.get("description", ""))
+        # αまたはβ末尾の装備のみ対象（γはボス素材、武器名はチケット不要）
+        equip_names = [n for n in equip_names if re.search(r'[αβ]$', n)]
+        if not equip_names:
+            q.setdefault("ticket_found", False)
+            q.setdefault("ticket_searched_at", datetime.now(JST).isoformat())
+            continue
+
+        print(f"  [{searches_done + 1}/{MAX_TICKET_SEARCHES_PER_RUN}] チケット検索: {q['name']}")
+        q["ticket_searched_at"] = datetime.now(JST).isoformat()
+
+        ticket_info = None
+        for equip in equip_names:
+            ticket_info = get_game8_ticket_info(equip)
+            if ticket_info:
+                break
+
+        if ticket_info:
+            confidence = cross_validate_ticket(ticket_info["ticket_name"], ticket_info["count"])
+            q["ticket_name"] = ticket_info["ticket_name"]
+            q["ticket_count"] = ticket_info["count"]
+            q["ticket_confidence"] = confidence
+            q["ticket_found"] = True
+            print(f"    → {ticket_info['ticket_name']} {ticket_info['count']}枚 (confidence: {confidence})")
+        else:
+            q["ticket_found"] = False
+
+        searches_done += 1
+        time.sleep(1)
+
+    return quests
+
+
 def _copy_enrichment(dest: dict, src: dict) -> None:
     """Copy cached enrichment fields from src to dest if not already set."""
-    for key in ("materials", "equipment", "note", "materials_searched_at", "materials_found", "targets"):
+    for key in ("materials", "equipment", "note", "materials_searched_at", "materials_found", "targets",
+                "ticket_name", "ticket_count", "ticket_confidence", "ticket_searched_at", "ticket_found"):
         if key in src and key not in dest:
             dest[key] = src[key]
 
@@ -362,6 +539,10 @@ def main() -> None:
             print(f"Could not load existing data: {e}")
 
     quests = enrich_quests(quests, existing_map)
+
+    # チケット必要枚数を取得（game8 主ソース + DuckDuckGo クロスバリデーション）
+    print("Enriching ticket counts...")
+    quests = enrich_ticket_counts(quests, existing_map)
 
     # game8 からターゲットモンスター情報を取得してマージ
     print("Fetching target monster data from game8...")

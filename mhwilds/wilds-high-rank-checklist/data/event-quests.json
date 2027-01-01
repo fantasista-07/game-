@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2027-01-01T08:23:22.051539+09:00",
+  "fetched_at": "2027-01-01T12:19:47.297982+09:00",
   "source": "https://info.monsterhunter.com/wilds/event-quest/ja/schedule",
   "quests": [
     {
@@ -21,7 +21,9 @@
       "materials_found": false,
       "targets": [
         "歴戦グラビモス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:22.589641+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -42,7 +44,9 @@
       "materials_found": false,
       "targets": [
         "タマミツネ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:22.589650+09:00",
+      "ticket_found": false
     },
     {
       "level": "★5",
@@ -63,7 +67,9 @@
       "materials_found": false,
       "targets": [
         "シーウー"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:22.589652+09:00",
+      "ticket_found": false
     },
     {
       "level": "★10",
@@ -84,7 +90,9 @@
       "materials_found": false,
       "targets": [
         "ゴグマジオス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:22.589653+09:00",
+      "ticket_found": false
     },
     {
       "level": "★10",
@@ -105,7 +113,9 @@
       "materials_found": false,
       "targets": [
         "歴戦王アルシュベルド"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:22.589680+09:00",
+      "ticket_found": false
     },
     {
       "level": "★10",
@@ -126,7 +136,9 @@
       "materials_found": false,
       "targets": [
         "歴戦ププロポル"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:19:21.530809+09:00",
+      "ticket_found": false
     },
     {
       "level": "★10",
@@ -147,7 +159,9 @@
       "materials_found": false,
       "targets": [
         "歴戦王レダウ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:31.539975+09:00",
+      "ticket_found": false
     },
     {
       "level": "★10",
@@ -168,7 +182,9 @@
       "materials_found": false,
       "targets": [
         "歴戦王ウズトゥナ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:31.539999+09:00",
+      "ticket_found": false
     },
     {
       "level": "★10",
@@ -189,7 +205,9 @@
       "materials_found": false,
       "targets": [
         "歴戦王ヌエグドラ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:31.540005+09:00",
+      "ticket_found": false
     },
     {
       "level": "★10",
@@ -210,7 +228,9 @@
       "materials_found": false,
       "targets": [
         "歴戦王ジンダハド"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:31.540009+09:00",
+      "ticket_found": false
     },
     {
       "level": "★10",
@@ -224,14 +244,16 @@
       "clear_condition": "ゾ・シアの討伐",
       "start_at": "2026-03-04T09:00:00+09:00",
       "end_at": "",
-      "targets": [
-        "ゾシア"
-      ],
       "materials": [],
       "equipment": [],
       "note": "",
       "materials_searched_at": "2027-01-01T08:23:15.735416+09:00",
-      "materials_found": false
+      "materials_found": false,
+      "targets": [
+        "ゾシア"
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:31.540013+09:00",
+      "ticket_found": false
     },
     {
       "level": "★9",
@@ -245,14 +267,16 @@
       "clear_condition": "ヌ・エグドラ（歴戦王）の狩猟",
       "start_at": "2025-10-22T09:00:00+09:00",
       "end_at": "",
-      "targets": [
-        "歴戦王ヌエグドラ"
-      ],
       "materials": [],
       "equipment": [],
       "note": "",
       "materials_searched_at": "2027-01-01T08:23:16.893624+09:00",
-      "materials_found": false
+      "materials_found": false,
+      "targets": [
+        "歴戦王ヌエグドラ"
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:31.540025+09:00",
+      "ticket_found": false
     },
     {
       "level": "★9",
@@ -266,12 +290,14 @@
       "clear_condition": "オメガ・プラネテスの討伐",
       "start_at": "2025-09-29T09:00:00+09:00",
       "end_at": "",
-      "targets": [],
       "materials": [],
       "equipment": [],
       "note": "",
       "materials_searched_at": "2027-01-01T08:23:18.114091+09:00",
-      "materials_found": false
+      "materials_found": false,
+      "targets": [],
+      "ticket_searched_at": "2027-01-01T12:19:29.463741+09:00",
+      "ticket_found": false
     },
     {
       "level": "★9",
@@ -285,14 +311,16 @@
       "clear_condition": "護竜アンジャナフ亜種（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
-      "targets": [
-        "歴戦護竜アンジャナフ亜種"
-      ],
       "materials": [],
       "equipment": [],
       "note": "",
       "materials_searched_at": "2027-01-01T08:23:19.290746+09:00",
-      "materials_found": false
+      "materials_found": false,
+      "targets": [
+        "歴戦護竜アンジャナフ亜種"
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:38.311434+09:00",
+      "ticket_found": false
     },
     {
       "level": "★9",
@@ -306,14 +334,16 @@
       "clear_condition": "ドドブランゴ（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
-      "targets": [
-        "歴戦ドドブランゴ"
-      ],
       "materials": [],
       "equipment": [],
       "note": "",
       "materials_searched_at": "2027-01-01T08:23:20.458021+09:00",
-      "materials_found": false
+      "materials_found": false,
+      "targets": [
+        "歴戦ドドブランゴ"
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:38.311455+09:00",
+      "ticket_found": false
     },
     {
       "level": "★9",
@@ -329,7 +359,9 @@
       "end_at": "",
       "targets": [
         "歴戦アジャラカン"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:38.311460+09:00",
+      "ticket_found": false
     },
     {
       "level": "★9",
@@ -345,7 +377,9 @@
       "end_at": "",
       "targets": [
         "歴戦王ジンダハド"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:38.311471+09:00",
+      "ticket_found": false
     },
     {
       "level": "★9",
@@ -361,7 +395,9 @@
       "end_at": "",
       "targets": [
         "ゴグマジオス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:38.311476+09:00",
+      "ticket_found": false
     },
     {
       "level": "★9",
@@ -377,7 +413,9 @@
       "end_at": "",
       "targets": [
         "歴戦イャンクック"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:38.311479+09:00",
+      "ticket_found": false
     },
     {
       "level": "★9",
@@ -393,7 +431,9 @@
       "end_at": "",
       "targets": [
         "歴戦ドシャグマ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:38.311483+09:00",
+      "ticket_found": false
     },
     {
       "level": "★8",
@@ -409,7 +449,9 @@
       "end_at": "",
       "targets": [
         "歴戦王レダウ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:38.311488+09:00",
+      "ticket_found": false
     },
     {
       "level": "★8",
@@ -425,7 +467,9 @@
       "end_at": "",
       "targets": [
         "歴戦王ウズトゥナ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:38.311492+09:00",
+      "ticket_found": false
     },
     {
       "level": "★8",
@@ -441,7 +485,9 @@
       "end_at": "",
       "targets": [
         "歴戦グラビモス"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:17:38.311497+09:00",
+      "ticket_found": false
     },
     {
       "level": "★8",
@@ -458,7 +504,12 @@
       "targets": [
         "狂竜化ゲリョス",
         "狂竜化ネルスキュラ"
-      ]
+      ],
+      "ticket_searched_at": "2027-01-01T12:19:35.526932+09:00",
+      "ticket_name": "スカルチケット",
+      "ticket_count": 3,
+      "ticket_confidence": "unverified",
+      "ticket_found": true
     },
     {
       "level": "★8",
