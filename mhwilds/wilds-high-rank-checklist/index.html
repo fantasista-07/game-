@@ -153,6 +153,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 .eq-counter-note { font-size:.78rem; color:#6a2a8a; margin:.15rem 0 .1rem; }
 .eq-ticket { font-size:.8rem; color:#7a5200; margin-top:.25rem; }
 .eq-ticket-badge { display:inline-block; background:rgba(180,120,0,.13); color:#7a4f00; border-radius:.25rem; padding:.05rem .45rem; font-weight:bold; }
+.eq-ticket-badge--hunt { background:rgba(120,40,40,.13); color:#7a1a1a; }
 .eq-target-item { display:inline-block; font-size:.8rem; background:rgba(39,100,174,.12); color:#1a3a8a; border-radius:.25rem; padding:.05rem .4rem; margin:.05rem .1rem 0 0; }
 .checklist-sync-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .3rem 0 .2rem; font-size: .82rem; }
 .sync-ocr-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 1.1rem; padding: .6rem 1.1rem .5rem; margin-top: 1rem; }
@@ -183,7 +184,7 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
 <nav><a href="../../">攻略トップ</a></nav>
 <main>
 <header>
-<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v90</small></h1>
+<h1>ワイルズ ハンターメモ <small class="page-version" title="ページ更新日時">v91</small></h1>
 <p>「一度やればOK」の項目をチェック。ログイン時・クエスト前後の確認事項はスクロール下部に。</p>
 <output id="count" for="check-progress">0 / 9 完了</output>
 <progress id="check-progress" max="9" value="0" aria-label="チェック済みの項目数"></progress>
@@ -1039,7 +1040,13 @@ mark.eq-armor-hl { background: rgba(39,174,96,.13); color: #1a7a46; }
     const equips = (q.equipment || []).map(e => `<span class="eq-equip-item">⚔ ${e.replace(/</g,'&lt;')}</span>`).join('');
     const materialsHtml = (mats || equips) ? `<div class="eq-materials">${mats}${equips}</div>` : '';
     const ticketHtml = (q.ticket_count && q.ticket_name)
-      ? `<div class="eq-ticket">🎫 <span class="eq-ticket-badge">${q.ticket_name.replace(/</g,'&lt;')} × ${q.ticket_count}枚</span> 必要</div>`
+      ? (() => {
+          const isHunt = q.ticket_type === 'hunt_proof';
+          const icon = isHunt ? '⚔️' : '🎫';
+          const unit = isHunt ? '個' : '枚';
+          const cls = isHunt ? 'eq-ticket-badge eq-ticket-badge--hunt' : 'eq-ticket-badge';
+          return `<div class="eq-ticket">${icon} <span class="${cls}">${q.ticket_name.replace(/</g,'&lt;')} × ${q.ticket_count}${unit}</span> 必要</div>`;
+        })()
       : '';
     const nameEsc = q.name.replace(/"/g,'&quot;');
     const searchText = `${q.name} ${targetsArr.join(' ')} ${target||''} ${q.description||''} ${q.field||''}`.toLowerCase();
