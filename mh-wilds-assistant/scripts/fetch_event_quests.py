@@ -430,7 +430,7 @@ def get_game8_ticket_info(equipment_name: str) -> dict | None:
         if not ticket_html:
             continue
 
-        count_m = re.search(r'全部で(\d+)枚必要', ticket_html)
+        count_m = re.search(r'(?:全部で|合計)(\d+)枚必要', ticket_html)
         if count_m:
             return {"ticket_name": ticket_name, "count": int(count_m.group(1))}
 
