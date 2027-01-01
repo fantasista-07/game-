@@ -1620,7 +1620,7 @@
           "condition_text": "上位のゴア·マガラを 1頭狩猟する"
         }
       ],
-      "rewards": null,
+      "rewards": [],
       "reward_image_urls": [
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreid7v5kjuaatypwxuf6ennkr3l5imzcc4bggsbmaznaisx6hj2aebq@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigh2w3grirg6siv3ppn3u2jbavezwvcwrwab5pgihxlx4oz2yjsdq@jpeg",
@@ -2198,6 +2198,57 @@
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreichizd3fdf4sb77emqeks3dftu5v2zz7g2ma4ulp22revrfpy5dxm@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreigtkdarrfroakalhowcbjwaka6c237zgtmbiicucwxj2rnv35cfjm@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreicfuzyignl34bxhm4vgp3lxbzzquuvexfvo4dxeezr6bgqa76iqoe@jpeg"
+      ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n5yvjbpa7c27",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n5yvjbpa7c27",
+      "fetched_at": "2027-01-01T09:25:06.639584+09:00",
+      "published_at": "2027-01-01T00:03:29.341Z",
+      "bounty_type": "daily",
+      "valid_from": "2027-01-01",
+      "valid_until": "2027-01-02T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n01/01の内容になります。(01/02の09:00まで)\nフィールドは隔ての砂原、モンスターはレ・ダウとブブラチカが指定されています。\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #祝謡の儀\n\n隔ての砂原のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のブブラチカを\n4匹討伐する。\n\n上位のレ·ダウを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと12日！",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "隔ての砂原",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "隔ての砂原のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "レ·ダウ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のレ·ダウを 1頭狩猟する"
+        }
+      ],
+      "rewards": [],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreidegaudnw5w24wjzvikrk3uzylty44ptwn432s26pe4kkvane5bha@jpeg"
       ]
     }
   ]
