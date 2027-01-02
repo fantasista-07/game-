@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2027-01-02T04:42:39.127193+09:00",
+  "fetched_at": "2027-01-02T14:46:46.908556+09:00",
   "source": "https://info.monsterhunter.com/wilds/event-quest/ja/schedule",
   "quests": [
     {
@@ -896,6 +896,11 @@
       "clear_condition": "シーウー（歴戦の個体）の狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T04:42:32.806377+09:00",
+      "materials_found": false,
       "targets": [
         "歴戦シーウー"
       ],
@@ -904,12 +909,7 @@
       "ticket_confidence": "low",
       "ticket_searched_at": "2027-01-01T15:22:41.623588+09:00",
       "ticket_found": true,
-      "ticket_search_version": 2,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-02T04:42:32.806377+09:00",
-      "materials_found": false
+      "ticket_search_version": 2
     },
     {
       "level": "★6",
@@ -923,17 +923,17 @@
       "clear_condition": "護竜リオレウス（歴戦の個体）の狩猟",
       "start_at": "2025-10-22T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T04:42:34.012687+09:00",
+      "materials_found": false,
       "targets": [
         "歴戦護竜リオレウス"
       ],
       "ticket_searched_at": "2027-01-01T16:16:27.971879+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-02T04:42:34.012687+09:00",
-      "materials_found": false
+      "ticket_search_version": 3
     },
     {
       "level": "★6",
@@ -947,6 +947,11 @@
       "clear_condition": "ヌ・エグドラの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T04:42:35.232916+09:00",
+      "materials_found": false,
       "targets": [
         "ヌエグドラ"
       ],
@@ -954,12 +959,7 @@
       "ticket_count": 3,
       "ticket_confidence": "unverified",
       "ticket_searched_at": "2027-01-01T12:44:46.454998+09:00",
-      "ticket_found": true,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-02T04:42:35.232916+09:00",
-      "materials_found": false
+      "ticket_found": true
     },
     {
       "level": "★6",
@@ -973,17 +973,17 @@
       "clear_condition": "護竜アンジャナフ亜種（歴戦の個体）の狩猟",
       "start_at": "2025-09-29T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T04:42:36.448110+09:00",
+      "materials_found": false,
       "targets": [
         "歴戦護竜アンジャナフ亜種"
       ],
       "ticket_searched_at": "2027-01-01T16:16:27.971883+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-02T04:42:36.448110+09:00",
-      "materials_found": false
+      "ticket_search_version": 3
     },
     {
       "level": "★6",
@@ -997,17 +997,17 @@
       "clear_condition": "セルレギオスの狩猟",
       "start_at": "2026-02-18T09:00:00+09:00",
       "end_at": "",
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T04:42:37.658884+09:00",
+      "materials_found": false,
       "targets": [
         "セルレギオス"
       ],
       "ticket_searched_at": "2027-01-01T16:16:27.971886+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3,
-      "materials": [],
-      "equipment": [],
-      "note": "",
-      "materials_searched_at": "2027-01-02T04:42:37.658884+09:00",
-      "materials_found": false
+      "ticket_search_version": 3
     },
     {
       "level": "★6",
@@ -1026,7 +1026,12 @@
       ],
       "ticket_searched_at": "2027-01-01T16:16:27.971888+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3
+      "ticket_search_version": 3,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T14:46:40.770373+09:00",
+      "materials_found": false
     },
     {
       "level": "★6",
@@ -1045,7 +1050,12 @@
       ],
       "ticket_searched_at": "2027-01-01T16:16:27.971891+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3
+      "ticket_search_version": 3,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T14:46:41.925988+09:00",
+      "materials_found": false
     },
     {
       "level": "★6",
@@ -1066,7 +1076,12 @@
       "ticket_count": 3,
       "ticket_confidence": "unverified",
       "ticket_searched_at": "2027-01-01T12:44:51.904756+09:00",
-      "ticket_found": true
+      "ticket_found": true,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T14:46:43.088196+09:00",
+      "materials_found": false
     },
     {
       "level": "★5",
@@ -1085,7 +1100,12 @@
       ],
       "ticket_searched_at": "2027-01-01T16:16:27.971894+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3
+      "ticket_search_version": 3,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T14:46:44.258940+09:00",
+      "materials_found": false
     },
     {
       "level": "★5",
@@ -1104,7 +1124,12 @@
       ],
       "ticket_searched_at": "2027-01-01T16:16:27.971899+09:00",
       "ticket_found": false,
-      "ticket_search_version": 3
+      "ticket_search_version": 3,
+      "materials": [],
+      "equipment": [],
+      "note": "",
+      "materials_searched_at": "2027-01-02T14:46:45.410795+09:00",
+      "materials_found": false
     },
     {
       "level": "★5",
