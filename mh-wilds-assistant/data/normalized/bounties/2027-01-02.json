@@ -2097,6 +2097,62 @@
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreih7jvq56vxt42hu7xf3x63qacdpk6pdef2cylnmnr5hmdy6zypfia@jpeg",
         "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreiaqktfzb7qs3qqpai57mxrhf3slevdyxla5u2euigtnsqt3zcwqza@jpeg"
       ]
+    },
+    {
+      "source": "bluesky",
+      "source_url": "https://bsky.app/profile/maguarta.bsky.social/post/3n647k5alxs24",
+      "post_uri": "at://did:plc:ezv55lfwj7fmrkzffrlbamav/app.bsky.feed.post/3n647k5alxs24",
+      "fetched_at": "2027-01-02T20:23:34.842635+09:00",
+      "published_at": "2027-01-02T07:40:58.547Z",
+      "bounty_type": "daily",
+      "valid_from": "2027-01-02",
+      "valid_until": "2027-01-03T09:00:00+09:00",
+      "verification_status": "unverified",
+      "schema_version": "1",
+      "raw_text": "【今日のバウンティ】\n01/02の内容になります。(01/03の09:00まで)\nフィールドは緋の森、モンスターはタマミツネとラバラ・バリナが指定されています。\n#モンハンワイルズ #モンハン #MHWilds #MHWs #バウンティ #好きに狩ろうぜ #一狩り行こうぜ #祝謡の儀\n\n緋の森のクエストを\n3回クリアする。\n\nイベントクエストを\n1回クリアする。\n\n上位のラバラ·バリナを\n1匹狩猟する。\n\n上位のタマミツネを\n1頭狩猟する。\n\n★9ランク以上のクエストを\n1回クリアする。\n\n【祝謡の儀】終了まであと11日！",
+      "conditions": [
+        {
+          "condition_type": "field_quest",
+          "target_field": "緋の森",
+          "target_monster": null,
+          "required_count": 3,
+          "quest_rank": null,
+          "condition_text": "緋の森のクエストを 3回クリアする"
+        },
+        {
+          "condition_type": "event_quest",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": null,
+          "condition_text": "イベントクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "quest_rank",
+          "target_field": null,
+          "target_monster": null,
+          "required_count": 1,
+          "quest_rank": "★9以上",
+          "condition_text": "★9ランク以上のクエストを 1回クリアする"
+        },
+        {
+          "condition_type": "狩猟",
+          "target_field": null,
+          "target_monster": "タマミツネ",
+          "required_count": 1,
+          "quest_rank": "上位",
+          "condition_text": "上位のタマミツネを 1頭狩猟する"
+        }
+      ],
+      "rewards": [
+        {
+          "item": "placeholder",
+          "count": 1
+        }
+      ],
+      "reward_image_urls": [
+        "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ezv55lfwj7fmrkzffrlbamav/bafkreihtjonnu2bibcbajg64cdwmwev3wnz3nmathghsfwimrhpamjyjwi@jpeg"
+      ]
     }
   ]
 }
